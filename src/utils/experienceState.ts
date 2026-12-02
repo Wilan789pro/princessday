@@ -21,6 +21,7 @@ export const KNOWN_VISITOR_KEYS = {
   'prism:bouquet': 'the bouquet she created in the Garden',
   'prism:star-wish': 'her wish from "A Wish Upon a Star", for the Royal Seal certificate (session)',
   'prism:star-entrance:v1': 'THE 25th STAR one-time entrance already played',
+  'prism:constellation:v1': 'has entered the Constellation (from the birthday on, return visits land there directly)',
   'prism:visited:v1': 'which Constellation gifts she has opened (JSON array of gift ids)',
   'prism:garden-secrets': 'legacy: removed Five Little Secrets progress (session)',
 } as const;
