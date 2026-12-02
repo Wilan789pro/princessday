@@ -42,6 +42,9 @@ jobs:
 
       - name: Test
         run: npm test
+        env:
+          # Release guard (src/content/gifts.release.test.ts): fails while any gift is still a placeholder.
+          PRISM_RELEASE: "1"
 
       - name: Build for GitHub Pages (base /princessday/)
         run: npx vite build --mode pages
