@@ -294,6 +294,28 @@
   box-shadow: 0 0 10px rgba(255, 196, 110, 0.9);
 }
 
+.cst__relive {
+  margin: 40px 0 8px;
+  text-align: center;
+}
+
+.cst__relive-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cst__relive-btn:focus-visible {
+  outline: 2px solid var(--c-ice);
+  outline-offset: 2px;
+}
+
 /* ------------------------------------------------------------ gift frame */
 .gift {
   position: fixed;

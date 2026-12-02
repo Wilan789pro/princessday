@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, type MotionProps } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { audio } from './audio/AudioEngine';
 import { useSound } from './audio/SoundContext';
 import { Arrival } from './components/Arrival/Arrival';
@@ -14,19 +14,30 @@ import { ResetExperience } from './components/ResetExperience/ResetExperience';
 import { Starfield, type StarMode } from './components/Starfield/Starfield';
 import { TimeRewind } from './components/TimeRewind/TimeRewind';
 import { TEST_CLOCK_ENABLED, now, syncWithServer } from './utils/clock';
+import { constellationUnlocked } from './utils/constellationGate';
 import { BIRTHDAY_MS } from './utils/dates';
 import { chooseEntrance } from './utils/cinematic';
 import { wantsReset } from './utils/experienceState';
+import { REACHED_KEY, currentLanding, markConstellationSeen } from './utils/landing';
 
-const STAGES = ['intro', 'rewind', 'arrival', 'princess', 'oneMore', 'dates', 'project25'] as const;
+/** THE CONSTELLATION OF 25: its own chunk, downloaded only from 18 December. */
+const Constellation = lazy(() => import('./components/Constellation/Constellation'));
+
+const STAGES = ['intro', 'rewind', 'arrival', 'princess', 'oneMore', 'dates', 'project25', 'constellation'] as const;
 type Stage = (typeof STAGES)[number];
 
-const REACHED_KEY = 'prism:reached25';
-
+/**
+ * Before the birthday every visit starts with the intro. From the birthday on,
+ * a returning visitor lands on THE 25th STAR or the Constellation (utils/landing.ts).
+ * `?stage=` is a development shortcut only, and can never open the Constellation early.
+ */
 function initialStage(): Stage {
-  if (!TEST_CLOCK_ENABLED) return 'intro';
-  const s = new URLSearchParams(window.location.search).get('stage');
-  return STAGES.includes(s as Stage) ? (s as Stage) : 'intro';
+  if (TEST_CLOCK_ENABLED) {
+    const s = new URLSearchParams(window.location.search).get('stage');
+    if (s === 'constellation') return constellationUnlocked(now()) ? 'constellation' : 'intro';
+    if (STAGES.includes(s as Stage)) return s as Stage;
+  }
+  return currentLanding(now());
 }
 
 function hasReached25(): boolean {
@@ -47,12 +58,15 @@ const sceneMotion: Record<Stage, Pick<MotionProps, 'initial' | 'animate' | 'exit
   // The dates end on a single point of light in an already-dark sky, which THE
   // 25th STAR picks up at the same spot: cut instantly, no fade, no blank frame.
   dates: { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 1, transition: { duration: 0 } } },
-  project25: { initial: { opacity: 1 }, animate: { opacity: 1 }, exit: { opacity: 0 } },
+  project25: { initial: { opacity: 1 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 1.2 } } },
+  constellation: { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 1.2 } }, exit: { opacity: 0, transition: { duration: 0.6 } } },
 };
 
 export default function App() {
   const [stage, setStage] = useState<Stage>(initialStage);
-  const [gold, setGold] = useState(false);
+  /** The Constellation lives in the golden sky the opened chamber left behind. */
+  const [gold, setGold] = useState(() => stage === 'constellation');
+  const landedDirectly = useRef(stage !== 'intro');
   const [starsDimmed, setStarsDimmed] = useState(false);
   /** RESET ENTIRE EXPERIENCE: opened only by visiting the site with ?reset. */
   const [resetOpen, setResetOpen] = useState(() => wantsReset(window.location.search));
@@ -81,6 +95,7 @@ export default function App() {
         /* ignore */
       }
     }
+    if (stage === 'constellation') markConstellationSeen();
   }, [stage]);
 
   useEffect(() => {
@@ -99,6 +114,30 @@ export default function App() {
     audio.init();
     if (enabled) audio.startAmbient();
   }, [enabled]);
+
+  // A visit that skips the intro has no "Begin" tap: wake the audio on her first touch instead.
+  useEffect(() => {
+    if (!landedDirectly.current) return;
+    landedDirectly.current = false;
+    const wake = () => startAudio();
+    window.addEventListener('pointerdown', wake, { once: true });
+    return () => window.removeEventListener('pointerdown', wake);
+  }, [startAudio]);
+
+  /** The opened chamber hands over to the Constellation – only ever from the birthday on. */
+  const enterConstellation = useCallback(() => {
+    if (constellationUnlocked(now())) {
+      setGold(true);
+      setStage('constellation');
+    }
+  }, []);
+
+  /** "Relive the journey": the whole story again, from the very first screen. */
+  const relive = useCallback(() => {
+    setGold(false);
+    setStarsDimmed(false);
+    setStage('intro');
+  }, []);
 
   const begin = () => {
     startAudio();
@@ -137,7 +176,20 @@ export default function App() {
             {stage === 'princess' && <PrincessDay onComplete={() => setStage('oneMore')} />}
             {stage === 'oneMore' && <OneMoreThing onContinue={() => setStage('dates')} />}
             {stage === 'dates' && <DateReveal onOutro={() => setStarsDimmed(true)} onContinue={goToStar} />}
-            {stage === 'project25' && <Project25 onGold={setGold} entrance={starEntrance} onSettled={() => setStarsDimmed(false)} />}
+            {stage === 'project25' && (
+              <Project25 onGold={setGold} entrance={starEntrance} onSettled={() => setStarsDimmed(false)} onOpened={enterConstellation} />
+            )}
+            {stage === 'constellation' && constellationUnlocked(now()) && (
+              <Suspense
+                fallback={
+                  <p className="scene-loading mono" role="status">
+                    The stars are gathering…
+                  </p>
+                }
+              >
+                <Constellation onRelive={relive} />
+              </Suspense>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

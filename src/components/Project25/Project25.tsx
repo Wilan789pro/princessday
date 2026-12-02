@@ -1,18 +1,13 @@
 import { useReducedMotion } from 'framer-motion';
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { audio } from '../../audio/AudioEngine';
 import { useCountdown } from '../../hooks/useCountdown';
 import { ENTRANCE_ORDER, entranceTimeline, markEntranceSeen, phaseAtLeast, type EntrancePhase } from '../../utils/cinematic';
-import { now } from '../../utils/clock';
-import { constellationUnlocked } from '../../utils/constellationGate';
 import { BIRTHDAY_MS } from '../../utils/dates';
 import { BirthdayChamber } from '../BirthdayChamber/BirthdayChamber';
 import { PrismClock } from '../PrismClock/PrismClock';
 import { StarEntrance } from './StarEntrance';
 import './Project25.css';
-
-/** The birthday constellation is its own chunk, downloaded only once the chamber has opened. */
-const Constellation = lazy(() => import('../Constellation/Constellation'));
 
 interface Props {
   onGold: (gold: boolean) => void;
@@ -20,18 +15,21 @@ interface Props {
   entrance?: 'cinematic' | 'none';
   /** Called once the entrance no longer needs a darkened sky (or immediately for 'none'). */
   onSettled?: () => void;
+  /** The chamber has fully opened (only possible once the countdown is reached). */
+  onOpened?: () => void;
 }
 
 /**
- * ACT VI + VII – THE 25th STAR: countdown, sealed chamber, and – once it has
- * opened on 18 December – THE CONSTELLATION OF 25. The entrance is presentation only: the countdown keeps
+ * ACT VI – THE 25th STAR: countdown and sealed chamber. Once the chamber has
+ * opened on 18 December it hands over to THE CONSTELLATION OF 25, a screen of
+ * its own (see App). The entrance is presentation only: the countdown keeps
  * running underneath and the chamber's own logic decides when it may open.
  */
-export function Project25({ onGold, entrance = 'none', onSettled }: Props) {
+export function Project25({ onGold, entrance = 'none', onSettled, onOpened }: Props) {
   const remaining = useCountdown(BIRTHDAY_MS);
   const reduced = !!useReducedMotion();
-  const [opened, setOpened] = useState(false);
-  const revealRef = useRef<HTMLDivElement>(null);
+  const openedRef = useRef(onOpened);
+  openedRef.current = onOpened;
   const rootRef = useRef<HTMLElement>(null);
   const [phase, setPhase] = useState<EntrancePhase>(entrance === 'cinematic' ? 'point' : 'done');
   const settledRef = useRef(onSettled);
@@ -92,13 +90,6 @@ export function Project25({ onGold, entrance = 'none', onSettled }: Props) {
     audio.setAmbient(0.6, 1);
   }, [finish]);
 
-  useEffect(() => {
-    if (opened) {
-      const id = setTimeout(() => revealRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
-      return () => clearTimeout(id);
-    }
-  }, [opened]);
-
   const target = useCallback(() => rootRef.current?.querySelector<HTMLElement>('.pc-countdown') ?? null, []);
 
   const stageClasses = entering
@@ -113,23 +104,8 @@ export function Project25({ onGold, entrance = 'none', onSettled }: Props) {
           reached={remaining.reached}
           holdAutoOpen={entering}
           onGold={() => onGold(true)}
-          onOpened={() => setOpened(true)}
+          onOpened={() => openedRef.current?.()}
         />
-      </div>
-      <div ref={revealRef}>
-        {/* Belt and braces: the chamber only opens once the countdown is reached, and the
-            constellation additionally checks the clock itself. */}
-        {opened && constellationUnlocked(now()) && (
-          <Suspense
-            fallback={
-              <p className="p25-constellation-loading mono" role="status">
-                The stars are gathering…
-              </p>
-            }
-          >
-            <Constellation />
-          </Suspense>
-        )}
       </div>
 
       {entering && !phaseAtLeast(phase, 'details') && (

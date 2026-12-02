@@ -16,11 +16,11 @@ const ALL_IDS = GIFTS.map((x) => x.id);
 const INDEX_IN_REALM = new Map(REALMS.flatMap((r) => giftsInRealm(r.id).map((x, i) => [x.id, i] as const)));
 
 /**
- * THE CONSTELLATION OF 25 – shown inside the opened 25th Chamber from
- * 18 December 2026. Every star opens from the first moment: no locks, no
+ * THE CONSTELLATION OF 25 – its own full screen, reached through the opened
+ * 25th Chamber from 18 December 2026 (and directly on return visits). Every star opens from the first moment: no locks, no
  * order. A visited star glows warmer. Loaded as its own chunk.
  */
-export default function Constellation() {
+export default function Constellation({ onRelive }: { onRelive?: () => void }) {
   const reduced = !!useReducedMotion();
   const [visited, setVisited] = useState<string[]>(() => loadVisited(undefined, ALL_IDS));
   const [openId, setOpenId] = useState<string | null>(null);
@@ -81,7 +81,7 @@ export default function Constellation() {
   );
 
   return (
-    <section className="section cst" aria-labelledby="cst-title" id="constellation">
+    <main className="section cst" aria-labelledby="cst-title" id="constellation">
       <header className="cst__head">
         {project25.unlocked.lines.map((line, i) => (
           <motion.p key={line} className={`cst__line mono cst__line--${i}`} {...up(0.2 + i * 0.35)}>
@@ -192,6 +192,14 @@ export default function Constellation() {
         ))}
       </motion.div>
 
+      {onRelive && (
+        <p className="cst__relive">
+          <button type="button" className="cst__relive-btn" onClick={onRelive}>
+            {giftCopy.relive}
+          </button>
+        </p>
+      )}
+
       {/* Rendered into <body>: the app shell is its own stacking context, and the
           frame must cover the sound toggle and brand mark. */}
       {createPortal(
@@ -200,6 +208,6 @@ export default function Constellation() {
         </AnimatePresence>,
         document.body,
       )}
-    </section>
+    </main>
   );
 }

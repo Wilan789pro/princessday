@@ -353,3 +353,15 @@ img {
   opacity: 0;
   pointer-events: none;
 }
+
+/* Shown for a moment while a lazily loaded screen arrives. */
+.scene-loading {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  color: var(--c-ice);
+  opacity: 0.8;
+}

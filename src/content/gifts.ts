@@ -124,6 +124,7 @@ export const giftCopy = {
   closeLabel: 'Close this gift and return to the constellation',
   loading: 'The stars are gathering…',
   ofTotal: 'of 25',
+  relive: 'Relive the journey from the beginning',
   placeholder: {
     centrepiece: 'Being crafted in the royal workshop.',
     centrepieceSub: 'Something special is taking shape here. It will be ready for you very soon.',
