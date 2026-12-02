@@ -5,6 +5,7 @@ import { KNOWN_VISITOR_KEYS, clearVisitorProgress } from '../utils/experienceSta
 import { constellationUnlocked } from '../utils/constellationGate';
 import { BIRTHDAY_MS } from '../utils/dates';
 import { CLUSTERS, SKY_H, SKY_W, starPosition } from './layout';
+import { CONSTELLATION_SEEN_KEY, REACHED_KEY, currentLanding, landingStage, markConstellationSeen } from '../utils/landing';
 import { VISITED_KEY, loadVisited, markVisited, saveVisited } from './visited';
 
 function memoryStorage() {
@@ -180,16 +181,21 @@ describe('the constellation cannot be reached before 18 December 2026, 00:00 Mau
     expect(constellationUnlocked(clock.now())).toBe(true);
   });
 
-  it('the opened chamber is the only way in, and it renders the constellation only behind the gate', () => {
-    const src = readFileSync(new URL('../components/Project25/Project25.tsx', import.meta.url), 'utf8');
-    expect(src).toMatch(/lazy\(\(\) => import\('\.\.\/Constellation\/Constellation'\)\)/);
-    expect(src).toMatch(/\{opened && constellationUnlocked\(now\(\)\) && \(/);
-    expect(src).toMatch(/onOpened=\{\(\) => setOpened\(true\)\}/);
-    // the chamber itself only offers "open" once the countdown has been reached
-    expect(src).toMatch(/reached=\{remaining\.reached\}/);
-    // nothing else imports the constellation
+  it('the Constellation screen exists only behind the gate: entered from the opened chamber or a post-birthday return', () => {
     const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
-    expect(app).not.toMatch(/Constellation/);
+    const p25 = readFileSync(new URL('../components/Project25/Project25.tsx', import.meta.url), 'utf8');
+    // its own lazily loaded screen
+    expect(app).toMatch(/lazy\(\(\) => import\('\.\/components\/Constellation\/Constellation'\)\)/);
+    // rendered only while the clock says it is the birthday or later
+    expect(app).toMatch(/\{stage === 'constellation' && constellationUnlocked\(now\(\)\) && \(/);
+    // entered only through enterConstellation (gated) or the landing rule (gated)
+    expect(app).toMatch(/const enterConstellation = useCallback\(\(\) => \{\s+if \(constellationUnlocked\(now\(\)\)\) \{/);
+    expect(app.match(/setStage\('constellation'\)/g)).toHaveLength(1);
+    expect(app).toMatch(/if \(s === 'constellation'\) return constellationUnlocked\(now\(\)\) \? 'constellation' : 'intro';/);
+    expect(app).toMatch(/onOpened=\{enterConstellation\}/);
+    // the chamber itself only offers "open" once the countdown has been reached
+    expect(p25).toMatch(/reached=\{remaining\.reached\}/);
+    expect(p25).not.toMatch(/Constellation'\)/);
   });
 
   it('no longer asks a server for the birthday content', () => {
@@ -207,5 +213,57 @@ describe('the dev overlay never reaches production', () => {
       expect(guarded.length, f).toBeGreaterThanOrEqual(1);
       expect(devBits.length, f).toBeGreaterThanOrEqual(1);
     }
+  });
+});
+
+describe('where a visit begins (return visits after the birthday)', () => {
+  const before = BIRTHDAY_MS - 1;
+  const after = BIRTHDAY_MS + 3_600_000;
+
+  it('before the birthday every visit starts with the intro – whatever is stored', () => {
+    for (const reached25 of [false, true])
+      for (const seenConstellation of [false, true]) expect(landingStage({ nowMs: before, reached25, seenConstellation })).toBe('intro');
+  });
+
+  it('from the birthday: a first-ever visit still begins with the journey', () => {
+    expect(landingStage({ nowMs: after, reached25: false, seenConstellation: false })).toBe('intro');
+  });
+
+  it('from the birthday: she reached THE 25th STAR before → straight there, the chamber one tap away', () => {
+    expect(landingStage({ nowMs: after, reached25: true, seenConstellation: false })).toBe('project25');
+  });
+
+  it('from the birthday: she has entered the Constellation before → straight back to it, no tap', () => {
+    expect(landingStage({ nowMs: after, reached25: true, seenConstellation: true })).toBe('constellation');
+    expect(landingStage({ nowMs: BIRTHDAY_MS, reached25: false, seenConstellation: true })).toBe('constellation');
+  });
+
+  it('reads the two prism: keys, ignores odd values and survives blocked storage', () => {
+    const store = memoryStorage();
+    expect(currentLanding(after, store)).toBe('intro');
+    store.setItem(REACHED_KEY, '1');
+    expect(currentLanding(after, store)).toBe('project25');
+    markConstellationSeen(store);
+    expect(store.getItem(CONSTELLATION_SEEN_KEY)).toBe('1');
+    expect(currentLanding(after, store)).toBe('constellation');
+    expect(currentLanding(before, store)).toBe('intro');
+    store.setItem(CONSTELLATION_SEEN_KEY, 'yes');
+    expect(currentLanding(after, store)).toBe('project25');
+    const blocked = { getItem: () => { throw new Error('blocked'); } };
+    expect(currentLanding(after, blocked)).toBe('intro');
+  });
+
+  it('the new key is registered, so ?reset forgets it too', () => {
+    expect(CONSTELLATION_SEEN_KEY).toBe('prism:constellation:v1');
+    expect(Object.keys(KNOWN_VISITOR_KEYS)).toContain(CONSTELLATION_SEEN_KEY);
+    const store = memoryStorage();
+    markConstellationSeen(store);
+    expect(clearVisitorProgress([store])).toEqual([CONSTELLATION_SEEN_KEY]);
+  });
+
+  it('the full journey stays available from the Constellation ("Relive the journey")', () => {
+    const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
+    expect(app).toMatch(/<Constellation onRelive=\{relive\} \/>/);
+    expect(app).toMatch(/const relive = useCallback\(\(\) => \{[\s\S]*?setStage\('intro'\);/);
   });
 });
