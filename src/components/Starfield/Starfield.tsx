@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { SKY_PAUSE_EVENT } from '../../utils/skyPause';
 import { useDeviceTier } from '../../hooks/useDeviceTier';
 import './Starfield.css';
 
@@ -149,8 +150,10 @@ export function Starfield({ mode, dimmed = false }: Props) {
       if (running && tier !== 'minimal') raf = requestAnimationFrame(draw);
     };
 
+    // The loop stops while the tab is hidden or an overlay has paused the sky.
+    let paused = false;
     const onVis = () => {
-      if (document.hidden) {
+      if (document.hidden || paused) {
         running = false;
         cancelAnimationFrame(raf);
       } else if (!running) {
@@ -158,16 +161,22 @@ export function Starfield({ mode, dimmed = false }: Props) {
         raf = requestAnimationFrame(draw);
       }
     };
+    const onPause = (e: Event) => {
+      paused = !!(e as CustomEvent<boolean>).detail;
+      onVis();
+    };
 
     resize();
     raf = requestAnimationFrame(draw);
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', onVis);
+    window.addEventListener(SKY_PAUSE_EVENT, onPause);
     return () => {
       running = false;
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener(SKY_PAUSE_EVENT, onPause);
     };
   }, [tier]);
 
