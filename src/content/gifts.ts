@@ -59,13 +59,14 @@ const g = (
   effort: Effort,
   tagline: string,
   needsPersonalContent = false,
-): Gift => ({ id, number, realm, title, tagline, kind, effort, status: 'placeholder', ...(needsPersonalContent ? { needsPersonalContent } : {}) });
+  status: GiftStatus = 'placeholder',
+): Gift => ({ id, number, realm, title, tagline, kind, effort, status, ...(needsPersonalContent ? { needsPersonalContent } : {}) });
 
 export const GIFTS: readonly Gift[] = [
   // The Royal Castle
   g(1, 'royal-cake', 'castle', 'The Royal Birthday Cake', 'moment', 'S', 'Twenty-five candles, one wish, and a breath to blow them out.'),
   g(2, 'royal-letter', 'castle', 'The Royal Love Letter', 'keepsake', 'S', 'A sealed letter, waiting for the royal seal to be broken.', true),
-  g(3, 'royal-atelier', 'castle', 'The Royal Atelier', 'centrepiece', 'L', 'Your princess, your dress, your crown – designed by you.'),
+  g(3, 'royal-atelier', 'castle', 'The Royal Atelier', 'centrepiece', 'L', 'Your princess, your dress, your crown – designed by you.', false, 'ready'),
   g(4, 'royal-portrait', 'castle', 'The Royal Portrait', 'keepsake', 'M', 'A framed portrait of your princess, yours to keep.'),
   g(5, 'legend-begins', 'castle', 'The Legend Begins', 'keepsake', 'S', 'A storybook page: the legend of Princess Prism.'),
   // The Little Royal Patisserie

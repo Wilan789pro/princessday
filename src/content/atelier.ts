@@ -1,0 +1,62 @@
+/**
+ * THE ROYAL ATELIER (gift 3) – every line of text in the atelier.
+ * Warm and short; no instructions longer than one line, no timers or scores.
+ */
+export const atelierCopy = {
+  intro: 'Dress your princess – every change is kept as you go.',
+  tabs: {
+    gown: 'Gown',
+    crown: 'Crown',
+    glam: 'Glam',
+    accessories: 'Accessories',
+  },
+  rows: {
+    silhouette: 'Style',
+    colour: 'Colour',
+    details: 'Details',
+    crown: 'Crown',
+    gem: 'Gems',
+    lips: 'Lips',
+    blush: 'Blush',
+    shadow: 'Eyeshadow',
+    liner: 'Eyeliner',
+    sparkle: 'Sparkle',
+    sunglasses: 'Sunglasses',
+    earrings: 'Earrings',
+    necklace: 'Necklace',
+  },
+  casualNote: 'Her own style: the jacket, the sunglasses, all her.',
+  gemNote: 'Gems also colour gem earrings.',
+  sparkleHem: 'Sparkle hem',
+  sparkleOff: 'No sparkle',
+  sparkleOn: 'Cheek gleam',
+  /** Short captions under swatches (the full name is the accessible name). */
+  captions: {
+    casual: 'Her style',
+    gleam: 'Gleam',
+    on: 'On',
+    off: 'Off',
+    studs: 'Studs',
+    hoops: 'Hoops',
+    drops: 'Drops',
+    pendant: 'Pendant',
+    pearls: 'Pearls',
+  },
+  sunglassesOn: 'On her head',
+  sunglassesOff: 'Tucked away',
+  none: 'None',
+  surprise: 'Surprise me',
+  undo: 'Undo',
+  fresh: 'Start fresh',
+  save: 'This is my look ✨',
+  freshAsk: 'Back to her own style?',
+  freshYes: 'Start fresh',
+  freshNo: 'Keep this look',
+  kept: 'Kept on this device as you go.',
+  saved: [
+    'The atelier bows. Your Highness is ready.',
+    'Exquisite. The whole court is speechless.',
+    'A royal look – kept for every ball to come.',
+  ],
+  stageLabel: 'Your princess',
+} as const;

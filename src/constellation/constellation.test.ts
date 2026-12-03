@@ -44,7 +44,7 @@ describe('the gift registry', () => {
     expect(new Set(centrepieces.map((g) => g.realm)).size).toBe(5);
   });
 
-  it('matches the agreed plan: effort mix, personal-content gifts, all placeholders for now', () => {
+  it('matches the agreed plan: effort mix, personal-content gifts, placeholders except the finished Royal Atelier', () => {
     expect(effortSummary()).toBe('25 gifts · 5 L / 12 M / 8 S');
     expect(GIFTS.filter((g) => g.needsPersonalContent).map((g) => g.id)).toEqual([
       'royal-letter',
@@ -53,7 +53,7 @@ describe('the gift registry', () => {
       'the-25th-star',
     ]);
     for (const g of GIFTS) {
-      expect(g.status).toBe('placeholder');
+      expect(g.status, g.id).toBe(g.id === 'royal-atelier' ? 'ready' : 'placeholder');
       expect(g.title.length).toBeGreaterThan(3);
       expect(g.tagline.length, g.id).toBeLessThanOrEqual(80);
     }

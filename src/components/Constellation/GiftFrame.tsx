@@ -5,8 +5,8 @@ import { giftCopy, type Gift, type Realm, type RealmId } from '../../content/gif
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
 import { pauseSky } from '../../utils/skyPause';
 
-/** Gift 3 shows her avatar for now; it lives in its own lazy chunk with the avatar. */
-const AtelierPreview = lazy(() => import('./AtelierPreview'));
+/** Gift 3, THE ROYAL ATELIER: lives in its own lazy chunk with the avatar. */
+const Atelier = lazy(() => import('../Atelier/Atelier'));
 
 const REALM_ICON: Record<RealmId, typeof Castle> = {
   castle: Castle,
@@ -82,7 +82,7 @@ export function GiftFrame({ gift, realm, reduced, onClose }: Props) {
         </div>
       }
     >
-      <AtelierPreview />
+      <Atelier />
     </Suspense>
   ) : gift.kind === 'centrepiece' ? (
     <div className="gift__placeholder gift__placeholder--workshop">
@@ -116,7 +116,7 @@ export function GiftFrame({ gift, realm, reduced, onClose }: Props) {
     >
       <motion.div
         ref={panel}
-        className="gift__panel"
+        className={`gift__panel${gift.id === 'royal-atelier' ? ' gift__panel--atelier' : ''}`}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 48, scale: 0.98 }}
         animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
         exit={reduced ? { opacity: 0 } : { opacity: 0, y: 32, scale: 0.98 }}

@@ -1,0 +1,455 @@
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Shuffle, Undo2 } from 'lucide-react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import { EARRINGS } from '../../avatar/accessories/earrings';
+import { NECKLACES } from '../../avatar/accessories/necklaces';
+import {
+  BLUSH_IDS,
+  CROWN_IDS,
+  DEFAULT_AVATAR,
+  EARRING_IDS,
+  GEM_IDS,
+  GOWN_COLOUR_IDS,
+  LINER_IDS,
+  LIP_IDS,
+  NECKLACE_IDS,
+  OUTFIT_IDS,
+  SHADOW_IDS,
+  loadAvatar,
+  saveAvatar,
+  type AvatarAnimation,
+  type AvatarConfig,
+} from '../../avatar/config';
+import { CROWNS } from '../../avatar/crowns';
+import { LIKENESS } from '../../avatar/likeness';
+import { LINER } from '../../avatar/liner';
+import { OUTFITS } from '../../avatar/outfits';
+import { BLUSHES, GEMS, GOWN_COLOURS, LIPS, SHADOWS } from '../../avatar/palette';
+import { surpriseLook } from '../../avatar/surprise';
+import { audio } from '../../audio/AudioEngine';
+import { atelierCopy as T } from '../../content/atelier';
+import { PrincessAvatar } from '../Avatar/PrincessAvatar';
+import {
+  BlushThumb,
+  ColourThumb,
+  CrownThumb,
+  EarringThumb,
+  GemThumb,
+  LinerThumb,
+  LipsThumb,
+  NecklaceThumb,
+  NoneThumb,
+  OutfitThumb,
+  ShadowThumb,
+  SparkleThumb,
+  SunglassesThumb,
+} from './Thumbs';
+import './Atelier.css';
+
+export const ATELIER_TABS = ['gown', 'crown', 'glam', 'accessories'] as const;
+type TabId = (typeof ATELIER_TABS)[number];
+
+interface Option {
+  key: string;
+  /** Accessible name, e.g. "Rose ball gown". */
+  name: string;
+  /** Short visible caption. */
+  caption: string;
+  selected: boolean;
+  thumb: ReactElement;
+  next: (c: AvatarConfig) => AvatarConfig;
+}
+
+interface Row {
+  id: string;
+  label: string;
+  options: Option[];
+  note?: string;
+}
+
+/** 'Ball gown' → 'ball gown' (but 'A-line gown' stays as it is). */
+const lower = (s: string) => (/^[A-Z]-/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+
+/** The rows of swatches for one tab, built from the current look. */
+function rowsFor(tab: TabId, c: AvatarConfig): Row[] {
+  const gem = GEMS[c.gem].colour;
+  const gown = GOWN_COLOURS[c.colour];
+  switch (tab) {
+    case 'gown': {
+      const rows: Row[] = [
+        {
+          id: 'silhouette',
+          label: T.rows.silhouette,
+          options: OUTFIT_IDS.map((id) => ({
+            key: id,
+            name: id === 'casual' ? OUTFITS.casual.name : `${gown.name} ${lower(OUTFITS[id].name)}`,
+            caption: id === 'casual' ? T.captions.casual : OUTFITS[id].name.replace(' gown', ''),
+            selected: c.outfit === id,
+            thumb: <OutfitThumb id={id} gown={gown} />,
+            next: (x) => ({ ...x, outfit: id }),
+          })),
+        },
+      ];
+      if (c.outfit === 'casual') return [{ ...rows[0], note: T.casualNote }];
+      const outfitName = lower(OUTFITS[c.outfit].name);
+      rows.push(
+        {
+          id: 'colour',
+          label: T.rows.colour,
+          options: GOWN_COLOUR_IDS.map((id) => ({
+            key: id,
+            name: `${GOWN_COLOURS[id].name} ${outfitName}`,
+            caption: GOWN_COLOURS[id].name.split(' ')[0],
+            selected: c.colour === id,
+            thumb: <ColourThumb gown={GOWN_COLOURS[id]} />,
+            next: (x) => ({ ...x, colour: id }),
+          })),
+        },
+        {
+          id: 'details',
+          label: T.rows.details,
+          options: [
+            {
+              key: 'hem',
+              name: T.sparkleHem,
+              caption: T.sparkleHem,
+              selected: c.sparkleHem,
+              thumb: <SparkleThumb on />,
+              next: (x) => ({ ...x, sparkleHem: !x.sparkleHem }),
+            },
+          ],
+        },
+      );
+      return rows;
+    }
+    case 'crown':
+      return [
+        {
+          id: 'crown',
+          label: T.rows.crown,
+          options: CROWN_IDS.map((id) =>
+            id === 'none'
+              ? { key: id, name: 'No crown', caption: T.none, selected: c.crown === id, thumb: <NoneThumb />, next: (x) => ({ ...x, crown: id }) }
+              : {
+                  key: id,
+                  name: CROWNS[id].name,
+                  caption: CROWNS[id].name.split(' ').pop() ?? CROWNS[id].name,
+                  selected: c.crown === id,
+                  thumb: <CrownThumb id={id} gem={c.crown === id ? gem : GEMS[CROWNS[id].defaultGem].colour} />,
+                  // a new crown arrives with the gem it was designed with
+                  next: (x) => ({ ...x, crown: id, gem: x.crown === id ? x.gem : CROWNS[id].defaultGem }),
+                },
+          ),
+        },
+        {
+          id: 'gem',
+          label: T.rows.gem,
+          note: T.gemNote,
+          options: GEM_IDS.map((id) => ({
+            key: id,
+            name: `${GEMS[id].name} gems`,
+            caption: GEMS[id].name.split(' ')[0],
+            selected: c.gem === id,
+            thumb: <GemThumb colour={GEMS[id].colour} />,
+            next: (x) => ({ ...x, gem: id }),
+          })),
+        },
+      ];
+    case 'glam':
+      return [
+        {
+          id: 'lips',
+          label: T.rows.lips,
+          options: LIP_IDS.map((id) => ({
+            key: id,
+            name: id === 'natural' ? 'Natural lips' : `${LIPS[id].name} lips`,
+            caption: LIPS[id].name,
+            selected: c.lips === id,
+            thumb: <LipsThumb colour={LIPS[id].colour ?? LIKENESS.lip} gloss={LIPS[id].gloss} />,
+            next: (x) => ({ ...x, lips: id }),
+          })),
+        },
+        {
+          id: 'blush',
+          label: T.rows.blush,
+          options: BLUSH_IDS.map((id) => ({
+            key: id,
+            name: id === 'none' ? BLUSHES.none.name : `${BLUSHES[id].name} blush`,
+            caption: id === 'none' ? T.none : BLUSHES[id].name,
+            selected: c.blush === id,
+            thumb: BLUSHES[id].colour ? <BlushThumb colour={BLUSHES[id].colour!} /> : <NoneThumb />,
+            next: (x) => ({ ...x, blush: id }),
+          })),
+        },
+        {
+          id: 'shadow',
+          label: T.rows.shadow,
+          options: SHADOW_IDS.map((id) => ({
+            key: id,
+            name: id === 'none' ? SHADOWS.none.name : `${SHADOWS[id].name} eyeshadow`,
+            caption: id === 'none' ? T.none : SHADOWS[id].name,
+            selected: c.shadow === id,
+            thumb: SHADOWS[id].colour ? <ShadowThumb colour={SHADOWS[id].colour!} /> : <NoneThumb />,
+            next: (x) => ({ ...x, shadow: id }),
+          })),
+        },
+        {
+          id: 'liner',
+          label: T.rows.liner,
+          options: LINER_IDS.map((id) => ({
+            key: id,
+            name: id === 'none' ? LINER.none.name : `${LINER[id].name} eyeliner`,
+            caption: id === 'none' ? T.none : LINER[id].name,
+            selected: c.liner === id,
+            thumb: <LinerThumb id={id} />,
+            next: (x) => ({ ...x, liner: id }),
+          })),
+        },
+        {
+          id: 'sparkle',
+          label: T.rows.sparkle,
+          options: [false, true].map((on) => ({
+            key: String(on),
+            name: on ? T.sparkleOn : T.sparkleOff,
+            caption: on ? T.captions.gleam : T.none,
+            selected: c.sparkle === on,
+            thumb: on ? <SparkleThumb on /> : <NoneThumb />,
+            next: (x) => ({ ...x, sparkle: on }),
+          })),
+        },
+      ];
+    case 'accessories':
+      return [
+        {
+          id: 'sunglasses',
+          label: T.rows.sunglasses,
+          options: [true, false].map((on) => ({
+            key: String(on),
+            name: `Sunglasses: ${lower(on ? T.sunglassesOn : T.sunglassesOff)}`,
+            caption: on ? T.captions.on : T.captions.off,
+            selected: c.sunglasses === on,
+            thumb: <SunglassesThumb on={on} />,
+            next: (x) => ({ ...x, sunglasses: on }),
+          })),
+        },
+        {
+          id: 'earrings',
+          label: T.rows.earrings,
+          options: EARRING_IDS.map((id) => ({
+            key: id,
+            name: id === 'none' ? 'No earrings' : EARRINGS[id].name,
+            caption: id === 'none' ? T.none : T.captions[id],
+            selected: c.earrings === id,
+            thumb: id === 'none' ? <NoneThumb /> : <EarringThumb id={id} gem={gem} />,
+            next: (x) => ({ ...x, earrings: id }),
+          })),
+        },
+        {
+          id: 'necklace',
+          label: T.rows.necklace,
+          options: NECKLACE_IDS.map((id) => ({
+            key: id,
+            name: id === 'none' ? 'No necklace' : NECKLACES[id].name,
+            caption: id === 'none' ? T.none : T.captions[id],
+            selected: c.necklace === id,
+            thumb: id === 'none' ? <NoneThumb /> : <NecklaceThumb id={id} gem={gem} />,
+            next: (x) => ({ ...x, necklace: id }),
+          })),
+        },
+      ];
+  }
+}
+
+/**
+ * THE ROYAL ATELIER (gift 3): she dresses her princess across four tabs.
+ * Every change shows at once and is kept on her device as she goes; "This is
+ * my look" is the celebratory moment, not a required step. Her likeness is
+ * never an option here. Loaded lazily from GiftFrame.
+ */
+export default function Atelier() {
+  const reduced = !!useReducedMotion();
+  const [look, setLook] = useState<AvatarConfig>(() => loadAvatar());
+  const [prev, setPrev] = useState<AvatarConfig | null>(null);
+  const [tab, setTab] = useState<TabId>('gown');
+  const [anim, setAnim] = useState<AvatarAnimation>('idle');
+  const [replay, setReplay] = useState(0);
+  const [message, setMessage] = useState('');
+  const [askFresh, setAskFresh] = useState(false);
+  const waved = useRef(new Set<TabId>());
+  const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({ gown: null, crown: null, glam: null, accessories: null });
+  const freshBtn = useRef<HTMLButtonElement>(null);
+  const freshYes = useRef<HTMLButtonElement>(null);
+  const firstRender = useRef(true);
+
+  // Autosave: leaving the atelier never loses her work.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    saveAvatar(look);
+  }, [look]);
+
+  useEffect(() => {
+    if (askFresh) freshYes.current?.focus();
+  }, [askFresh]);
+
+  const play = (a: AvatarAnimation) => {
+    setAnim(a);
+    setReplay((n) => n + 1);
+  };
+
+  const change = (next: AvatarConfig, from: TabId | null) => {
+    if (JSON.stringify(next) === JSON.stringify(look)) return;
+    setPrev(look);
+    setLook(next);
+    setMessage('');
+    // a little wave the first time she changes something in each tab
+    if (from && !waved.current.has(from)) {
+      waved.current.add(from);
+      play('wave');
+    }
+  };
+
+  const undo = () => {
+    if (!prev) return;
+    setLook(prev);
+    setPrev(null);
+    setMessage('');
+  };
+
+  const fresh = () => {
+    setAskFresh(false);
+    change({ ...DEFAULT_AVATAR }, null);
+    requestAnimationFrame(() => freshBtn.current?.focus());
+  };
+
+  const keep = () => {
+    setAskFresh(false);
+    requestAnimationFrame(() => freshBtn.current?.focus());
+  };
+
+  const save = () => {
+    saveAvatar(look);
+    play('celebrate');
+    setMessage(T.saved[Math.floor(Math.random() * T.saved.length)]);
+    audio.init();
+    audio.chime(4);
+  };
+
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = ATELIER_TABS.indexOf(tab);
+    const to =
+      e.key === 'ArrowRight' ? (i + 1) % ATELIER_TABS.length : e.key === 'ArrowLeft' ? (i - 1 + ATELIER_TABS.length) % ATELIER_TABS.length : e.key === 'Home' ? 0 : e.key === 'End' ? ATELIER_TABS.length - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    const id = ATELIER_TABS[to];
+    setTab(id);
+    tabRefs.current[id]?.focus();
+  };
+
+  const fade = reduced ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 } };
+
+  return (
+    <div className="atl">
+      <div className="atl__stage" role="group" aria-label={T.stageLabel}>
+        <PrincessAvatar config={look} animation={anim} replay={replay} onAnimationEnd={() => setAnim('idle')} size={360} glow className="atl__avatar" />
+        <p className="atl__said serif" aria-live="polite">
+          <AnimatePresence mode="wait">
+            {message && (
+              <motion.span key={message} {...fade} transition={{ duration: 0.35 }}>
+                {message}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </p>
+      </div>
+
+      <div className="atl__controls">
+        <p className="atl__intro">{T.intro}</p>
+
+        <div className="atl__tabs" role="tablist" aria-label="Royal Atelier" onKeyDown={onTabKey}>
+          {ATELIER_TABS.map((id) => (
+            <button
+              key={id}
+              ref={(el) => {
+                tabRefs.current[id] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`atl-tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`atl-panel-${id}`}
+              tabIndex={tab === id ? 0 : -1}
+              className="atl__tab"
+              onClick={() => setTab(id)}
+            >
+              {T.tabs[id]}
+            </button>
+          ))}
+        </div>
+
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={tab} role="tabpanel" id={`atl-panel-${tab}`} aria-labelledby={`atl-tab-${tab}`} className="atl__panel" {...fade} transition={{ duration: reduced ? 0.15 : 0.22 }}>
+            {rowsFor(tab, look).map((row) => (
+              <div key={row.id} className="atl__row">
+                <p className="atl__row-label mono" id={`atl-row-${row.id}`}>
+                  {row.label}
+                </p>
+                <div className="atl__scroll" role="group" aria-labelledby={`atl-row-${row.id}`}>
+                  {row.options.map((o) => (
+                    <button
+                      key={o.key}
+                      type="button"
+                      className="atl-opt"
+                      aria-pressed={o.selected}
+                      aria-label={o.name}
+                      title={o.name}
+                      onClick={() => change(o.next(look), tab)}
+                    >
+                      <span className="atl-opt__thumb">{o.thumb}</span>
+                      <span className="atl-opt__caption" aria-hidden="true">
+                        {o.caption}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                {row.note && <p className="atl__note">{row.note}</p>}
+              </div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
+
+        {askFresh ? (
+          <div className="atl__confirm" role="group" aria-label={T.freshAsk}>
+            <p className="atl__confirm-q">{T.freshAsk}</p>
+            <div className="atl__actions">
+              <button ref={freshYes} type="button" className="btn btn--gold btn--small" onClick={fresh}>
+                {T.freshYes}
+              </button>
+              <button type="button" className="btn btn--ghost btn--small" onClick={keep}>
+                {T.freshNo}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="atl__actions">
+            <button type="button" className="btn btn--ghost btn--small atl__act" onClick={() => change(surpriseLook(look), null)}>
+              <Shuffle size={16} aria-hidden="true" /> {T.surprise}
+            </button>
+            <button type="button" className="btn btn--ghost btn--small atl__act" onClick={undo} disabled={!prev}>
+              <Undo2 size={16} aria-hidden="true" /> {T.undo}
+            </button>
+            <button ref={freshBtn} type="button" className="btn btn--ghost btn--small atl__act" onClick={() => setAskFresh(true)}>
+              {T.fresh}
+            </button>
+          </div>
+        )}
+        <button type="button" className="btn btn--gold atl__save" onClick={save}>
+          {T.save}
+        </button>
+        <p className="atl__kept">{T.kept}</p>
+      </div>
+    </div>
+  );
+}
