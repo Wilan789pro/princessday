@@ -1,0 +1,23 @@
+{
+  "_placeholder": true,
+  "royalLetter": {
+    "title": "[Title of the Royal Letter]",
+    "paragraphs": [
+      "[First paragraph of the letter – write it in PRISM_PERSONAL_JSON, never in the repository.]",
+      "[Second paragraph. Add as many paragraphs as you like; the letter scrolls.]",
+      "[Last paragraph.]"
+    ],
+    "signature": "[Your signature]"
+  },
+  "sweetestSurprise": {
+    "message": "[The note inside the pâtisserie box.]"
+  },
+  "nextChapter": {
+    "message": "[The message beneath the glowing pin.]",
+    "placeName": ""
+  },
+  "finale": {
+    "message": "[The words beneath THE 25th STAR.]",
+    "signature": "[Your signature]"
+  }
+}

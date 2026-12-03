@@ -1,6 +1,13 @@
 import { defineConfig, type Plugin, type Connect } from 'vite';
 import react from '@vitejs/plugin-react';
+import { copyFileSync, existsSync } from 'node:fs';
 import { birthdayResponse, birthdayAssetResponse, timeResponse, resolveNow } from './server/birthdayAccess.js';
+
+// Personal words (git-ignored): dev, build and tests fall back to the committed
+// placeholders when the generated file is missing. CI writes it from the
+// PRISM_PERSONAL_JSON secret first (scripts/personal.mjs).
+const PERSONAL = 'src/content/personal.generated.json';
+if (!existsSync(PERSONAL)) copyFileSync('src/content/personal.example.json', PERSONAL);
 
 /**
  * Mounts the same /api endpoints used in production onto the Vite dev and

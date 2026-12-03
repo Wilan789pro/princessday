@@ -15,6 +15,11 @@ export interface ReleaseCheck {
   blocking: string[];
 }
 
+/** The personal words block a release from the deadline while they are still the committed example. */
+export function personalBlocks(isExample: boolean, nowMs: number): boolean {
+  return isExample && nowMs >= RELEASE_DEADLINE_MS;
+}
+
 export function releaseCheck(gifts: readonly Gift[], nowMs: number): ReleaseCheck {
   const pending = gifts.filter((g) => g.status === 'placeholder').map((g) => `${g.number} ${g.id}`);
   return { pending, blocking: nowMs >= RELEASE_DEADLINE_MS ? pending : [] };

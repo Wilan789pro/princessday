@@ -4,6 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "personal": "node scripts/personal.mjs",
+    "predev": "node scripts/personal.mjs",
+    "prebuild": "node scripts/personal.mjs",
+    "prebuild:pages": "node scripts/personal.mjs",
+    "pretest": "node scripts/personal.mjs",
+    "pretypecheck": "node scripts/personal.mjs",
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",

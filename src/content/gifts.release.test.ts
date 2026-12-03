@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GIFTS, type Gift } from './gifts';
-import { RELEASE_DEADLINE_MS, releaseCheck } from './releaseGuard';
+import { personalIsExample } from './personal';
+import { RELEASE_DEADLINE_MS, personalBlocks, releaseCheck } from './releaseGuard';
 
 /**
  * RELEASE GUARD. The GitHub Pages deploy runs the tests with PRISM_RELEASE=1
@@ -17,6 +18,19 @@ describe('release guard', () => {
       console.info(`Release guard: ${r.pending.length} gift(s) still placeholders (allowed until 16 Dec 2026, 00:00 Mauritius): ${r.pending.join(', ')}`);
     }
     expect(r.blocking, 'These gifts are still placeholders – finish them before releasing').toEqual([]);
+  });
+
+  it.skipIf(!RELEASE)('PRISM_RELEASE=1: the personal words are real from 16 December (Mauritius) on', () => {
+    if (personalIsExample && !personalBlocks(true, Date.now())) {
+      console.info('Release guard: the personal words are still the placeholders (allowed until 16 Dec 2026, 00:00 Mauritius). Add the PRISM_PERSONAL_JSON secret on 17 December.');
+    }
+    expect(personalBlocks(personalIsExample, Date.now()), 'The build uses the placeholder personal words – add the PRISM_PERSONAL_JSON secret').toBe(false);
+  });
+
+  it('the example personal words block a release only from the deadline; real words never do', () => {
+    expect(personalBlocks(true, RELEASE_DEADLINE_MS - 1)).toBe(false);
+    expect(personalBlocks(true, RELEASE_DEADLINE_MS)).toBe(true);
+    expect(personalBlocks(false, RELEASE_DEADLINE_MS + 86_400_000)).toBe(false);
   });
 
   const ready = (g: Gift): Gift => ({ ...g, status: 'ready' });

@@ -37,13 +37,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Her personal words come from a repository secret and are never committed
+      # (the repo is public). Without the secret the placeholders are used, and the
+      # release guard below blocks a deploy from 16 December. Never echoed.
+      - name: Personal words (from the PRISM_PERSONAL_JSON secret, if set)
+        run: node scripts/personal.mjs --from-env
+        env:
+          PRISM_PERSONAL_JSON: ${{ secrets.PRISM_PERSONAL_JSON }}
+
       - name: Type-check
         run: npm run typecheck
 
       - name: Test
         run: npm test
         env:
-          # Release guard (src/content/gifts.release.test.ts): fails while any gift is still a placeholder.
+          # Release guard (src/content/gifts.release.test.ts): from 16 Dec (Mauritius) fails while any
+          # gift is still a placeholder or the personal words are still the example.
           PRISM_RELEASE: "1"
 
       - name: Build for GitHub Pages (base /princessday/)
