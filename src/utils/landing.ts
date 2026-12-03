@@ -14,15 +14,16 @@
  * A first-ever visit (no keys) still begins with the intro.
  * The full journey stays available from "Relive the journey".
  */
-import { constellationUnlocked } from './constellationGate';
+import { constellationOpen } from './constellationGate';
+import { ownerKeyActive } from './ownerKey';
 
 export const REACHED_KEY = 'prism:reached25';
 export const CONSTELLATION_SEEN_KEY = 'prism:constellation:v1';
 
 export type Landing = 'intro' | 'project25' | 'constellation';
 
-export function landingStage(o: { nowMs: number; reached25: boolean; seenConstellation: boolean }): Landing {
-  if (!constellationUnlocked(o.nowMs)) return 'intro';
+export function landingStage(o: { nowMs: number; reached25: boolean; seenConstellation: boolean; ownerKey?: boolean }): Landing {
+  if (!constellationOpen(o.nowMs, !!o.ownerKey)) return 'intro';
   if (o.seenConstellation) return 'constellation';
   if (o.reached25) return 'project25';
   return 'intro';
@@ -52,6 +53,7 @@ export function currentLanding(nowMs: number, storage: Flags | null = local()): 
     nowMs,
     reached25: flag(REACHED_KEY, storage),
     seenConstellation: flag(CONSTELLATION_SEEN_KEY, storage),
+    ownerKey: ownerKeyActive(storage),
   });
 }
 

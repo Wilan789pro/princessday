@@ -23,6 +23,7 @@ export const KNOWN_VISITOR_KEYS = {
   'prism:star-entrance:v1': 'THE 25th STAR one-time entrance already played',
   'prism:constellation:v1': 'has entered the Constellation (from the birthday on, return visits land there directly)',
   'prism:avatar:v1': 'her princess avatar: outfit, crown, colours, sunglasses (JSON; never her likeness)',
+  'prism:owner-key:v1': 'owner key entered at the hidden chamber mark (opens the Constellation early on this device)',
   'prism:visited:v1': 'which Constellation gifts she has opened (JSON array of gift ids)',
   'prism:garden-secrets': 'legacy: removed Five Little Secrets progress (session)',
 } as const;

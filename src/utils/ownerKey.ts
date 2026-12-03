@@ -1,0 +1,98 @@
+/**
+ * OWNER KEY – lets the owner open the Constellation early on the live site,
+ * through a hidden mark beneath the chamber door.
+ *
+ * Only the SHA-256 hash of the code is in the repository – never the code.
+ * Input is trimmed and lower-cased before hashing.
+ * The key is kept on this device: localStorage['prism:owner-key:v1'] = '1'.
+ * Three wrong codes disable the mark until the page is reloaded.
+ */
+import { VISITED_KEY } from '../constellation/visited';
+
+export const OWNER_KEY = 'prism:owner-key:v1';
+
+/** SHA-256 (hex) of the trimmed, lower-cased owner code. */
+export const OWNER_CODE_HASH = '16b974583155fdcb11fb6832a37be09c18c7acecbfb352c25a35512bfd755a33';
+
+export const MAX_OWNER_ATTEMPTS = 3;
+
+export function normaliseCode(input: string): string {
+  return input.trim().toLowerCase();
+}
+
+export async function sha256Hex(text: string, subtle: SubtleCrypto | undefined = globalThis.crypto?.subtle): Promise<string> {
+  if (!subtle) throw new Error('Web Crypto is not available');
+  const digest = await subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** True only for the right code. Never throws: no crypto or no hash means "no". */
+export async function checkOwnerCode(input: string, expectedHash: string = OWNER_CODE_HASH, subtle?: SubtleCrypto): Promise<boolean> {
+  if (!/^[0-9a-f]{64}$/.test(expectedHash)) return false;
+  const code = normaliseCode(input);
+  if (!code) return false;
+  try {
+    const hash = await sha256Hex(code, subtle);
+    let diff = 0;
+    for (let i = 0; i < hash.length; i++) diff |= hash.charCodeAt(i) ^ expectedHash.charCodeAt(i);
+    return diff === 0;
+  } catch {
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------- 3 strikes
+let strikes = 0;
+
+/** Records a wrong code; returns true once the mark must be disabled. */
+export function recordWrongCode(): boolean {
+  strikes += 1;
+  return strikes >= MAX_OWNER_ATTEMPTS;
+}
+
+export function ownerMarkDisabled(): boolean {
+  return strikes >= MAX_OWNER_ATTEMPTS;
+}
+
+/** Tests only: a fresh page load. */
+export function resetOwnerStrikes(): void {
+  strikes = 0;
+}
+
+// ---------------------------------------------------------------- the flag
+type FlagStorage = Pick<Storage, 'getItem'>;
+
+function local(): Storage | null {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Exactly '1' counts; anything else (missing, corrupt, blocked) is "no key". */
+export function ownerKeyActive(storage: FlagStorage | null = local()): boolean {
+  try {
+    return storage?.getItem(OWNER_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setOwnerKey(storage: Pick<Storage, 'setItem'> | null = local()): void {
+  try {
+    storage?.setItem(OWNER_KEY, '1');
+  } catch {
+    /* ignore */
+  }
+}
+
+/** "Lock again": forget the key and the stars visited while testing. */
+export function clearOwnerKey(storage: Pick<Storage, 'removeItem'> | null = local()): void {
+  try {
+    storage?.removeItem(OWNER_KEY);
+    storage?.removeItem(VISITED_KEY);
+  } catch {
+    /* ignore */
+  }
+}

@@ -4,6 +4,7 @@ import { audio } from '../../audio/AudioEngine';
 import { useCountdown } from '../../hooks/useCountdown';
 import { ENTRANCE_ORDER, entranceTimeline, markEntranceSeen, phaseAtLeast, type EntrancePhase } from '../../utils/cinematic';
 import { BIRTHDAY_MS } from '../../utils/dates';
+import { ownerKeyActive } from '../../utils/ownerKey';
 import { BirthdayChamber } from '../BirthdayChamber/BirthdayChamber';
 import { PrismClock } from '../PrismClock/PrismClock';
 import { StarEntrance } from './StarEntrance';
@@ -15,8 +16,10 @@ interface Props {
   entrance?: 'cinematic' | 'none';
   /** Called once the entrance no longer needs a darkened sky (or immediately for 'none'). */
   onSettled?: () => void;
-  /** The chamber has fully opened (only possible once the countdown is reached). */
+  /** The chamber has fully opened (only possible once the countdown is reached, or with the owner key). */
   onOpened?: () => void;
+  /** The owner key was just entered at the hidden mark. */
+  onOwnerKey?: () => void;
 }
 
 /**
@@ -25,9 +28,11 @@ interface Props {
  * its own (see App). The entrance is presentation only: the countdown keeps
  * running underneath and the chamber's own logic decides when it may open.
  */
-export function Project25({ onGold, entrance = 'none', onSettled, onOpened }: Props) {
+export function Project25({ onGold, entrance = 'none', onSettled, onOpened, onOwnerKey }: Props) {
   const remaining = useCountdown(BIRTHDAY_MS);
   const reduced = !!useReducedMotion();
+  /** Owner key on this device: the chamber behaves as if the countdown were reached. */
+  const [owner, setOwner] = useState(ownerKeyActive);
   const openedRef = useRef(onOpened);
   openedRef.current = onOpened;
   const rootRef = useRef<HTMLElement>(null);
@@ -101,10 +106,14 @@ export function Project25({ onGold, entrance = 'none', onSettled, onOpened }: Pr
       <PrismClock remaining={remaining} />
       <div aria-hidden={entering && !phaseAtLeast(phase, 'chamber') ? true : undefined} className="p25-chamber-wrap">
         <BirthdayChamber
-          reached={remaining.reached}
+          reached={remaining.reached || owner}
           holdAutoOpen={entering}
           onGold={() => onGold(true)}
           onOpened={() => openedRef.current?.()}
+          onOwnerKey={() => {
+            setOwner(true);
+            onOwnerKey?.();
+          }}
         />
       </div>
 

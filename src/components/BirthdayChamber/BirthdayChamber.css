@@ -543,3 +543,79 @@
     transform: scale(1.35);
   }
 }
+
+/* ------------------------------------------------ the engraved mark (owner key) */
+.owner-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 2px auto 0;
+  cursor: default;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.owner-mark__glyph {
+  width: 9px;
+  height: 9px;
+  fill: rgba(168, 223, 255, 0.26);
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+
+.owner-mark--still::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+}
+
+.owner-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 320px);
+  margin: 4px auto 0;
+  padding: 10px;
+  border-radius: 16px;
+}
+
+.owner-panel__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(2, 7, 16, 0.55);
+  color: var(--text);
+  font-size: 16px;
+  letter-spacing: 0.2em;
+}
+
+.owner-panel__go,
+.owner-panel__x {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  color: var(--c-ice);
+  font-size: 18px;
+}
+
+.owner-panel__go:disabled {
+  opacity: 0.4;
+}
+
+.owner-panel__reply {
+  width: 100%;
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 17px;
+  font-style: italic;
+  color: var(--c-gold);
+}

@@ -7,6 +7,7 @@ import { BIRTHDAY_MS, PRINCESS_DAY_MS } from '../../utils/dates';
 import { now } from '../../utils/clock';
 import { Crystal } from '../Crystal/Crystal';
 import { initialDoorState, pressLockedDoor, type DoorReaction } from '../../utils/refusals';
+import { OwnerMark } from './OwnerMark';
 import { shouldAutoOpen } from '../../utils/cinematic';
 import './BirthdayChamber.css';
 
@@ -22,6 +23,8 @@ interface Props {
   onGold: () => void;
   /** Fired when the doors have fully opened. */
   onOpened: () => void;
+  /** The owner entered the right code at the hidden mark. */
+  onOwnerKey?: () => void;
 }
 
 const SEGMENTS = 25;
@@ -51,7 +54,7 @@ function FacetPattern() {
 }
 
 /** ACT VI-B – the sealed vault door, and its opening ceremony. */
-export function BirthdayChamber({ reached, holdAutoOpen = false, onGold, onOpened }: Props) {
+export function BirthdayChamber({ reached, holdAutoOpen = false, onGold, onOpened, onOwnerKey }: Props) {
   const c = project25.chamber;
   const reduced = !!useReducedMotion();
   const [state, setState] = useState<ChamberState>(reached ? 'ready' : 'locked');
@@ -242,6 +245,8 @@ export function BirthdayChamber({ reached, holdAutoOpen = false, onGold, onOpene
           <button type="button" className="chamber__hit" onClick={open} aria-label="Open the 25th Chamber" />
         )}
       </div>
+
+      {state === 'locked' && onOwnerKey && <OwnerMark onUnlocked={onOwnerKey} />}
 
       <p id="chamber-refusal" className="sr-only" aria-live="polite" aria-atomic="true">
         {state === 'locked' && refusal ? refusal.message : ''}

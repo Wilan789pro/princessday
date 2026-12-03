@@ -10,3 +10,8 @@ import { BIRTHDAY_MS } from './dates';
 export function constellationUnlocked(nowMs: number): boolean {
   return Number.isFinite(nowMs) && nowMs >= BIRTHDAY_MS;
 }
+
+/** The Constellation may be shown: it is the birthday (or later), or the owner key is on this device. */
+export function constellationOpen(nowMs: number, ownerKey: boolean): boolean {
+  return ownerKey || constellationUnlocked(nowMs);
+}

@@ -14,7 +14,8 @@ import { ResetExperience } from './components/ResetExperience/ResetExperience';
 import { Starfield, type StarMode } from './components/Starfield/Starfield';
 import { TimeRewind } from './components/TimeRewind/TimeRewind';
 import { TEST_CLOCK_ENABLED, now, syncWithServer } from './utils/clock';
-import { constellationUnlocked } from './utils/constellationGate';
+import { constellationOpen, constellationUnlocked } from './utils/constellationGate';
+import { clearOwnerKey, ownerKeyActive } from './utils/ownerKey';
 import { BIRTHDAY_MS } from './utils/dates';
 import { chooseEntrance } from './utils/cinematic';
 import { wantsReset } from './utils/experienceState';
@@ -41,7 +42,7 @@ type Stage = (typeof STAGES)[number];
 function initialStage(): Stage {
   if (TEST_CLOCK_ENABLED) {
     const s = new URLSearchParams(window.location.search).get('stage');
-    if (s === 'constellation') return constellationUnlocked(now()) ? 'constellation' : 'intro';
+    if (s === 'constellation') return constellationOpen(now(), ownerKeyActive()) ? 'constellation' : 'intro';
     if (STAGES.includes(s as Stage)) return s as Stage;
   }
   return currentLanding(now());
@@ -74,6 +75,8 @@ export default function App() {
   /** The Constellation lives in the golden sky the opened chamber left behind. */
   const [gold, setGold] = useState(() => stage === 'constellation');
   const landedDirectly = useRef(stage !== 'intro');
+  /** The owner key is on this device (hidden mark at the chamber door). */
+  const [owner, setOwner] = useState(ownerKeyActive);
   const [starsDimmed, setStarsDimmed] = useState(false);
   /** RESET ENTIRE EXPERIENCE: opened only by visiting the site with ?reset. */
   const [resetOpen, setResetOpen] = useState(() => wantsReset(window.location.search));
@@ -102,7 +105,8 @@ export default function App() {
         /* ignore */
       }
     }
-    if (stage === 'constellation') markConstellationSeen();
+    // Only the real birthday remembers the Constellation – never the owner key before it.
+    if (stage === 'constellation' && constellationUnlocked(now())) markConstellationSeen();
   }, [stage]);
 
   useEffect(() => {
@@ -133,10 +137,20 @@ export default function App() {
 
   /** The opened chamber hands over to the Constellation – only ever from the birthday on. */
   const enterConstellation = useCallback(() => {
-    if (constellationUnlocked(now())) {
+    if (constellationOpen(now(), ownerKeyActive())) {
       setGold(true);
       setStage('constellation');
     }
+  }, []);
+
+  /** "Lock again": forget the owner key (and stars visited while testing) and start over. */
+  const lockAgain = useCallback(() => {
+    if (!window.confirm('Lock the chamber again on this device?')) return;
+    clearOwnerKey();
+    setOwner(false);
+    setGold(false);
+    setStarsDimmed(false);
+    setStage('intro');
   }, []);
 
   /** "Relive the journey": the whole story again, from the very first screen. */
@@ -192,9 +206,9 @@ export default function App() {
             {stage === 'oneMore' && <OneMoreThing onContinue={() => setStage('dates')} />}
             {stage === 'dates' && <DateReveal onOutro={() => setStarsDimmed(true)} onContinue={goToStar} />}
             {stage === 'project25' && (
-              <Project25 onGold={setGold} entrance={starEntrance} onSettled={() => setStarsDimmed(false)} onOpened={enterConstellation} />
+              <Project25 onGold={setGold} entrance={starEntrance} onSettled={() => setStarsDimmed(false)} onOpened={enterConstellation} onOwnerKey={() => setOwner(true)} />
             )}
-            {stage === 'constellation' && constellationUnlocked(now()) && (
+            {stage === 'constellation' && constellationOpen(now(), ownerKeyActive()) && (
               <Suspense
                 fallback={
                   <p className="scene-loading mono" role="status">
@@ -208,6 +222,12 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </div>
+
+      {owner && (
+        <button type="button" className="owner-lock mono" onClick={lockAgain}>
+          Lock again
+        </button>
+      )}
 
       {resetOpen && <ResetExperience onClose={closeReset} />}
 
