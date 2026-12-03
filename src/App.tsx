@@ -19,9 +19,16 @@ import { BIRTHDAY_MS } from './utils/dates';
 import { chooseEntrance } from './utils/cinematic';
 import { wantsReset } from './utils/experienceState';
 import { REACHED_KEY, currentLanding, markConstellationSeen } from './utils/landing';
+import { avatarPreviewRequested } from './utils/devPreview';
 
 /** THE CONSTELLATION OF 25: its own chunk, downloaded only from 18 December. */
 const Constellation = lazy(() => import('./components/Constellation/Constellation'));
+
+/**
+ * DEVELOPMENT ONLY: the avatar likeness preview (`?avatar`). In a production
+ * build TEST_CLOCK_ENABLED is false, this is null and the page is not even bundled.
+ */
+const AvatarPreview = TEST_CLOCK_ENABLED ? lazy(() => import('./components/Avatar/AvatarPreview')) : null;
 
 const STAGES = ['intro', 'rewind', 'arrival', 'princess', 'oneMore', 'dates', 'project25', 'constellation'] as const;
 type Stage = (typeof STAGES)[number];
@@ -158,6 +165,14 @@ export default function App() {
   const starMode: StarMode = stage === 'rewind' ? 'warp' : gold ? 'gold' : 'drift';
 
   const m = sceneMotion[stage];
+
+  if (AvatarPreview && avatarPreviewRequested(window.location.search)) {
+    return (
+      <Suspense fallback={<p className="scene-loading mono">Loading the avatar preview…</p>}>
+        <AvatarPreview />
+      </Suspense>
+    );
+  }
 
   return (
     <>
