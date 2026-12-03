@@ -1,22 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { GIFTS } from './gifts';
+import { GIFTS, type Gift } from './gifts';
+import { RELEASE_DEADLINE_MS, releaseCheck } from './releaseGuard';
 
 /**
  * RELEASE GUARD. The GitHub Pages deploy runs the tests with PRISM_RELEASE=1
- * (.github/workflows/deploy.yml), so a deploy to her live site fails while
- * any gift is still a placeholder. Local runs leave the variable unset and
- * stay green.
+ * (.github/workflows/deploy.yml). From 16 December 2026, 00:00 Mauritius,
+ * a deploy fails while any gift is still a placeholder; before that it passes
+ * with a note. Local runs leave the variable unset.
  */
 const RELEASE = process.env.PRISM_RELEASE === '1';
 
-const placeholders = () => GIFTS.filter((g) => g.status === 'placeholder').map((g) => `${g.number} ${g.id}`);
-
 describe('release guard', () => {
-  it.skipIf(!RELEASE)('PRISM_RELEASE=1: no gift may still be a placeholder', () => {
-    expect(placeholders(), 'These gifts are still placeholders – finish them before releasing').toEqual([]);
+  it.skipIf(!RELEASE)('PRISM_RELEASE=1: no placeholder gifts from 16 December (Mauritius) on', () => {
+    const r = releaseCheck(GIFTS, Date.now());
+    if (r.pending.length && !r.blocking.length) {
+      console.info(`Release guard: ${r.pending.length} gift(s) still placeholders (allowed until 16 Dec 2026, 00:00 Mauritius): ${r.pending.join(', ')}`);
+    }
+    expect(r.blocking, 'These gifts are still placeholders – finish them before releasing').toEqual([]);
   });
 
-  it('knows which gifts are still placeholders (informational, never fails locally)', () => {
-    expect(Array.isArray(placeholders())).toBe(true);
+  const ready = (g: Gift): Gift => ({ ...g, status: 'ready' });
+
+  it('before the deadline: placeholders are listed but do not block', () => {
+    const r = releaseCheck(GIFTS, RELEASE_DEADLINE_MS - 1);
+    expect(r.pending).toHaveLength(GIFTS.filter((g) => g.status === 'placeholder').length);
+    expect(r.blocking).toEqual([]);
+  });
+
+  it('from the deadline: every placeholder blocks the release', () => {
+    expect(RELEASE_DEADLINE_MS).toBe(Date.parse('2026-12-16T00:00:00+04:00'));
+    const gifts = GIFTS.map((g, i) => (i === 11 ? g : ready(g)));
+    expect(releaseCheck(gifts, RELEASE_DEADLINE_MS).blocking).toEqual(['12 thailand-chapter']);
+    expect(releaseCheck(gifts, RELEASE_DEADLINE_MS + 86_400_000).blocking).toEqual(['12 thailand-chapter']);
+  });
+
+  it('with every gift ready, nothing blocks – before or after the deadline', () => {
+    const all = GIFTS.map(ready);
+    expect(releaseCheck(all, RELEASE_DEADLINE_MS - 1).blocking).toEqual([]);
+    expect(releaseCheck(all, RELEASE_DEADLINE_MS + 1).blocking).toEqual([]);
   });
 });
