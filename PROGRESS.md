@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A: done. Part B (personal-words pipeline): done.** **Part C** in progress: #1, #2 ready; next #4 Portrait, #5 Legend, then ship.
+- **Part 0: done. Part A: done. Part B (personal-words pipeline): done.** **Part C** in progress: #1, #2, #4 ready; next #5 Legend, then ship.
 
 ## Done
 
@@ -38,6 +38,8 @@ Resume from this file if the session restarts. Nothing personal lives here.
     - QA fix (WebKit/iPhone 17): the hold button landed at the very bottom edge (y≈675 of 681) once the wish field appeared – the art is cropped to the cake and the stage capped at min(300px, 42svh); the button now sits at y≈590.
   - #2 The Royal Love Letter – **ready**. Cream envelope, hand-drawn sapphire wax seal (crown emboss) that cracks in two; the flap opens, the sheet rises, the letter (`personal.royalLetter`, scrollable PaperCard) fades up. Focus moves to the letter / back to the seal. `prism:letter:v1` remembers the broken seal (reopens unfolded); "Fold the letter away" re-seals.
     - QA fix: the sheet peeked out of the sealed envelope – tucked fully inside, it now rises further on opening.
+  - #4 The Royal Portrait – **ready**. Her Atelier look (`loadAvatar`) in one SVG: 4 backdrops (velvet, garden, night sky, ivory) × 4 frames (gilded, floral, starlit, minimal), gold nameplate with ROYAL_NAME (toggle). "Save portrait" → 1200×1600 PNG (SVG through <img>, nameplate as canvas text so fonts and emoji render). `prism:portrait:v1`. "Change her look in the Royal Atelier" opens gift 3 in place.
+    - QA fixes: textLength stretched the nameplate into its rivets (removed); the portrait filled the whole first screen (now 68 % wide, the frame row shows); a starlit sparkle sat on the little moon (cleared).
   - Tests: "only gift 3 is ready" replaced by "a ready gift must have a lazy body".
 
 ## Owner: adding her words (do this on 17 December)
