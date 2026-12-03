@@ -4,7 +4,15 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A: done. Part B (personal-words pipeline): done.** **Part C** in progress: #1, #2, #4, #5 ready; next: ship Realm I (Part H).
+- **Part 0: done. Part A: done. Part B (personal-words pipeline): done. Part C (Realm I: #1, #2, #4, #5): done and shipped.** Next: **Part D** – the Dragon Sanctuary (gifts 16–20), then ship.
+
+## Ships
+
+| Realm | Date | Checks |
+| --- | --- | --- |
+| I – The Royal Castle | 3 Dec 2026 | typecheck · 215 tests · both builds · WebKit/iPhone 17 production preview: pre-birthday intro unchanged, dev params ignored, no gift chunks fetched, owner key → Constellation, gifts 1/2/4/5 open from their lazy chunks (no dev chip), Lock again re-locks · owner code absent from dist (hash only) · personal placeholders only in the RoyalLetter lazy chunk · main chunk 153.78 kB gzip (Pages; +0.03 kB since Task 03) |
+
+Chunk sizes (gzip, Pages build): RoyalCake 2.31 kB · RoyalLetter 2.43 kB · RoyalPortrait 4.16 kB · LegendBegins 3.87 kB · castle.css 2.96 kB · shared PaperCard 0.30 kB · store/stores 0.62 + 0.71 kB.
 
 ## Done
 
@@ -68,7 +76,8 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Next
 
-1. Part C – Realm I (gifts 1, 2, 4, 5) → ship.
+1. Part D – Dragon Sanctuary (gifts 16–20) → ship.
+2. Part E – Patisserie (6–10) → ship. 3. Part F – World (11–15) → ship. 4. Part G – Starlight (21–25) → ship. 5. Final report.
 
 ## Decisions
 
