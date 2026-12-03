@@ -10,12 +10,9 @@ import Atelier, { ATELIER_TABS, rowsFor } from './Atelier';
 const html = renderToStaticMarkup(<Atelier />);
 
 describe('THE ROYAL ATELIER (gift 3)', () => {
-  it('gift 3 is ready; the other 24 are still placeholders', () => {
+  it('gift 3 is ready and the release check counts only unfinished gifts as pending', () => {
     expect(giftById('royal-atelier')?.status).toBe('ready');
-    const others = GIFTS.filter((g) => g.id !== 'royal-atelier');
-    expect(others).toHaveLength(24);
-    for (const g of others) expect(g.status, g.id).toBe('placeholder');
-    expect(releaseCheck(GIFTS, 0).pending).toHaveLength(24);
+    expect(releaseCheck(GIFTS, 0).pending).toHaveLength(GIFTS.filter((g) => g.status !== 'ready').length);
   });
 
   it('opens in gift 3 from its own lazy chunk (with the avatar), never in the main bundle', () => {

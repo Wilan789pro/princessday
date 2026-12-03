@@ -64,7 +64,7 @@ const g = (
 
 export const GIFTS: readonly Gift[] = [
   // The Royal Castle
-  g(1, 'royal-cake', 'castle', 'The Royal Birthday Cake', 'moment', 'S', 'Twenty-five candles, one wish, and a breath to blow them out.'),
+  g(1, 'royal-cake', 'castle', 'The Royal Birthday Cake', 'moment', 'S', 'Twenty-five candles, one wish, and a breath to blow them out.', false, 'ready'),
   g(2, 'royal-letter', 'castle', 'The Royal Love Letter', 'keepsake', 'S', 'A sealed letter, waiting for the royal seal to be broken.', true),
   g(3, 'royal-atelier', 'castle', 'The Royal Atelier', 'centrepiece', 'L', 'Your princess, your dress, your crown – designed by you.', false, 'ready'),
   g(4, 'royal-portrait', 'castle', 'The Royal Portrait', 'keepsake', 'M', 'A framed portrait of your princess, yours to keep.'),

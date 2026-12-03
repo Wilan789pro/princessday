@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A: done. Part B (personal-words pipeline): done.** Next: **Part C** – Realm I (gifts 1, 2, 4, 5), then ship.
+- **Part 0: done. Part A: done. Part B (personal-words pipeline): done.** **Part C** in progress: #1 ready; next #2 Royal Love Letter, #4 Portrait, #5 Legend, then ship.
 
 ## Done
 
@@ -30,6 +30,13 @@ Resume from this file if the session restarts. Nothing personal lives here.
   - CI step "Personal words" runs `node scripts/personal.mjs --from-env` before type-check: the secret if set (validated by field name, never printed), else the example.
   - Release guard: with PRISM_RELEASE=1, from 16 Dec 00:00 Mauritius the deploy fails while the example is in use.
   - `src/content/personal.ts` may only be imported by lazy gift chunks (a test checks App.tsx; each ship greps the main chunk).
+
+- Gift infrastructure: lazy `GIFT_BODIES` registry, gift-to-gift links, shared PaperCard / SavedToast / ExportImageButton / SceneFrame / SwatchRow, `createStore` helper, canvas export helpers.
+
+- Part C – Realm I
+  - #1 The Royal Birthday Cake – **ready**. Three-tier SVG cake, 25 candles light in a staggered cascade with a chime run; wish field (`prism:cake:v1`); press-and-hold 1 s to blow (Enter/Space blows at once); smoke + sparkle puff; "Light them again".
+    - QA fix (WebKit/iPhone 17): the hold button landed at the very bottom edge (y≈675 of 681) once the wish field appeared – the art is cropped to the cake and the stage capped at min(300px, 42svh); the button now sits at y≈590.
+  - Tests: "only gift 3 is ready" replaced by "a ready gift must have a lazy body".
 
 ## Owner: adding her words (do this on 17 December)
 

@@ -7,6 +7,7 @@ import { BIRTHDAY_MS } from '../utils/dates';
 import { CLUSTERS, SKY_H, SKY_W, starPosition } from './layout';
 import { CONSTELLATION_SEEN_KEY, REACHED_KEY, currentLanding, landingStage, markConstellationSeen } from '../utils/landing';
 import { VISITED_KEY, loadVisited, markVisited, saveVisited } from './visited';
+import { GIFT_BODIES } from '../gifts/registry';
 
 function memoryStorage() {
   const m = new Map<string, string>();
@@ -44,7 +45,7 @@ describe('the gift registry', () => {
     expect(new Set(centrepieces.map((g) => g.realm)).size).toBe(5);
   });
 
-  it('matches the agreed plan: effort mix, personal-content gifts, placeholders except the finished Royal Atelier', () => {
+  it('matches the agreed plan: effort mix, personal-content gifts, a gift is ready only once its body is built', () => {
     expect(effortSummary()).toBe('25 gifts · 5 L / 12 M / 8 S');
     expect(GIFTS.filter((g) => g.needsPersonalContent).map((g) => g.id)).toEqual([
       'royal-letter',
@@ -53,7 +54,7 @@ describe('the gift registry', () => {
       'the-25th-star',
     ]);
     for (const g of GIFTS) {
-      expect(g.status, g.id).toBe(g.id === 'royal-atelier' ? 'ready' : 'placeholder');
+      if (g.status === 'ready') expect(GIFT_BODIES[g.id], g.id).toBeDefined();
       expect(g.title.length).toBeGreaterThan(3);
       expect(g.tagline.length, g.id).toBeLessThanOrEqual(80);
     }

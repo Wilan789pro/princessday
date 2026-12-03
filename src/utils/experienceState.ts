@@ -26,6 +26,10 @@ export const KNOWN_VISITOR_KEYS = {
   'prism:avatar:v1': 'legacy: the Task 02 avatar config, migrated to v2 on first load and then removed',
   'prism:owner-key:v1': 'owner key entered at the hidden chamber mark (opens the Constellation early on this device)',
   'prism:visited:v1': 'which Constellation gifts she has opened (JSON array of gift ids)',
+  'prism:cake:v1': 'gift 1: her birthday wish typed at the Royal Cake (device only)',
+  'prism:letter:v1': 'gift 2: the Royal Love Letter seal already broken',
+  'prism:portrait:v1': 'gift 4: Royal Portrait frame, backdrop and nameplate choice',
+  'prism:legend:v1': 'gift 5: the Legend storybook page she was reading',
   'prism:garden-secrets': 'legacy: removed Five Little Secrets progress (session)',
 } as const;
 

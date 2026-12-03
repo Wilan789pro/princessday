@@ -17,5 +17,6 @@ type Body = LazyExoticComponent<ComponentType<GiftBodyProps>>;
  * opened. A gift id missing here shows the GiftFrame's placeholder.
  */
 export const GIFT_BODIES: Partial<Record<string, Body>> = {
+  'royal-cake': lazy(() => import('./castle/RoyalCake')),
   'royal-atelier': lazy(() => import('../components/Atelier/Atelier')),
 };
