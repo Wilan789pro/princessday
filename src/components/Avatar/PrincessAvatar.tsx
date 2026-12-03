@@ -1,0 +1,303 @@
+import { useReducedMotion } from 'framer-motion';
+import { useEffect, useId, useRef, useState } from 'react';
+import { CROWNS } from '../../avatar/crowns';
+import { DEFAULT_AVATAR, type AvatarAnimation, type AvatarConfig } from '../../avatar/config';
+import { LIKENESS, RIM_LIGHT, type Likeness } from '../../avatar/likeness';
+import { OUTFITS } from '../../avatar/outfits';
+import { GOLD } from '../../avatar/parts';
+import { TEST_CLOCK_ENABLED } from '../../utils/clock';
+import './PrincessAvatar.css';
+
+export interface PrincessAvatarProps {
+  config?: AvatarConfig;
+  animation?: AvatarAnimation;
+  /** Change this number to play a wave/celebrate again. */
+  replay?: number;
+  /** Called when a wave or celebrate has finished (she returns to idle). */
+  onAnimationEnd?: () => void;
+  /** Height in px (width is 2/3 of it). */
+  size?: number;
+  /** A soft warm spotlight behind her, so she reads on any dark background. */
+  glow?: boolean;
+  /** DEVELOPMENT ONLY: live likeness tuning from the preview page. Ignored in production. */
+  tuning?: Partial<Likeness>;
+  className?: string;
+}
+
+const SPARKS = Array.from({ length: 9 }, (_, i) => {
+  const a = (i / 9) * Math.PI * 2 - Math.PI / 2;
+  return { x: 100 + Math.cos(a) * 82, y: 112 + Math.sin(a) * 78, d: (i % 3) * 0.08 };
+});
+
+/**
+ * PRINCESS PRISM – her illustrated chibi avatar.
+ * Layers (back → front): back hair, back arm + sleeve, outfit, neck, face,
+ * front hair/fringe, sunglasses, crown, front arm + sleeve.
+ * Her likeness comes only from LIKENESS (avatar/likeness.ts); the config
+ * changes clothes, crown, gem colour and sunglasses – never her face or hair.
+ *
+ * Motion is CSS keyframes on SVG groups (PrincessAvatar.css), not Framer
+ * transforms: Framer 11 drops transforms on SVG elements it hasn't measured.
+ */
+export function PrincessAvatar({
+  config = DEFAULT_AVATAR,
+  animation = 'idle',
+  replay = 0,
+  onAnimationEnd,
+  size = 240,
+  glow = false,
+  tuning,
+  className,
+}: PrincessAvatarProps) {
+  const L: Likeness = TEST_CLOCK_ENABLED && tuning ? { ...LIKENESS, ...tuning } : LIKENESS;
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const reduced = !!useReducedMotion();
+  const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
+  const [play, setPlay] = useState<AvatarAnimation>(animation);
+  const [blink, setBlink] = useState(false);
+  const endRef = useRef(onAnimationEnd);
+  endRef.current = onAnimationEnd;
+
+  const live = !reduced && !hidden;
+  const mode: AvatarAnimation = live ? play : 'none';
+
+  useEffect(() => setPlay(animation), [animation, replay]);
+
+  const finish = () => {
+    setPlay('idle');
+    endRef.current?.();
+  };
+
+  // Pause everything while the page is hidden.
+  useEffect(() => {
+    const onVis = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  // Reduced motion / hidden: a one-off animation counts as finished at once.
+  useEffect(() => {
+    if (!live && (play === 'wave' || play === 'celebrate')) finish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live, play]);
+
+  // Celebrate: one happy bounce + sparkle burst, then back to idle.
+  useEffect(() => {
+    if (mode !== 'celebrate') return;
+    const id = setTimeout(finish, 1300);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, replay]);
+
+  // Blink every 3–6 s (≈120 ms), sometimes twice.
+  useEffect(() => {
+    if (mode === 'none') {
+      setBlink(false);
+      return;
+    }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const at = (ms: number, fn: () => void) => timers.push(setTimeout(fn, ms));
+    const schedule = () => {
+      at(3000 + Math.random() * 3000, () => {
+        setBlink(true);
+        at(120, () => setBlink(false));
+        if (Math.random() < 0.25) {
+          at(260, () => setBlink(true));
+          at(380, () => setBlink(false));
+        }
+        schedule();
+      });
+    };
+    schedule();
+    return () => timers.forEach(clearTimeout);
+  }, [mode]);
+
+  const outfit = OUTFITS[config.outfit] ?? OUTFITS.casual;
+  const outfitColour = config.outfit === 'casual' ? outfit.defaultColour : config.outfitColour ?? outfit.defaultColour;
+  const crown = config.crown === 'none' ? null : CROWNS[config.crown] ?? null;
+  const gem = config.gemColour ?? crown?.defaultGem ?? GOLD;
+  const breathe = mode !== 'none';
+  const waving = mode === 'wave';
+  const celebrating = mode === 'celebrate';
+  const Sleeve = outfit.Sleeve;
+  const Body = outfit.Body;
+
+  const arm = (
+    <>
+      <path d="M-7 0 Q-9 28 -3 54 L11 54 Q12 26 7 0 Z" fill={L.skin} />
+      <circle cx="4" cy="59" r="6.6" fill={L.skin} />
+      <path d="M-1 61 Q4 65 9 61" stroke={L.skinShade} strokeOpacity="0.6" strokeWidth="1" fill="none" />
+      <Sleeve colour={outfitColour} rim={RIM_LIGHT} />
+    </>
+  );
+
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 200 300"
+      width={(size * 2) / 3}
+      height={size}
+      role="img"
+      aria-label="Princess Prism"
+      data-animation={mode}
+      style={{ overflow: 'visible' }}
+    >
+      <defs>
+        <radialGradient id={`${uid}glow`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFD89A" stopOpacity="0.42" />
+          <stop offset="0.55" stopColor="#F2C66D" stopOpacity="0.12" />
+          <stop offset="1" stopColor="#F2C66D" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${uid}lens`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3A3946" />
+          <stop offset="0.5" stopColor="#0B0A0E" />
+          <stop offset="1" stopColor="#1C1B24" />
+        </linearGradient>
+      </defs>
+
+      {glow && <circle cx="100" cy="150" r="100" fill={`url(#${uid}glow)`} />}
+
+      <g key={celebrating ? `bounce-${replay}` : 'still'} className={celebrating ? 'pa-bounce' : undefined}>
+        <g className={breathe ? 'pa-breathe' : undefined}>
+          {/* 1. back hair – shoulder length, softly layered, with a warm rim */}
+          <path
+            d="M100 32 C58 32 42 62 44 102 C45 130 42 156 47 176 Q52 186 60 178 Q66 186 72 176 L78 170 L122 170 L128 176 Q134 186 140 178 Q148 186 153 176 C158 156 155 130 156 102 C158 62 142 32 100 32 Z"
+            fill={L.hair}
+            stroke={RIM_LIGHT}
+            strokeOpacity="0.32"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path d="M50 110 Q48 140 52 168 M150 110 Q152 140 148 168" stroke={L.hairSheen} strokeOpacity="0.4" strokeWidth="2" fill="none" strokeLinecap="round" />
+
+          {/* 2. back arm + sleeve (her right arm, mirrored) */}
+          <g transform="translate(69 168) scale(-1 1)">{arm}</g>
+
+          {/* 3–4. body + outfit */}
+          <Body colour={outfitColour} skin={L.skin} rim={RIM_LIGHT} />
+
+          {/* 5. neck + head */}
+          <path d="M91 134 L91 162 Q100 167 109 162 L109 134 Z" fill={L.skin} />
+          <path d="M91 141 Q100 150 109 141 L109 149 Q100 156 91 149 Z" fill={L.skinShade} fillOpacity="0.55" />
+          <ellipse cx="58" cy="107" rx="5" ry="8" fill={L.skin} />
+          <path d="M57 103 Q55 107 57.5 111" stroke={L.skinShade} strokeWidth="1.1" fill="none" />
+          <path d="M58 98 C58 66 78 50 100 50 C122 50 142 66 142 98 C142 124 124 144 100 146 C76 144 58 124 58 98 Z" fill={L.skin} />
+
+          {/* 6. face */}
+          <ellipse cx="75" cy="120" rx="8" ry="4.5" fill={L.blush} fillOpacity="0.5" />
+          <ellipse cx="125" cy="120" rx="8" ry="4.5" fill={L.blush} fillOpacity="0.5" />
+          <path d="M71 91 Q80 84 92 88 Q81 87.5 72 93.2 Z" fill={L.liner} />
+          <path d="M129 91 Q120 84 108 88 Q119 87.5 128 93.2 Z" fill={L.liner} />
+          {blink ? (
+            <g stroke={L.liner} strokeWidth="2.2" strokeLinecap="round" fill="none">
+              <path d="M73 105 Q82 109.5 91 105 M73 105 L68.5 102" />
+              <path d="M109 105 Q118 109.5 127 105 M127 105 L131.5 102" />
+            </g>
+          ) : (
+            <g>
+              {[82, 118].map((x) => (
+                <g key={x}>
+                  <ellipse cx={x} cy="106" rx="6.2" ry="7.2" fill={L.eyes} />
+                  <ellipse cx={x + 0.4} cy="107" rx="3" ry="3.6" fill="#120A07" />
+                  <circle cx={x + 2.6} cy="103" r="1.8" fill="#fff" />
+                  <circle cx={x - 2} cy="109.4" r="0.9" fill="#fff" fillOpacity="0.7" />
+                  <path d={`M${x - 7} 111 Q${x} 114 ${x + 7} 111`} stroke={L.liner} strokeOpacity="0.35" strokeWidth="0.8" fill="none" />
+                </g>
+              ))}
+              <g stroke={L.liner} strokeLinecap="round" fill="none">
+                <path d="M72.5 103.5 Q82 96 91.5 101.5" strokeWidth="2.6" />
+                <path d="M72.5 103.5 L68 100.4" strokeWidth="2" />
+                <path d="M108.5 101.5 Q118 96 127.5 103.5" strokeWidth="2.6" />
+                <path d="M127.5 103.5 L132 100.4" strokeWidth="2" />
+              </g>
+            </g>
+          )}
+          <path d="M98.5 117 Q100.5 120.5 103 118.5" stroke={L.skinShade} strokeWidth="1.4" strokeLinecap="round" fill="none" />
+          <path d="M91 128 Q100 132.5 109.5 127 Q100 137 91 128 Z" fill={L.lip} />
+          <path d="M91 128 Q100 132 109.5 127" stroke={L.liner} strokeOpacity="0.45" strokeWidth="1" fill="none" strokeLinecap="round" />
+
+          {/* 7. front hair: wispy curtain fringe, slightly parted, and face-framing strands */}
+          {/* sunglasses pushed further back when a crown is worn: they sit behind the fringe, peeking over the top of her head */}
+          {config.sunglasses && crown && <Sunglasses lens={`url(#${uid}lens)`} back />}
+          <path
+            d="M54 100 C52 60 74 38 100 38 C126 38 148 60 146 100 C144 96 142 93 140 92 Q138 82 134 90 Q132 78 127 86 Q124 76 120 85 Q117 74 113 81 Q110 72 106 80 Q104 70 101 68 Q99 72 96 79 Q93 71 89 83 Q86 74 82 80 Q79 75 75 87 Q71 78 68 85 Q65 82 62 92 C59 95 56 98 54 100 Z"
+            fill={L.hair}
+            stroke={RIM_LIGHT}
+            strokeOpacity="0.3"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          {/* wisps falling across the forehead */}
+          <path d="M101 69 Q99 78 97 86 M106 79 Q108 85 111 89 M89 82 Q87 87 85 90 M120 84 Q122 88 125 91" stroke={L.hair} strokeWidth="1.1" strokeLinecap="round" fill="none" />
+          <path d="M141 84 C148 108 148 136 139 158 C137 140 137 116 134 92 Z" fill={L.hair} stroke={RIM_LIGHT} strokeOpacity="0.35" strokeWidth="1" />
+          <path d="M62 84 C57 100 58 114 61 124 C62 112 62 100 65 90 Z" fill={L.hair} />
+          <path d="M92 79 Q90 86 88 92 M108 79 Q110 86 113 91" stroke={L.hair} strokeWidth="1.3" strokeLinecap="round" fill="none" />
+          <path d="M70 56 Q100 40 130 56" stroke={L.hairSheen} strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" fill="none" />
+
+          {/* 8. sunglasses pushed up – a little further back when a crown is worn */}
+          {config.sunglasses && !crown && <Sunglasses lens={`url(#${uid}lens)`} />}
+
+          {/* 9. crown */}
+          {crown && <crown.Art gem={gem} />}
+
+          {/* 10. front arm + sleeve – waves from the shoulder */}
+          <g transform="translate(131 168)">
+            <g
+              key={waving ? `wave-${replay}` : 'rest'}
+              className={`pa-arm${waving ? ' pa-wave' : ''}`}
+              onAnimationEnd={(e) => {
+                if (e.animationName === 'pa-wave') finish();
+              }}
+            >
+              {/* invisible box centred on the shoulder, so the arm rotates around it */}
+              <rect x="-80" y="-80" width="160" height="160" fill="none" />
+              {arm}
+            </g>
+          </g>
+        </g>
+      </g>
+
+      {celebrating &&
+        SPARKS.map((s, i) => (
+          <path
+            key={`${replay}-${i}`}
+            className="pa-spark"
+            d={`M${s.x} ${s.y - 6} L${s.x + 1.6} ${s.y - 1.6} L${s.x + 6} ${s.y} L${s.x + 1.6} ${s.y + 1.6} L${s.x} ${s.y + 6} L${s.x - 1.6} ${s.y + 1.6} L${s.x - 6} ${s.y} L${s.x - 1.6} ${s.y - 1.6} Z`}
+            fill={GOLD}
+            style={{ animationDelay: `${s.d}s` }}
+          />
+        ))}
+    </svg>
+  );
+}
+
+export default PrincessAvatar;
+
+/**
+ * Her signature sunglasses, pushed up on her head. `back`: pushed further
+ * back (higher, a touch smaller) so a crown can sit in front of them.
+ */
+function Sunglasses({ lens, back = false }: { lens: string; back?: boolean }) {
+  if (back) {
+    // Pushed further back: higher on her head and wider apart, tilted with the curve of her head,
+    // so the crown sits in front of the bridge and the lenses show on either side of it.
+    return (
+      <g>
+        <path d="M61 37 L53 54 M139 37 L147 54" stroke="#26252E" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M86 32 Q100 28 114 32" stroke="#2E2D38" strokeWidth="2" fill="none" strokeLinecap="round" />
+        <ellipse cx="73" cy="36" rx="13.5" ry="7" fill={lens} stroke="#2E2D38" strokeWidth="1.8" transform="rotate(-16 73 36)" />
+        <ellipse cx="127" cy="36" rx="13.5" ry="7" fill={lens} stroke="#2E2D38" strokeWidth="1.8" transform="rotate(16 127 36)" />
+        <path d="M64 35 Q69 30 76 30 M124 30 Q131 30 136 35" stroke="#fff" strokeOpacity="0.35" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+      </g>
+    );
+  }
+  return (
+    <g>
+      <path d="M66 47 L57 60 M134 47 L143 60" stroke="#26252E" strokeWidth="2.2" strokeLinecap="round" />
+      <ellipse cx="81" cy="47" rx="15" ry="7.8" fill={lens} stroke="#2E2D38" strokeWidth="1.8" transform="rotate(-6 81 47)" />
+      <ellipse cx="119" cy="47" rx="15" ry="7.8" fill={lens} stroke="#2E2D38" strokeWidth="1.8" transform="rotate(6 119 47)" />
+      <path d="M95.5 45.5 Q100 42.5 104.5 45.5" stroke="#2E2D38" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M72 44.5 Q78 41.5 85 42.5 M110 42.5 Q117 41.5 123 44" stroke="#fff" strokeOpacity="0.35" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+    </g>
+  );
+}
