@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A: done (re-confirmed in code 3 Dec: crown tucks the sunglasses, glossy lenses, left earring only, save line below + still glow, one 3-column action row). Part B: done. Part C (Realm I): shipped. Part D (Dragon Sanctuary #16–20): done and shipped. Part E (Patisserie #6–10): done, shipping.** Next: **Part F** – the World (11–15), then ship. (Part E–G spec text: search the session transcript for "PART E".)
+- **Part 0: done. Part A: done (re-confirmed in code 3 Dec: crown tucks the sunglasses, glossy lenses, left earring only, save line below + still glow, one 3-column action row). Part B: done. Part C (Realm I): shipped. Part D (Dragon Sanctuary #16–20): done and shipped. Part E (Patisserie #6–10): done and shipped.** Next: **Part F** – the World (11–15), then ship. (Part E–G spec text: search the session transcript for "PART E".)
 
 ## Ships
 
@@ -13,6 +13,9 @@ Resume from this file if the session restarts. Nothing personal lives here.
 | I – The Royal Castle | 3 Dec 2026 | typecheck · 215 tests · both builds · WebKit/iPhone 17 production preview: pre-birthday intro unchanged, dev params ignored, no gift chunks fetched, owner key → Constellation, gifts 1/2/4/5 open from their lazy chunks (no dev chip), work, keep their state after a reload (wish, broken seal, frame + backdrop, page) and close cleanly, Lock again re-locks (keeps her keepsakes, removes the owner + visited keys), no console errors · owner code absent from dist (hash only) · personal placeholders only in the RoyalLetter lazy chunk · main chunk 153.78 kB gzip (Pages; +0.03 kB since Task 03) · main 9b8d7c0, Actions run 47155378887 success · live: same main chunk as the local build, no code word / personal words in it, pre-birthday intro shows |
 | IV – The Dragon Sanctuary | 4 Dec 2026 | typecheck · 229 tests · both builds · WebKit/iPhone 17 production preview: pre-birthday intro unchanged, dev params ignored, no gift chunks on a fresh visit, owner key → Constellation, gifts 1–5 + 16–20 open from their lazy chunks (≈ 0.3 s each) and close cleanly; after a reload: wish, seal, frame/backdrop, page, the hatched dragon with its crown, its name and the perch are all kept; DRACARYS lights 3 lanterns per press; the flight runs and pauses; Lock again re-locks; no console errors · owner code absent from dist (hash only) · personal placeholders only in the RoyalLetter chunk · main chunk 153.79 kB gzip (+0.01 kB) · main f0f22f9, Actions run 47190855741 success · live: same main chunk (index-DRDoiLcI.js), no code word / placeholders in it, pre-birthday intro shows |
 
+| II – The Little Royal Patisserie | 4 Dec 2026 | typecheck · 243 tests · both builds · reduced-motion pass of #6/#9/#10 (focus moves, poured at once, note shown) · WebKit/iPhone 17 production preview: pre-birthday intro unchanged, dev params ignored, no gift chunks on a fresh visit, owner key → Constellation, gifts 1–10 + 16–20 open from their lazy chunks (≈ 0.27 s) and close cleanly; after a reload all Realm I/IV state plus the Grimoire dessert, the teacup and the opened surprise box are kept; Lock again re-locks; no console errors · owner code absent from dist (hash only) · personal words only in the lazy personal chunk · main chunk 153.80 kB gzip (+0.01 kB) · main 18c95d1, Actions run 47196131085 success · live: same main chunk (index-izMWEPqj.js), clean, pre-birthday intro shows |
+
+Realm II chunks (gzip): PatisserieDoor 2.28 · DessertAtelier 1.81 · Grimoire 1.84 · AfternoonTea 2.87 · SweetestSurprise 1.97 · DessertArt 4.98 · dessert model 2.34 · words 0.55 · patisserie.css 2.11 kB.
 Realm IV chunks (gzip): DragonEgg 1.07 · DesignDragon 2.23 · Dracarys 2.03 · DragonCompanion 2.26 · StarlitFlight 3.47 · shared dragon art + model 6.81 · dragons.css 2.84 · DragonPerch 0.37 (with the Constellation) · useDragon 0.18 kB.
 QA note: headless WebKit on this PC renders at 3–5 fps everywhere (also the Constellation and Realm I), so open/close timings in scripts are slow-motion; measured open time is 0.25–0.3 s for every gift.
 
@@ -104,7 +107,7 @@ Chunk sizes (gzip, Pages build): RoyalCake 2.31 kB · RoyalLetter 2.43 kB · Roy
 
 ## Next
 
-1. Part E – ship. 2. Part F – World (11–15) → ship. 4. Part G – Starlight (21–25) → ship. 5. Final report.
+1. Part F – World (11–15) → ship. 4. Part G – Starlight (21–25) → ship. 5. Final report.
 
 ## Decisions
 
