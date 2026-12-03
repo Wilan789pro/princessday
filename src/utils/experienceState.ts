@@ -30,6 +30,10 @@ export const KNOWN_VISITOR_KEYS = {
   'prism:letter:v1': 'gift 2: the Royal Love Letter seal already broken',
   'prism:portrait:v1': 'gift 4: Royal Portrait frame, backdrop and nameplate choice',
   'prism:legend:v1': 'gift 5: the Legend storybook page she was reading',
+  'prism:dessert:v1': 'gift 7: the dessert she is building in the Dessert Atelier (and its name)',
+  'prism:grimoire:v1': 'gift 8: every dessert she added to the Grimoire of Sweets (at most 50)',
+  'prism:tea:v1': 'gift 9: her favourite teacup',
+  'prism:surprise:v1': 'gift 10: the Sweetest Surprise box already untied',
   'prism:dragon:v1': 'gifts 16–20: her dragon (egg, warmth, hatched, colours and shapes, name)',
   'prism:garden-secrets': 'legacy: removed Five Little Secrets progress (session)',
 } as const;

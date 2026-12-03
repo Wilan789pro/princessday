@@ -70,11 +70,11 @@ export const GIFTS: readonly Gift[] = [
   g(4, 'royal-portrait', 'castle', 'The Royal Portrait', 'keepsake', 'M', 'A framed portrait of your princess, yours to keep.', false, 'ready'),
   g(5, 'legend-begins', 'castle', 'The Legend Begins', 'keepsake', 'S', 'A storybook page: the legend of Princess Prism.', false, 'ready'),
   // The Little Royal Patisserie
-  g(6, 'patisserie-door', 'patisserie', 'The Little Royal Patisserie', 'moment', 'S', 'The doors open, a little bell rings, and the warm light says welcome.'),
-  g(7, 'dessert-atelier', 'patisserie', 'The Dessert Atelier', 'centrepiece', 'L', 'Layer by layer, build a dessert – then give it a name.'),
-  g(8, 'grimoire', 'patisserie', 'The Grimoire of Sweets', 'keepsake', 'M', 'A spellbook that remembers every dessert you create.'),
-  g(9, 'afternoon-tea', 'patisserie', 'A Royal Afternoon Tea', 'moment', 'S', 'Choose a teacup, watch the tea pour, and find a little note.'),
-  g(10, 'sweetest-surprise', 'patisserie', 'The Sweetest Surprise', 'keepsake', 'S', 'A ribboned box with something hidden inside.', true),
+  g(6, 'patisserie-door', 'patisserie', 'The Little Royal Patisserie', 'moment', 'S', 'The doors open, a little bell rings, and the warm light says welcome.', false, 'ready'),
+  g(7, 'dessert-atelier', 'patisserie', 'The Dessert Atelier', 'centrepiece', 'L', 'Layer by layer, build a dessert – then give it a name.', false, 'ready'),
+  g(8, 'grimoire', 'patisserie', 'The Grimoire of Sweets', 'keepsake', 'M', 'A spellbook that remembers every dessert you create.', false, 'ready'),
+  g(9, 'afternoon-tea', 'patisserie', 'A Royal Afternoon Tea', 'moment', 'S', 'Choose a teacup, watch the tea pour, and find a little note.', false, 'ready'),
+  g(10, 'sweetest-surprise', 'patisserie', 'The Sweetest Surprise', 'keepsake', 'S', 'A ribboned box with something hidden inside.', true, 'ready'),
   // The World Awaits
   g(11, 'future-passport', 'world', 'The Future Passport', 'centrepiece', 'L', 'Choose the countries you dream of, and collect a stamp for each.'),
   g(12, 'thailand-chapter', 'world', 'The Thailand Chapter', 'keepsake', 'M', 'An illustrated page for two journeys already taken.'),

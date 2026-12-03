@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A: done (re-confirmed in code 3 Dec: crown tucks the sunglasses, glossy lenses, left earring only, save line below + still glow, one 3-column action row). Part B: done. Part C (Realm I): shipped. Part D (Dragon Sanctuary #16–20): done and shipped.** Next: **Part E** – the Patisserie (6–10), then ship. (Part E–G spec text: search the session transcript for "PART E".)
+- **Part 0: done. Part A: done (re-confirmed in code 3 Dec: crown tucks the sunglasses, glossy lenses, left earring only, save line below + still glow, one 3-column action row). Part B: done. Part C (Realm I): shipped. Part D (Dragon Sanctuary #16–20): done and shipped. Part E (Patisserie #6–10): done, shipping.** Next: **Part F** – the World (11–15), then ship. (Part E–G spec text: search the session transcript for "PART E".)
 
 ## Ships
 
@@ -92,10 +92,19 @@ Chunk sizes (gzip, Pages build): RoyalCake 2.31 kB · RoyalLetter 2.43 kB · Roy
 }
 ```
 
+- Part E – Realm II, the Little Royal Patisserie (model in `gifts/patisserie/dessert.ts`: 5 bases × 8 flavours × 4 frostings × 10 toppings (up to 3) × 3 finishes; original SVG art in `DessertArt.tsx`; generated names + 3-line "spells" in `words.ts`; keys `prism:dessert:v1` (draft), `prism:grimoire:v1` (≤ 50 saved), `prism:tea:v1`, `prism:surprise:v1`)
+  - #6 The Little Royal Patisserie – **ready**. Night shopfront; "Open the doors": doors fold back, warm light spills out, the bell swings and rings; welcome line (focused) and a display case of three desserts (her newest Grimoire dessert first); links to #7, #9, #8.
+  - #7 The Dessert Atelier – **ready**. Five tabs (Base, Flavour, Frosting, Toppings ≤ 3, Finish) with drawn thumbnails, Surprise me (always changes), Undo, autosave + "Saved", name (30) and "Add to my Grimoire" (dated with the site clock).
+    - QA fixes: cupcake toppings floated above the low frostings (top spot now follows the frosting); the drizzle was a hard zigzag (now a soft wave).
+  - #8 The Grimoire of Sweets – **ready**. A book of her saved desserts, newest first: one paper page each with the drawing, name, "Conjured on …" and its spell; page turns, swipe, ←/→, "Save recipe card" (1080 × 1500 PNG), two-step Remove. Empty: invites her to #7.
+  - #9 A Royal Afternoon Tea – **ready**. Five teacups (remembered); "Pour the tea": the pot tilts, a stream draws in, the cup fills, steam rises, a tiered stand appears, and one of 10 tea-time blessings (never the same twice in a row). Reduced motion: poured at once.
+  - #10 The Sweetest Surprise – **ready** (needs her words). A striped box; tap the bow or pull the ribbon down: the lid lifts, a truffle and a note glow inside, `personal.sweetestSurprise.message` on a PaperCard (focused); stays open (`prism:surprise:v1`), "Tie the ribbon again".
+    - QA fix: the lifted lid flew out of the stage (now rests just above).
+  - Tests: `src/gifts/patisserie/patisserie.test.tsx` (14: ready + lazy, keys, round-trip + corrupt fallback, Grimoire cap/order/validation, topping rules, 80 seeded random desserts render, every base × frosting drawn, stable spells, Surprise always changes, blessings never repeat, first states of all five).
+
 ## Next
 
-1. Part D – Dragon Sanctuary (gifts 16–20) → ship.
-2. Part E – Patisserie (6–10) → ship. 3. Part F – World (11–15) → ship. 4. Part G – Starlight (21–25) → ship. 5. Final report.
+1. Part E – ship. 2. Part F – World (11–15) → ship. 4. Part G – Starlight (21–25) → ship. 5. Final report.
 
 ## Decisions
 
