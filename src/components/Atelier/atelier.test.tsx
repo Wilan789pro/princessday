@@ -53,6 +53,17 @@ describe('THE ROYAL ATELIER (gift 3)', () => {
     expect(thumbs.length).toBe(4);
   });
 
+  it('putting on a crown tucks the sunglasses away; she can switch them back on', () => {
+    const crown = rowsFor('crown', DEFAULT_AVATAR)[0].options.find((o) => o.key === 'tiara-classic')!;
+    const crowned = crown.next(DEFAULT_AVATAR);
+    expect(crowned).toMatchObject({ crown: 'tiara-classic', sunglasses: false });
+    const on = rowsFor('accessories', crowned)[0].options.find((o) => o.key === 'true')!.next(crowned);
+    expect(on.sunglasses).toBe(true);
+    // swapping one crown for another keeps her choice
+    const other = rowsFor('crown', on)[0].options.find((o) => o.key === 'crown-star')!.next(on);
+    expect(other.sunglasses).toBe(true);
+  });
+
   it('actions are all there; the save line is warm and short; nothing personal', () => {
     for (const label of [atelierCopy.surprise, atelierCopy.undo, atelierCopy.fresh, atelierCopy.save]) expect(html).toContain(label);
     expect(html).toContain('aria-live="polite"');

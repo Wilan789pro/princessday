@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Shuffle, Undo2 } from 'lucide-react';
+import { RotateCcw, Shuffle, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { EARRINGS } from '../../avatar/accessories/earrings';
 import { NECKLACES } from '../../avatar/accessories/necklaces';
@@ -25,6 +25,7 @@ import { LIKENESS } from '../../avatar/likeness';
 import { LINER } from '../../avatar/liner';
 import { OUTFITS } from '../../avatar/outfits';
 import { BLUSHES, GEMS, GOWN_COLOURS, LIPS, SHADOWS } from '../../avatar/palette';
+import { sparklePath } from '../../avatar/parts';
 import { surpriseLook } from '../../avatar/surprise';
 import { audio } from '../../audio/AudioEngine';
 import { atelierCopy as T } from '../../content/atelier';
@@ -137,8 +138,9 @@ export function rowsFor(tab: TabId, c: AvatarConfig): Row[] {
                   caption: CROWNS[id].name.split(' ').pop() ?? CROWNS[id].name,
                   selected: c.crown === id,
                   thumb: <CrownThumb id={id} gem={c.crown === id ? gem : GEMS[CROWNS[id].defaultGem].colour} />,
-                  // a new crown arrives with the gem it was designed with
-                  next: (x) => ({ ...x, crown: id, gem: x.crown === id ? x.gem : CROWNS[id].defaultGem }),
+                  // a new crown arrives with the gem it was designed with, and the sunglasses
+                  // are tucked away the first time a crown goes on (she can switch them back)
+                  next: (x) => ({ ...x, crown: id, gem: x.crown === id ? x.gem : CROWNS[id].defaultGem, sunglasses: x.crown === 'none' ? false : x.sunglasses }),
                 },
           ),
         },
@@ -353,8 +355,11 @@ export default function Atelier() {
 
   return (
     <div className="atl">
-      <div className="atl__stage" role="group" aria-label={T.stageLabel}>
+      <div className="atl__hero">
+      <div className={`atl__stage${message ? ' is-celebrated' : ''}`} role="group" aria-label={T.stageLabel}>
         <PrincessAvatar config={look} animation={anim} replay={replay} onAnimationEnd={() => setAnim('idle')} size={360} glow className="atl__avatar" />
+        {message && <SparkleFrame />}
+      </div>
         <p className="atl__said serif" aria-live="polite">
           <AnimatePresence mode="wait">
             {message && (
@@ -434,15 +439,15 @@ export default function Atelier() {
             </div>
           </div>
         ) : (
-          <div className="atl__actions">
+          <div className="atl__actions atl__actions--row">
             <button type="button" className="btn btn--ghost btn--small atl__act" onClick={() => change(surpriseLook(look), null)}>
-              <Shuffle size={16} aria-hidden="true" /> {T.surprise}
+              <Shuffle size={18} aria-hidden="true" /> <span>{T.surprise}</span>
             </button>
             <button type="button" className="btn btn--ghost btn--small atl__act" onClick={undo} disabled={!prev}>
-              <Undo2 size={16} aria-hidden="true" /> {T.undo}
+              <Undo2 size={18} aria-hidden="true" /> <span>{T.undo}</span>
             </button>
             <button ref={freshBtn} type="button" className="btn btn--ghost btn--small atl__act" onClick={() => setAskFresh(true)}>
-              {T.fresh}
+              <RotateCcw size={18} aria-hidden="true" /> <span>{T.fresh}</span>
             </button>
           </div>
         )}
@@ -452,5 +457,25 @@ export default function Atelier() {
         <p className="atl__kept">{T.kept}</p>
       </div>
     </div>
+  );
+}
+
+/** A still golden frame of sparkles around her after "This is my look" (static, so it also lands under reduced motion). */
+function SparkleFrame() {
+  const at = [
+    [8, 10, 7],
+    [92, 8, 9],
+    [5, 52, 5],
+    [95, 46, 6],
+    [10, 90, 8],
+    [90, 92, 7],
+    [50, 4, 5],
+  ];
+  return (
+    <svg className="atl__frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {at.map(([x, y, r], i) => (
+        <path key={i} d={sparklePath(x, y, r)} fill="#F2C66D" />
+      ))}
+    </svg>
   );
 }

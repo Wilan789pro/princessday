@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0 (tool setup): done.** Next: **Part A** (Atelier polish) on `feature/gifts`.
+- **Part 0: done. Part A (Atelier polish): done.** Next: **Part B** (personal-words pipeline).
 
 ## Done
 
@@ -16,12 +16,18 @@ Resume from this file if the session restarts. Nothing personal lives here.
     `/plugin install frontend-design@claude-plugins-official` (no `claude` CLI on this machine's PATH).
   - Branch `feature/gifts` created from `main` (a08739d).
 
+- Part A – Atelier polish
+  - A crown tucks the sunglasses away the first time it goes on (switchable back); Surprise me does the same.
+  - Lighter, glossy, reflective lenses with highlights and glints.
+  - Only the left earring is drawn (the right ear is always behind her hair).
+  - The save line sits below the princess; a still golden glow + sparkle frame marks the moment (works under reduced motion).
+  - Actions are one 3-column row of icon + label.
+  - QA fix (WebKit/iPhone 17): the princess was clipped at the bottom of the stage – WebKit ignores height:% on the svg in an auto grid row; she is now absolutely placed in the stage.
+
 ## Next
 
-1. After the restart: confirm the Playwright MCP tools (WebKit / iPhone 17 screenshot of http://localhost:5173) and the frontend-design skill.
-2. Part A – Atelier polish.
-3. Part B – personal-words pipeline.
-4. Part C – Realm I (gifts 1, 2, 4, 5) → ship.
+1. Part B – personal-words pipeline.
+2. Part C – Realm I (gifts 1, 2, 4, 5) → ship.
 
 ## Decisions
 
@@ -31,4 +37,5 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Open issues
 
-- None yet.
+- The Playwright MCP timed out on first start (npx resolved the package each time, > 30 s). Fixed: it is now installed in ~/.claude/tools/playwright-mcp and launched with `node` (starts in 0.5 s); the tools load in the next session. Until then visual QA runs the same engine and profile (WebKit 27.2, Playwright "iPhone 17", 402×681 @3x) from a script.
+- `/plugin` is not available in this environment, so the frontend-design plugin is not installed; design work follows the site's existing style.

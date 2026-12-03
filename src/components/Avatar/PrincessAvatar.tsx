@@ -166,9 +166,11 @@ export function PrincessAvatar({
           <stop offset="1" stopColor="#F2C66D" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${uid}lens`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3A3946" />
-          <stop offset="0.5" stopColor="#0B0A0E" />
-          <stop offset="1" stopColor="#1C1B24" />
+          {/* lighter, glossy, reflective lenses – a soft sky-and-plum mirror, never dark blobs */}
+          <stop offset="0" stopColor="#C9D6F2" />
+          <stop offset="0.38" stopColor="#6F6A96" />
+          <stop offset="0.62" stopColor="#3E3A5A" />
+          <stop offset="1" stopColor="#B59FCF" />
         </linearGradient>
         {shadowTint && (
           <linearGradient id={`${uid}shadow`} x1="0" y1="0" x2="0" y2="1">
@@ -314,8 +316,9 @@ export function PrincessAvatar({
           <path d="M92 79 Q90 86 88 92 M108 79 Q110 86 113 91" stroke={L.hair} strokeWidth="1.3" strokeLinecap="round" fill="none" />
           <path d="M70 56 Q100 40 130 56" stroke={L.hairSheen} strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" fill="none" />
 
-          {/* earrings at both lobes, over the face-framing strands */}
-          {earring && LOBES.map(([x, y]) => <earring.Art key={x} x={x} y={y} gem={gem} />)}
+          {/* earring at her visible (left) lobe, over the strand */}
+          {/* her right ear is always behind the face-framing strand, so only the left earring shows */}
+          {earring && <earring.Art x={LOBES[0][0]} y={LOBES[0][1]} gem={gem} />}
 
           {/* 8. sunglasses pushed up – a little further back when a crown is worn */}
           {config.sunglasses && !crown && <Sunglasses lens={`url(#${uid}lens)`} />}
@@ -368,19 +371,23 @@ function Sunglasses({ lens, back = false }: { lens: string; back?: boolean }) {
       <g>
         <path d="M61 37 L53 54 M139 37 L147 54" stroke="#26252E" strokeWidth="2.2" strokeLinecap="round" />
         <path d="M86 32 Q100 28 114 32" stroke="#2E2D38" strokeWidth="2" fill="none" strokeLinecap="round" />
-        <ellipse cx="73" cy="36" rx="13.5" ry="7" fill={lens} stroke="#2E2D38" strokeWidth="1.8" transform="rotate(-16 73 36)" />
-        <ellipse cx="127" cy="36" rx="13.5" ry="7" fill={lens} stroke="#2E2D38" strokeWidth="1.8" transform="rotate(16 127 36)" />
-        <path d="M64 35 Q69 30 76 30 M124 30 Q131 30 136 35" stroke="#fff" strokeOpacity="0.35" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+        <ellipse cx="73" cy="36" rx="13.5" ry="7" fill={lens} stroke="#4A4660" strokeWidth="1.6" transform="rotate(-16 73 36)" />
+        <ellipse cx="127" cy="36" rx="13.5" ry="7" fill={lens} stroke="#4A4660" strokeWidth="1.6" transform="rotate(16 127 36)" />
+        <path d="M64 35 Q69 30 76 30 M124 30 Q131 30 136 35" stroke="#fff" strokeOpacity="0.85" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        <circle cx="80" cy="38" r="1.3" fill="#fff" fillOpacity="0.85" />
+        <circle cx="134" cy="38" r="1.3" fill="#fff" fillOpacity="0.85" />
       </g>
     );
   }
   return (
     <g>
       <path d="M66 47 L57 60 M134 47 L143 60" stroke="#26252E" strokeWidth="2.2" strokeLinecap="round" />
-      <ellipse cx="81" cy="47" rx="15" ry="7.8" fill={lens} stroke="#2E2D38" strokeWidth="1.8" transform="rotate(-6 81 47)" />
-      <ellipse cx="119" cy="47" rx="15" ry="7.8" fill={lens} stroke="#2E2D38" strokeWidth="1.8" transform="rotate(6 119 47)" />
+      <ellipse cx="81" cy="47" rx="15" ry="7.8" fill={lens} stroke="#4A4660" strokeWidth="1.6" transform="rotate(-6 81 47)" />
+      <ellipse cx="119" cy="47" rx="15" ry="7.8" fill={lens} stroke="#4A4660" strokeWidth="1.6" transform="rotate(6 119 47)" />
       <path d="M95.5 45.5 Q100 42.5 104.5 45.5" stroke="#2E2D38" strokeWidth="2" fill="none" strokeLinecap="round" />
-      <path d="M72 44.5 Q78 41.5 85 42.5 M110 42.5 Q117 41.5 123 44" stroke="#fff" strokeOpacity="0.35" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+      <path d="M72 44.5 Q78 41.5 85 42.5 M110 42.5 Q117 41.5 123 44" stroke="#fff" strokeOpacity="0.85" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      <circle cx="89" cy="50" r="1.4" fill="#fff" fillOpacity="0.85" />
+      <circle cx="127" cy="50" r="1.4" fill="#fff" fillOpacity="0.85" />
     </g>
   );
 }

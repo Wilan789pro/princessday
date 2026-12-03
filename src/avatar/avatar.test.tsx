@@ -216,7 +216,7 @@ describe('her likeness is fixed', () => {
     expect(svg).not.toContain('data-glam');
   });
 
-  it('"Surprise me" only ever picks wardrobe ids – never her likeness – and keeps her sunglasses', () => {
+  it('"Surprise me" only ever picks wardrobe ids – never her likeness – and tucks her sunglasses away under a crown', () => {
     const rand = seeded(25);
     for (let i = 0; i < 200; i++) {
       const before = randomLook(rand);
@@ -224,7 +224,7 @@ describe('her likeness is fixed', () => {
       expect(Object.keys(after).sort()).toEqual(Object.keys(DEFAULT_AVATAR).sort());
       expect(sanitizeAvatar(after)).toEqual(after);
       expect(after).not.toEqual(before);
-      expect(after.sunglasses).toBe(before.sunglasses);
+      expect(after.sunglasses).toBe(after.crown === 'none' ? before.sunglasses : false);
       if (after.lips === 'red' || after.lips === 'berry') expect(['none', 'champagne', 'bronze']).toContain(after.shadow);
       expectClean(render(after), JSON.stringify(after));
     }
@@ -335,6 +335,20 @@ describe('expressions', () => {
   it('her lipstick carries into the happy smile', () => {
     const svg = renderToStaticMarkup(<PrincessAvatar config={look({ lips: 'red' })} animation="celebrate" />);
     expect(svg).toContain('stroke="#B32230"');
+  });
+
+  it('only the left earring is drawn: her right ear is always behind her hair', () => {
+    for (const earrings of ['studs', 'hoops', 'drops'] as const) {
+      const svg = render(look({ earrings, gem: 'emerald' }));
+      // studs and drops use the gem; one earring means one gem colour (and no second lobe at x 142.5)
+      expect(svg, earrings).not.toMatch(/cx="142.5"|M142.5 /);
+    }
+  });
+
+  it('the sunglasses lenses are light and glossy, not dark blobs', () => {
+    const svg = render(look({ crown: 'crown-star', sunglasses: true }));
+    expect(svg).toContain('stop-color="#C9D6F2"');
+    expect(svg).not.toContain('stop-color="#0B0A0E"');
   });
 
   it('sunglasses are on by default – her signature', () => {

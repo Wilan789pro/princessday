@@ -31,7 +31,7 @@ const GOWNS: readonly OutfitId[] = ['ball-gown', 'a-line', 'flowing'];
 /**
  * "Surprise me": a random, tasteful look. It only ever chooses wardrobe ids –
  * her likeness is not part of the config, so it can never be random. Her
- * sunglasses stay as she has them. Never returns the look she already has.
+ * sunglasses stay as she has them (tucked away under a crown). Never returns the look she already has.
  */
 export function surpriseLook(current: AvatarConfig, rand: Rand = Math.random): AvatarConfig {
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -49,7 +49,8 @@ export function surpriseLook(current: AvatarConfig, rand: Rand = Math.random): A
       shadow: bold ? pick(QUIET_SHADOWS, rand) : pick(SHADOW_IDS, rand),
       liner: pick(LINERS, rand),
       sparkle: chance(0.4, rand),
-      sunglasses: current.sunglasses,
+      // with a crown, her sunglasses are tucked away (as when she picks a crown herself)
+      sunglasses: crown === 'none' ? current.sunglasses : false,
       earrings: pick(EARRING_IDS, rand),
       necklace: chance(0.5, rand) ? 'none' : pick(NECKLACE_IDS, rand),
     });
