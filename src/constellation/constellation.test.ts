@@ -186,15 +186,16 @@ describe('the constellation cannot be reached before 18 December 2026, 00:00 Mau
     const p25 = readFileSync(new URL('../components/Project25/Project25.tsx', import.meta.url), 'utf8');
     // its own lazily loaded screen
     expect(app).toMatch(/lazy\(\(\) => import\('\.\/components\/Constellation\/Constellation'\)\)/);
-    // rendered only while the clock says it is the birthday or later
-    expect(app).toMatch(/\{stage === 'constellation' && constellationUnlocked\(now\(\)\) && \(/);
+    // rendered only while it is the birthday or later – or the owner key is on this device
+    expect(app).toMatch(/\{stage === 'constellation' && constellationOpen\(now\(\), ownerKeyActive\(\)\) && \(/);
     // entered only through enterConstellation (gated) or the landing rule (gated)
-    expect(app).toMatch(/const enterConstellation = useCallback\(\(\) => \{\s+if \(constellationUnlocked\(now\(\)\)\) \{/);
+    expect(app).toMatch(/const enterConstellation = useCallback\(\(\) => \{\s+if \(constellationOpen\(now\(\), ownerKeyActive\(\)\)\) \{/);
     expect(app.match(/setStage\('constellation'\)/g)).toHaveLength(1);
-    expect(app).toMatch(/if \(s === 'constellation'\) return constellationUnlocked\(now\(\)\) \? 'constellation' : 'intro';/);
+    expect(app).toMatch(/if \(s === 'constellation'\) return constellationOpen\(now\(\), ownerKeyActive\(\)\) \? 'constellation' : 'intro';/);
     expect(app).toMatch(/onOpened=\{enterConstellation\}/);
-    // the chamber itself only offers "open" once the countdown has been reached
-    expect(p25).toMatch(/reached=\{remaining\.reached\}/);
+    // the chamber itself only offers "open" once the countdown has been reached (or with the owner key)
+    expect(p25).toMatch(/reached=\{remaining\.reached \|\| owner\}/);
+    expect(p25).toMatch(/const \[owner, setOwner\] = useState\(ownerKeyActive\);/);
     expect(p25).not.toMatch(/Constellation'\)/);
   });
 
