@@ -12,7 +12,7 @@ const FLOWERS: [number, number, number][] = [
 export const circletFloral: CrownArt = {
   id: 'circlet-floral',
   name: 'Floral circlet',
-  defaultGem: '#F7B6CF',
+  defaultGem: 'rose-quartz',
   Art: ({ gem }) => (
     <g>
       <path d="M64 52 Q100 30 136 52" fill="none" stroke="#7FA86E" strokeWidth="2.2" strokeLinecap="round" />

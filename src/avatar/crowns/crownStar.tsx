@@ -4,7 +4,7 @@ import { GOLD, GOLD_DEEP, type CrownArt } from '../parts';
 export const crownStar: CrownArt = {
   id: 'crown-star',
   name: 'Star crown',
-  defaultGem: '#E94B6A',
+  defaultGem: 'ruby',
   Art: ({ gem }) => (
     <g>
       <path d="M76 48 L74 26 L87 36 L100 22 L113 36 L126 26 L124 48 Q100 42 76 48 Z" fill={GOLD} stroke={GOLD_DEEP} strokeWidth="1" strokeLinejoin="round" />

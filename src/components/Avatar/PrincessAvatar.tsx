@@ -1,10 +1,14 @@
 import { useReducedMotion } from 'framer-motion';
 import { useEffect, useId, useRef, useState } from 'react';
+import { EARRINGS, LOBES } from '../../avatar/accessories/earrings';
+import { NECKLACES } from '../../avatar/accessories/necklaces';
 import { CROWNS } from '../../avatar/crowns';
 import { DEFAULT_AVATAR, type AvatarAnimation, type AvatarConfig } from '../../avatar/config';
 import { LIKENESS, RIM_LIGHT, type Likeness } from '../../avatar/likeness';
+import { LINER, mirrorPoint } from '../../avatar/liner';
 import { OUTFITS } from '../../avatar/outfits';
-import { GOLD } from '../../avatar/parts';
+import { BLUSHES, GEMS, GOWN_COLOURS, LIPS, SHADOWS } from '../../avatar/palette';
+import { GOLD, sparklePath } from '../../avatar/parts';
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
 import './PrincessAvatar.css';
 
@@ -116,9 +120,9 @@ export function PrincessAvatar({
   }, [mode]);
 
   const outfit = OUTFITS[config.outfit] ?? OUTFITS.casual;
-  const outfitColour = config.outfit === 'casual' ? outfit.defaultColour : config.outfitColour ?? outfit.defaultColour;
+  const gown = GOWN_COLOURS[config.colour] ?? GOWN_COLOURS[DEFAULT_AVATAR.colour];
   const crown = config.crown === 'none' ? null : CROWNS[config.crown] ?? null;
-  const gem = config.gemColour ?? crown?.defaultGem ?? GOLD;
+  const gem = (GEMS[config.gem] ?? GEMS[DEFAULT_AVATAR.gem]).colour;
   const breathe = mode !== 'none';
   const waving = mode === 'wave';
   const celebrating = mode === 'celebrate';
@@ -126,12 +130,21 @@ export function PrincessAvatar({
   const Sleeve = outfit.Sleeve;
   const Body = outfit.Body;
 
+  // Glam: a layer on top of her face. 'natural' lips are her own (LIKENESS).
+  const lipShade = LIPS[config.lips] ?? LIPS.natural;
+  const lip = lipShade.colour ?? L.lip;
+  const blushTint = BLUSHES[config.blush]?.colour ?? null;
+  const shadowTint = SHADOWS[config.shadow]?.colour ?? null;
+  const liner = LINER[config.liner] ?? LINER.flick;
+  const earring = config.earrings === 'none' ? null : EARRINGS[config.earrings] ?? null;
+  const necklace = config.necklace === 'none' ? null : NECKLACES[config.necklace] ?? null;
+
   const arm = (
     <>
       <path d="M-7 0 Q-9 28 -3 54 L11 54 Q12 26 7 0 Z" fill={L.skin} />
       <circle cx="4" cy="59" r="6.6" fill={L.skin} />
       <path d="M-1 61 Q4 65 9 61" stroke={L.skinShade} strokeOpacity="0.6" strokeWidth="1" fill="none" />
-      <Sleeve colour={outfitColour} rim={RIM_LIGHT} />
+      <Sleeve gown={gown} rim={RIM_LIGHT} />
     </>
   );
 
@@ -157,6 +170,13 @@ export function PrincessAvatar({
           <stop offset="0.5" stopColor="#0B0A0E" />
           <stop offset="1" stopColor="#1C1B24" />
         </linearGradient>
+        {shadowTint && (
+          <linearGradient id={`${uid}shadow`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0.1" stopColor={shadowTint} stopOpacity="0.85" />
+            <stop offset="0.55" stopColor={shadowTint} stopOpacity="0.5" />
+            <stop offset="0.9" stopColor={shadowTint} stopOpacity="0" />
+          </linearGradient>
+        )}
       </defs>
 
       {glow && <circle cx="100" cy="150" r="100" fill={`url(#${uid}glow)`} />}
@@ -178,24 +198,30 @@ export function PrincessAvatar({
           <g transform="translate(69 168) scale(-1 1)">{arm}</g>
 
           {/* 3–4. body + outfit */}
-          <Body colour={outfitColour} skin={L.skin} rim={RIM_LIGHT} />
+          <Body gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={config.sparkleHem} moving={breathe} />
 
-          {/* 5. neck + head */}
+          {/* 5. neck + ears + head */}
           <path d="M91 134 L91 162 Q100 167 109 162 L109 134 Z" fill={L.skin} />
           <path d="M91 141 Q100 150 109 141 L109 149 Q100 156 91 149 Z" fill={L.skinShade} fillOpacity="0.55" />
           <ellipse cx="58" cy="107" rx="5" ry="8" fill={L.skin} />
           <path d="M57 103 Q55 107 57.5 111" stroke={L.skinShade} strokeWidth="1.1" fill="none" />
+          <ellipse cx="142" cy="107" rx="5" ry="8" fill={L.skin} />
+          <path d="M143 103 Q145 107 142.5 111" stroke={L.skinShade} strokeWidth="1.1" fill="none" />
           <path d="M58 98 C58 66 78 50 100 50 C122 50 142 66 142 98 C142 124 124 144 100 146 C76 144 58 124 58 98 Z" fill={L.skin} />
+          {necklace && <necklace.Art gem={gem} />}
 
-          {/* 6. face */}
-          <ellipse cx="75" cy="120" rx="8" ry="4.5" fill={L.blush} fillOpacity={happy ? 0.65 : 0.5} />
-          <ellipse cx="125" cy="120" rx="8" ry="4.5" fill={L.blush} fillOpacity={happy ? 0.65 : 0.5} />
-          <path d="M71 91 Q80 84 92 88 Q81 87.5 72 93.2 Z" fill={L.liner} />
-          <path d="M129 91 Q120 84 108 88 Q119 87.5 128 93.2 Z" fill={L.liner} />
+          {/* 6. face – her features first, then glam on top in this order:
+                 eyeshadow → eyes → eyeliner → brows → blush → lips → sparkle */}
+          {shadowTint && (
+            <g data-glam="eyeshadow">
+              <ellipse cx="82" cy="100" rx="11.5" ry="8.5" fill={`url(#${uid}shadow)`} />
+              <ellipse cx="118" cy="100" rx="11.5" ry="8.5" fill={`url(#${uid}shadow)`} />
+            </g>
+          )}
           {blink ? (
             <g stroke={L.liner} strokeWidth="2.2" strokeLinecap="round" fill="none">
-              <path d="M73 105 Q82 109.5 91 105 M73 105 L68.5 102" />
-              <path d="M109 105 Q118 109.5 127 105 M127 105 L131.5 102" />
+              <path d={`M73 105 Q82 109.5 91 105${liner.blinkTail ? ` M73 105 L${liner.blinkTail}` : ''}`} />
+              <path d={`M109 105 Q118 109.5 127 105${liner.blinkTail ? ` M127 105 L${mirrorPoint(liner.blinkTail)}` : ''}`} />
             </g>
           ) : (
             <g>
@@ -215,27 +241,59 @@ export function PrincessAvatar({
                   )}
                 </g>
               ))}
-              <g stroke={L.liner} strokeLinecap="round" fill="none">
-                <path d="M72.5 103.5 Q82 96 91.5 101.5" strokeWidth="2.6" />
-                <path d="M72.5 103.5 L68 100.4" strokeWidth="2" />
-                <path d="M108.5 101.5 Q118 96 127.5 103.5" strokeWidth="2.6" />
-                <path d="M127.5 103.5 L132 100.4" strokeWidth="2" />
+              {/* eyeliner – her signature is the flick */}
+              <g stroke={L.liner} strokeLinecap="round" fill="none" data-liner={config.liner} opacity={liner.opacity}>
+                <path d="M72.5 103.5 Q82 96 91.5 101.5" strokeWidth={liner.width} />
+                <path d="M108.5 101.5 Q118 96 127.5 103.5" strokeWidth={liner.width} />
+                {liner.tail && (
+                  <>
+                    <path d={`M72.5 103.5 L${liner.tail}`} strokeWidth={liner.tailWidth} />
+                    <path d={`M127.5 103.5 L${mirrorPoint(liner.tail)}`} strokeWidth={liner.tailWidth} />
+                  </>
+                )}
               </g>
+              {liner.wing && (
+                <g fill={L.liner}>
+                  <path d={liner.wing} />
+                  <path d={liner.wing} transform="matrix(-1 0 0 1 200 0)" />
+                </g>
+              )}
+            </g>
+          )}
+          {/* brows */}
+          <path d="M71 91 Q80 84 92 88 Q81 87.5 72 93.2 Z" fill={L.liner} />
+          <path d="M129 91 Q120 84 108 88 Q119 87.5 128 93.2 Z" fill={L.liner} />
+          {/* her natural cheek blush, then the blush she adds */}
+          <ellipse cx="75" cy="120" rx="8" ry="4.5" fill={L.blush} fillOpacity={happy ? 0.65 : 0.5} />
+          <ellipse cx="125" cy="120" rx="8" ry="4.5" fill={L.blush} fillOpacity={happy ? 0.65 : 0.5} />
+          {blushTint && (
+            <g fill={blushTint} fillOpacity="0.42" data-glam="blush">
+              <ellipse cx="74" cy="119" rx="9.5" ry="5.4" />
+              <ellipse cx="126" cy="119" rx="9.5" ry="5.4" />
             </g>
           )}
           <path d="M98.5 117 Q100.5 120.5 103 118.5" stroke={L.skinShade} strokeWidth="1.4" strokeLinecap="round" fill="none" />
           {happy ? (
             // happy: a soft open smile
             <g data-expression="happy-mouth">
-              <path d="M89.5 126 Q100 140 110.5 126 Q100 129.5 89.5 126 Z" fill="#5A2420" stroke={L.lip} strokeWidth="1.3" strokeLinejoin="round" />
+              <path d="M89.5 126 Q100 140 110.5 126 Q100 129.5 89.5 126 Z" fill="#5A2420" stroke={lip} strokeWidth={lipShade.colour ? 1.9 : 1.3} strokeLinejoin="round" />
               <path d="M92.5 127.2 Q100 130 107.5 127.2 L106.6 129 Q100 131.4 93.4 129 Z" fill="#FFF4EE" fillOpacity="0.92" />
               <path d="M94.5 133.5 Q100 138 105.5 133.5 Q100 135.2 94.5 133.5 Z" fill="#C9666A" />
             </g>
           ) : (
             <>
-              <path d="M91 128 Q100 132.5 109.5 127 Q100 137 91 128 Z" fill={L.lip} />
+              <path d="M91 128 Q100 132.5 109.5 127 Q100 137 91 128 Z" fill={lip} data-glam={lipShade.colour ? 'lips' : undefined} />
               <path d="M91 128 Q100 132 109.5 127" stroke={L.liner} strokeOpacity="0.45" strokeWidth="1" fill="none" strokeLinecap="round" />
             </>
+          )}
+          {lipShade.gloss && <path d={happy ? 'M95 136 Q100 138.4 105 136' : 'M96 131.6 Q100 133.2 104 131.4'} stroke="#fff" strokeOpacity="0.7" strokeWidth="1.1" strokeLinecap="round" fill="none" />}
+          {config.sparkle && (
+            <g fill="#FFFDF4" data-glam="sparkle">
+              <ellipse cx="70" cy="114" rx="4.5" ry="2.2" fillOpacity="0.22" transform="rotate(-18 70 114)" />
+              <ellipse cx="130" cy="114" rx="4.5" ry="2.2" fillOpacity="0.22" transform="rotate(18 130 114)" />
+              <path d={sparklePath(68.5, 113, 2.6)} />
+              <path d={sparklePath(131.5, 113, 2.6)} />
+            </g>
           )}
 
           {/* 7. front hair: wispy curtain fringe, slightly parted, and face-framing strands */}
@@ -255,6 +313,9 @@ export function PrincessAvatar({
           <path d="M62 84 C57 100 58 114 61 124 C62 112 62 100 65 90 Z" fill={L.hair} />
           <path d="M92 79 Q90 86 88 92 M108 79 Q110 86 113 91" stroke={L.hair} strokeWidth="1.3" strokeLinecap="round" fill="none" />
           <path d="M70 56 Q100 40 130 56" stroke={L.hairSheen} strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" fill="none" />
+
+          {/* earrings at both lobes, over the face-framing strands */}
+          {earring && LOBES.map(([x, y]) => <earring.Art key={x} x={x} y={y} gem={gem} />)}
 
           {/* 8. sunglasses pushed up – a little further back when a crown is worn */}
           {config.sunglasses && !crown && <Sunglasses lens={`url(#${uid}lens)`} />}

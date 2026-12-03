@@ -4,7 +4,7 @@ import { GOLD, GOLD_DEEP, type CrownArt } from '../parts';
 export const tiaraClassic: CrownArt = {
   id: 'tiara-classic',
   name: 'Classic tiara',
-  defaultGem: '#5FB3F5',
+  defaultGem: 'sapphire',
   Art: ({ gem }) => (
     <g>
       <path d="M74 46 L80 33 L89 41 L100 22 L111 41 L120 33 L126 46 Q100 38 74 46 Z" fill={GOLD} stroke={GOLD_DEEP} strokeWidth="1" strokeLinejoin="round" />

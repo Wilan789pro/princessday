@@ -9,8 +9,7 @@ const SHOES = '#121216';
 /** Her everyday look: black jacket with silver ring-pull and zip details over a dark top. */
 export const casual: OutfitArt = {
   id: 'casual',
-  name: 'Casual',
-  defaultColour: JACKET,
+  name: 'Her own style',
   Body: ({ rim }) => (
     <g>
       {/* trousers + shoes */}

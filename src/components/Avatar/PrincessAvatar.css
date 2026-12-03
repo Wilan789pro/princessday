@@ -20,6 +20,26 @@
   }
 }
 
+/* the flowing gown's long skirt sways gently from the empire waist */
+.pa-flow {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: pa-flow 5.5s ease-in-out infinite;
+}
+
+@keyframes pa-flow {
+  0%,
+  100% {
+    transform: skewX(0deg) scaleX(1);
+  }
+  30% {
+    transform: skewX(-1.6deg) scaleX(1.012);
+  }
+  70% {
+    transform: skewX(1.4deg) scaleX(0.994);
+  }
+}
+
 /* the front arm turns around her shoulder (the arm group is centred on it) */
 .pa-arm {
   transform-box: fill-box;
@@ -98,6 +118,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pa-breathe,
+  .pa-flow,
   .pa-wave,
   .pa-bounce,
   .pa-spark {

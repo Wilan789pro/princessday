@@ -1,5 +1,6 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
-import { CROWN_IDS, OUTFIT_IDS, loadAvatar, saveAvatar, type AvatarAnimation, type AvatarConfig, type CrownId, type OutfitId } from '../../avatar/config';
+import { CROWN_IDS, DEFAULT_AVATAR, EARRING_IDS, OUTFIT_IDS, GEM_IDS, GOWN_COLOUR_IDS, LINER_IDS, LIP_IDS, NECKLACE_IDS, SHADOW_IDS, loadAvatar, saveAvatar, type AvatarAnimation, type AvatarConfig, type CrownId, type GemId, type GownColourId, type OutfitId } from '../../avatar/config';
+import { GEMS, GOWN_COLOURS } from '../../avatar/palette';
 import { CROWNS } from '../../avatar/crowns';
 import { LIKENESS, type Likeness } from '../../avatar/likeness';
 import { OUTFITS } from '../../avatar/outfits';
@@ -81,7 +82,7 @@ export default function AvatarPreview() {
             </div>
             <label className="avp__field">
               Outfit
-              <select value={config.outfit} onChange={(e) => update({ ...config, outfit: e.target.value as OutfitId, outfitColour: undefined })}>
+              <select value={config.outfit} onChange={(e) => update({ ...config, outfit: e.target.value as OutfitId })}>
                 {OUTFIT_IDS.map((id) => (
                   <option key={id} value={id}>
                     {outfitName(id)}
@@ -92,12 +93,18 @@ export default function AvatarPreview() {
             {config.outfit !== 'casual' && (
               <label className="avp__field">
                 Gown colour
-                <input type="color" value={config.outfitColour ?? OUTFITS[config.outfit].defaultColour} onChange={(e) => update({ ...config, outfitColour: e.target.value })} />
+                <select value={config.colour} onChange={(e) => update({ ...config, colour: e.target.value as GownColourId })}>
+                  {GOWN_COLOUR_IDS.map((id) => (
+                    <option key={id} value={id}>
+                      {GOWN_COLOURS[id].name}
+                    </option>
+                  ))}
+                </select>
               </label>
             )}
             <label className="avp__field">
               Crown
-              <select value={config.crown} onChange={(e) => update({ ...config, crown: e.target.value as CrownId, gemColour: undefined })}>
+              <select value={config.crown} onChange={(e) => update({ ...config, crown: e.target.value as CrownId, gem: e.target.value === 'none' ? config.gem : CROWNS[e.target.value as Exclude<CrownId, 'none'>].defaultGem })}>
                 {CROWN_IDS.map((id) => (
                   <option key={id} value={id}>
                     {crownName(id)}
@@ -108,7 +115,13 @@ export default function AvatarPreview() {
             {config.crown !== 'none' && (
               <label className="avp__field">
                 Gem colour
-                <input type="color" value={config.gemColour ?? CROWNS[config.crown].defaultGem} onChange={(e) => update({ ...config, gemColour: e.target.value })} />
+                <select value={config.gem} onChange={(e) => update({ ...config, gem: e.target.value as GemId })}>
+                  {GEM_IDS.map((id) => (
+                    <option key={id} value={id}>
+                      {GEMS[id].name}
+                    </option>
+                  ))}
+                </select>
               </label>
             )}
             <label className="avp__check">
@@ -156,14 +169,24 @@ export default function AvatarPreview() {
           <h2 className="avp__h2 serif">Outfits – sunglasses on / off</h2>
           <div className="avp__grid">
             {OUTFIT_IDS.flatMap((o) =>
-              [true, false].map((g) => tile({ outfit: o, crown: 'none', sunglasses: g }, `${outfitName(o)} · glasses ${g ? 'on' : 'off'}`, `${o}-${g}`)),
+              [true, false].map((g) => tile({ ...DEFAULT_AVATAR, outfit: o, crown: 'none', sunglasses: g }, `${outfitName(o)} · glasses ${g ? 'on' : 'off'}`, `${o}-${g}`)),
             )}
           </div>
           <h2 className="avp__h2 serif">Crowns – sunglasses on / off</h2>
           <div className="avp__grid">
             {CROWN_IDS.flatMap((c) =>
-              [true, false].map((g) => tile({ outfit: 'gown-starlight', crown: c, sunglasses: g }, `${crownName(c)} · glasses ${g ? 'on' : 'off'}`, `${c}-${g}`)),
+              [true, false].map((g) => tile({ ...DEFAULT_AVATAR, outfit: 'ball-gown', colour: 'midnight', crown: c, gem: c === 'none' ? 'ruby' : CROWNS[c].defaultGem, sunglasses: g }, `${crownName(c)} · glasses ${g ? 'on' : 'off'}`, `${c}-${g}`)),
             )}
+          </div>
+          <h2 className="avp__h2 serif">Gowns × colourways</h2>
+          <div className="avp__grid">
+            {OUTFIT_IDS.filter((o) => o !== 'casual').flatMap((o) =>
+              GOWN_COLOUR_IDS.map((c) => tile({ ...DEFAULT_AVATAR, outfit: o, colour: c, sparkleHem: c === 'gold' }, `${outfitName(o)} · ${GOWN_COLOURS[c].name}`, `${o}-${c}`)),
+            )}
+          </div>
+          <h2 className="avp__h2 serif">Glam &amp; accessories</h2>
+          <div className="avp__grid">
+            {LIP_IDS.map((l, i) => tile({ ...DEFAULT_AVATAR, lips: l, shadow: SHADOW_IDS[i % SHADOW_IDS.length], liner: LINER_IDS[i % LINER_IDS.length], blush: i % 2 ? 'rose' : 'none', sparkle: i % 2 === 0, earrings: EARRING_IDS[i % EARRING_IDS.length], necklace: NECKLACE_IDS[i % NECKLACE_IDS.length] }, `${l} · ${SHADOW_IDS[i % SHADOW_IDS.length]} · ${LINER_IDS[i % LINER_IDS.length]}`, `glam-${l}`))}
           </div>
         </section>
       </main>
