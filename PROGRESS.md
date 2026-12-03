@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A (Atelier polish): done.** Next: **Part B** (personal-words pipeline).
+- **Part 0: done. Part A: done. Part B (personal-words pipeline): done.** Next: **Part C** – Realm I (gifts 1, 2, 4, 5), then ship.
 
 ## Done
 
@@ -24,10 +24,37 @@ Resume from this file if the session restarts. Nothing personal lives here.
   - Actions are one 3-column row of icon + label.
   - QA fix (WebKit/iPhone 17): the princess was clipped at the bottom of the stage – WebKit ignores height:% on the svg in an auto grid row; she is now absolutely placed in the stage.
 
+- Part B – personal-words pipeline (see "Owner: adding her words" below)
+  - `src/content/personal.example.json` (committed, placeholders in [brackets], marker `"_placeholder": true`).
+  - `src/content/personal.generated.json` is git-ignored. Written by `scripts/personal.mjs` (npm pre-hooks; vite.config also copies the example if missing).
+  - CI step "Personal words" runs `node scripts/personal.mjs --from-env` before type-check: the secret if set (validated by field name, never printed), else the example.
+  - Release guard: with PRISM_RELEASE=1, from 16 Dec 00:00 Mauritius the deploy fails while the example is in use.
+  - `src/content/personal.ts` may only be imported by lazy gift chunks (a test checks App.tsx; each ship greps the main chunk).
+
+## Owner: adding her words (do this on 17 December)
+
+1. GitHub → the princessday repository → **Settings → Secrets and variables → Actions → New repository secret**.
+2. Name: `PRISM_PERSONAL_JSON`. Value: paste the JSON below with your words (keep the structure; no `_placeholder` field).
+3. **Adding a secret does not redeploy.** Then open **Actions → Deploy to GitHub Pages → Run workflow** (branch `main`).
+   If the JSON is invalid or incomplete the run fails and names the field – never your words.
+4. From 16 December 00:00 (Mauritius) every deploy fails until the secret exists – that is the guard working.
+
+```json
+{
+  "royalLetter": {
+    "title": "…",
+    "paragraphs": ["First paragraph…", "Second paragraph…"],
+    "signature": "…"
+  },
+  "sweetestSurprise": { "message": "…" },
+  "nextChapter": { "message": "…", "placeName": "optional – leave empty for 'somewhere next'" },
+  "finale": { "message": "…", "signature": "…" }
+}
+```
+
 ## Next
 
-1. Part B – personal-words pipeline.
-2. Part C – Realm I (gifts 1, 2, 4, 5) → ship.
+1. Part C – Realm I (gifts 1, 2, 4, 5) → ship.
 
 ## Decisions
 
