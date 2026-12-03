@@ -150,16 +150,8 @@ export function GiftFrame({ gift, realm, reduced, onClose }: Props) {
 function WorkshopArt({ reduced }: { reduced: boolean }) {
   return (
     <svg className="gift__workshop" viewBox="-60 -60 120 120" aria-hidden="true">
-      <motion.circle
-        r="50"
-        fill="none"
-        stroke="var(--realm)"
-        strokeOpacity="0.45"
-        strokeWidth="1.2"
-        strokeDasharray="2 6"
-        animate={reduced ? undefined : { rotate: 360 }}
-        transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-      />
+      {/* CSS rotation: Framer 11 drops transforms on unmeasured SVG elements */}
+      <circle className={reduced ? undefined : 'gift__ring'} r="50" fill="none" stroke="var(--realm)" strokeOpacity="0.45" strokeWidth="1.2" strokeDasharray="2 6" />
       <circle r="38" fill="var(--realm)" fillOpacity="0.07" />
       {/* cushion */}
       <path d="M-30 20 Q0 34 30 20 Q34 12 28 8 Q0 18 -28 8 Q-34 12 -30 20 Z" fill="var(--realm-soft)" fillOpacity="0.55" />

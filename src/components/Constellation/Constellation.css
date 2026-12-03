@@ -455,6 +455,18 @@
   overflow: visible;
 }
 
+.gift__ring {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: gift-ring 40s linear infinite;
+}
+
+@keyframes gift-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .gift__ph-lead {
   margin: 0;
   font-size: 22px;
@@ -475,7 +487,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cst-star__core,
-  .cst-star--finale .cst-star__halo {
+  .cst-star--finale .cst-star__halo,
+  .gift__ring {
     animation: none;
   }
 }
