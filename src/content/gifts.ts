@@ -82,11 +82,11 @@ export const GIFTS: readonly Gift[] = [
   g(14, 'travel-journal', 'world', 'The Royal Travel Journal', 'keepsake', 'M', 'Pages to write in, kept safe on your own device.'),
   g(15, 'next-chapter', 'world', 'The Next Chapter', 'keepsake', 'S', 'A map with one glowing pin: somewhere next.', true),
   // The Dragon Sanctuary
-  g(16, 'dragon-egg', 'dragons', 'The Dragon Egg', 'moment', 'M', 'Choose an egg, and feel it warm and wobble.'),
-  g(17, 'design-dragon', 'dragons', 'Design Your Dragon', 'centrepiece', 'L', 'The egg hatches – shape and colour the dragon inside.'),
-  g(18, 'dracarys', 'dragons', 'DRACARYS!', 'moment', 'S', 'Say the word, and your dragon lights the sky lanterns.'),
-  g(19, 'dragon-companion', 'dragons', 'The Dragon Companion', 'keepsake', 'M', 'Give your dragon a name, and it will rest beside your stars.'),
-  g(20, 'starlit-flight', 'dragons', 'A Flight Beneath the Stars', 'moment', 'M', 'A gentle flight over all five realms.'),
+  g(16, 'dragon-egg', 'dragons', 'The Dragon Egg', 'moment', 'M', 'Choose an egg, and feel it warm and wobble.', false, 'ready'),
+  g(17, 'design-dragon', 'dragons', 'Design Your Dragon', 'centrepiece', 'L', 'The egg hatches – shape and colour the dragon inside.', false, 'ready'),
+  g(18, 'dracarys', 'dragons', 'DRACARYS!', 'moment', 'S', 'Say the word, and your dragon lights the sky lanterns.', false, 'ready'),
+  g(19, 'dragon-companion', 'dragons', 'The Dragon Companion', 'keepsake', 'M', 'Give your dragon a name, and it will rest beside your stars.', false, 'ready'),
+  g(20, 'starlit-flight', 'dragons', 'A Flight Beneath the Stars', 'moment', 'M', 'A gentle flight over all five realms.', false, 'ready'),
   // The Starlight Memories
   g(21, 'listening-lounge', 'starlight', 'The One Direction Listening Lounge', 'centrepiece', 'L', 'A cosy lounge to settle into and play their songs.'),
   g(22, 'midnight-mixtape', 'starlight', 'The Midnight Mixtape', 'keepsake', 'M', 'Choose the tracks, name the tape, decorate the cover.'),

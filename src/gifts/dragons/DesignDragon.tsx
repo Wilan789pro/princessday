@@ -1,0 +1,196 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Flame, PenLine, Shuffle, Undo2 } from 'lucide-react';
+import { audio } from '../../audio/AudioEngine';
+import { designCopy as T, dragonNames as N, eggCopy } from '../../content/dragons';
+import type { GiftBodyProps } from '../registry';
+import { SwatchRow } from '../shared/SwatchRow';
+import { SavedToast } from '../shared/SavedToast';
+import { BELLIES, BODIES, EGGS, EYES, HORNS, PATTERNS, WINGS, chooseEgg, hatch, lookOf, surpriseDragon, type DragonLook, type EggId } from './dragon';
+import { Dragon, Egg, Nest } from './DragonArt';
+import { useDragon } from './useDragon';
+import '../shared/shared.css';
+import './dragons.css';
+
+const TABS = ['body', 'belly', 'wings', 'horns', 'eyes', 'pattern'] as const;
+type Tab = (typeof TABS)[number];
+
+const OPTIONS: { [K in Tab]: { list: readonly string[]; names: Record<string, string> } } = {
+  body: { list: BODIES, names: N.bodies },
+  belly: { list: BELLIES, names: N.bellies },
+  wings: { list: WINGS, names: N.wings },
+  horns: { list: HORNS, names: N.horns },
+  eyes: { list: EYES, names: N.eyes },
+  pattern: { list: PATTERNS, names: N.patterns },
+};
+
+const NOUN: Record<Tab, string> = { body: 'scales', belly: 'belly', wings: 'wings', horns: '', eyes: 'eyes', pattern: 'pattern' };
+const HATCH_MS = 1900;
+
+/** #17 DESIGN YOUR DRAGON – the egg hatches, then colour and shape the dragon inside. Autosaved, like the Atelier. */
+export default function DesignDragon({ reduced, onOpenGift }: GiftBodyProps) {
+  const [d, update] = useDragon();
+  const [tab, setTab] = useState<Tab>('body');
+  const [prev, setPrev] = useState<DragonLook | null>(null);
+  const [saved, setSaved] = useState(0);
+  const [cracks, setCracks] = useState(-1); // -1: not hatching
+  const [hello, setHello] = useState(false);
+  const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
+  const stageRef = useRef<HTMLDivElement>(null);
+  const timers = useRef<number[]>([]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  const startHatch = () => {
+    audio.init();
+    if (reduced) {
+      update(hatch(d));
+      setHello(true);
+      audio.chime(4);
+      return;
+    }
+    setCracks(0);
+    [1, 2, 3].forEach((n) =>
+      timers.current.push(
+        window.setTimeout(() => {
+          setCracks(n);
+          audio.tick(0);
+        }, n * 420),
+      ),
+    );
+    timers.current.push(
+      window.setTimeout(() => {
+        setCracks(-1);
+        update(hatch(d));
+        setHello(true);
+        [2, 4, 6].forEach((n, i) => setTimeout(() => audio.chime(n), i * 160));
+        requestAnimationFrame(() => stageRef.current?.focus({ preventScroll: true }));
+      }, HATCH_MS),
+    );
+  };
+
+  const change = (next: DragonLook) => {
+    if (JSON.stringify(next) === JSON.stringify(lookOf(d))) return;
+    setPrev(lookOf(d));
+    update({ ...d, ...next });
+    setSaved((n) => n + 1);
+    setHello(false);
+  };
+
+  const undo = () => {
+    if (!prev) return;
+    update({ ...d, ...prev });
+    setPrev(null);
+    setSaved((n) => n + 1);
+  };
+
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = TABS.indexOf(tab);
+    const to = e.key === 'ArrowRight' ? (i + 1) % TABS.length : e.key === 'ArrowLeft' ? (i - 1 + TABS.length) % TABS.length : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    setTab(TABS[to]);
+    tabRefs.current[TABS[to]]?.focus();
+  };
+
+  /* ---------------------------------------------------------------- before hatching */
+  if (!d.hatched) {
+    const eggOpts = EGGS.map((e) => ({ key: e, name: eggCopy.eggName(N.eggs[e]), caption: N.eggs[e], selected: d.egg === e, thumb: <Egg id={e} /> }));
+    const hatching = cracks >= 0;
+    return (
+      <div className="gx dd">
+        <p className="gx__lead serif" aria-live="polite">
+          {hatching ? T.hatching : d.egg ? T.hatchLead : T.pickLead}
+        </p>
+        <div className="gx__stage de-stage dd-egg-stage" style={{ ['--w' as string]: d.egg ? 1 : 0 }}>
+          <div className="de-glow" aria-hidden="true" />
+          <div className="de-nest">
+            {d.egg && (
+              <div className={`dd-egg ${hatching ? 'is-hatching' : ''}`}>
+                <Egg id={d.egg} cracks={Math.max(0, cracks)} label={eggCopy.stage(N.eggs[d.egg], 5, 5)} />
+              </div>
+            )}
+            <Nest />
+          </div>
+        </div>
+        {!hatching && <SwatchRow id="dd-eggs" label={eggCopy.chooseLabel} options={eggOpts} onPick={(k) => update(chooseEgg(d, k as EggId))} />}
+        {d.egg && (
+          <div className="gx__actions">
+            <button type="button" className="btn btn--gold" onClick={startHatch} disabled={hatching}>
+              {T.hatch}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* ---------------------------------------------------------------- the designer */
+  const look = lookOf(d);
+  const o = OPTIONS[tab];
+  const options = o.list.map((k) => {
+    const next = { ...look, [tab]: k } as DragonLook;
+    const name = o.names[k];
+    return {
+      key: k,
+      name: NOUN[tab] ? `${name} ${NOUN[tab]}` : name,
+      caption: name,
+      selected: look[tab] === k,
+      thumb: <Dragon look={next} viewBox="22 26 156 156" />,
+    };
+  });
+
+  return (
+    <div className="gx dd">
+      <div ref={stageRef} tabIndex={-1} className={`gx__stage dd-stage ${hello && !reduced ? 'is-new' : ''}`} role="img" aria-label={T.stage(N.bodies[look.body], N.wings[look.wings])}>
+        <Dragon look={look} live={!reduced} className="dd-dragon" />
+      </div>
+      <p className="dd-said serif" aria-live="polite">
+        {hello ? T.hello : ''}
+      </p>
+      <p className="gx__note">{T.intro}</p>
+
+      <div className="gx__tabs" role="tablist" aria-label="Design your dragon" onKeyDown={onTabKey}>
+        {TABS.map((id) => (
+          <button
+            key={id}
+            ref={(el) => {
+              tabRefs.current[id] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`dd-tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls="dd-panel"
+            tabIndex={tab === id ? 0 : -1}
+            className="gx__tab"
+            onClick={() => setTab(id)}
+          >
+            {T.tabs[id]}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="dd-panel" aria-labelledby={`dd-tab-${tab}`} className="dd-panel">
+        <SwatchRow id={`dd-${tab}`} label={T.tabs[tab]} options={options} onPick={(k) => change({ ...look, [tab]: k } as DragonLook)} />
+      </div>
+
+      <div className="gx__actions">
+        <button type="button" className="btn btn--ghost btn--small" onClick={() => change(surpriseDragon(look))}>
+          <Shuffle size={18} aria-hidden="true" /> {T.surprise}
+        </button>
+        <button type="button" className="btn btn--ghost btn--small" onClick={undo} disabled={!prev}>
+          <Undo2 size={18} aria-hidden="true" /> {T.undo}
+        </button>
+      </div>
+      <SavedToast signal={saved} text={T.saved} />
+
+      <div className="dd-links">
+        <button type="button" className="gx__link" onClick={() => onOpenGift('dracarys')}>
+          <Flame size={16} aria-hidden="true" /> {T.toDracarys}
+        </button>
+        <button type="button" className="gx__link" onClick={() => onOpenGift('dragon-companion')}>
+          <PenLine size={16} aria-hidden="true" /> {T.toName}
+        </button>
+      </div>
+    </div>
+  );
+}

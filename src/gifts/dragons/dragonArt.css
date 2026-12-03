@@ -1,0 +1,103 @@
+/* Her dragon's idle motion. Every moving group uses the svg's own coordinates
+   (transform-box: view-box) so origins are exact; nothing moves without .dr--live. */
+.dr {
+  overflow: visible;
+}
+
+.dr--live .dr-breathe {
+  transform-box: view-box;
+  transform-origin: 100px 176px;
+  animation: dr-breathe 3.6s ease-in-out infinite;
+}
+
+.dr--live .dr-head {
+  transform-box: view-box;
+  transform-origin: 100px 116px;
+  animation: dr-nod 3.6s ease-in-out infinite;
+}
+
+.dr--live .dr-tail {
+  transform-box: view-box;
+  transform-origin: 118px 162px;
+  animation: dr-sway 4.2s ease-in-out infinite;
+}
+
+.dr--live .dr-wing {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: dr-flutter 3.2s ease-in-out infinite;
+}
+
+.dr--live .dr-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dr-blink 5.2s ease-in-out infinite;
+}
+
+@keyframes dr-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.025, 1.04); }
+}
+
+@keyframes dr-nod {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(1.6px) rotate(-1deg); }
+}
+
+@keyframes dr-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes dr-flutter {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70% { transform: rotate(-12deg); }
+  78% { transform: rotate(4deg); }
+  86% { transform: rotate(-9deg); }
+  94% { transform: rotate(2deg); }
+}
+
+@keyframes dr-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+/* the flying dragon */
+.dr--live .dr-flap {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: dr-flap 1.5s ease-in-out infinite;
+}
+
+.dr--live .dr-flap--far {
+  animation-delay: -0.08s;
+}
+
+.dr--live .dr-fly-tail {
+  transform-box: view-box;
+  transform-origin: 70px 100px;
+  animation: dr-sway 3s ease-in-out infinite;
+}
+
+@keyframes dr-flap {
+  0%, 100% { transform: rotate(-14deg) scaleY(1); }
+  50% { transform: rotate(16deg) scaleY(0.72); }
+}
+
+.dr-nest {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr--live .dr-breathe,
+  .dr--live .dr-head,
+  .dr--live .dr-tail,
+  .dr--live .dr-wing,
+  .dr--live .dr-blink,
+  .dr--live .dr-flap,
+  .dr--live .dr-fly-tail {
+    animation: none;
+  }
+}

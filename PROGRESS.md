@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A: done. Part B (personal-words pipeline): done. Part C (Realm I: #1, #2, #4, #5): done and shipped.** Next: **Part D** – the Dragon Sanctuary (gifts 16–20), then ship.
+- **Part 0: done. Part A: done (re-confirmed in code 3 Dec: crown tucks the sunglasses, glossy lenses, left earring only, save line below + still glow, one 3-column action row). Part B: done. Part C (Realm I): shipped. Part D (Dragon Sanctuary #16–20): built + QA’d, shipping.** Then Part E (Patisserie 6–10).
 
 ## Ships
 
@@ -52,6 +52,20 @@ Chunk sizes (gzip, Pages build): RoyalCake 2.31 kB · RoyalLetter 2.43 kB · Roy
     - QA fixes: turning the page left her mid-page (now scrolls the book's top into view); the drop cap stretched the first line (now a floated initial); the cupcake touched the compass (respaced).
   - Tests: `src/gifts/castle/castle.test.tsx` (lazy bodies registered, keys versioned + registered, stores round-trip + corrupt fallback, each gift renders its first state).
   - Tests: "only gift 3 is ready" replaced by "a ready gift must have a lazy body".
+
+- Part D – Realm IV, the Dragon Sanctuary (one dragon object `prism:dragon:v1`: egg, warmth, hatched, body/belly/wings/horns/eyes/pattern, name; `gifts/dragons/dragon.ts`, art in `DragonArt.tsx`: original round chibi, seated front view + side-view flyer + 5 eggs + nest; idle breathing/blink/tail sway/wing flutter in CSS, off under reduced motion)
+  - #16 The Dragon Egg – **ready**. Five eggs (ember, frost, moss, amethyst, gold) sit in a woven nest; tap one, then tap it to warm it (glow + wobble + chime, 5 warmth "flames"); "It’s ready to hatch!" → opens #17. Another egg can be chosen until it hatches.
+    - QA fix: the nest looked empty before choosing – the five eggs now sit in the nest as the choice itself.
+  - #17 Design Your Dragon – **ready**. No egg yet → choose one there (never blocked). "Hatch the egg": three cracks + wobble, then the dragon pops out ("Hello, little one!"), taking its colours from the egg. Six tabs (Colour 8, Belly 6, Wings 3, Horns 4, Eyes 3, Pattern 4) with drawn thumbnails, Surprise me (always changes), Undo, autosave + "Saved". Links to #18 and #19.
+    - QA fixes: the tab row widened the whole gift (grid track) – fixed for every gift in shared.css (`grid-template-columns: minmax(0, 1fr)`); six tabs didn't fit – a 3 × 2 grid; thumbnails were too small to show eyes/patterns – cropped to the dragon.
+  - #18 DRACARYS! – **ready**. Night sky, 12 unlit lanterns, big glowing DRACARYS! button; each press: a playful cartoon flame from the mouth and 3 more lanterns light and drift upward; all 12 → twinkling finale + one gentle line, "Light them again". Default sanctuary dragon + "Design your own dragon" before hatching.
+    - QA fixes: side bars around the scene (now fills the stage); the flame covered the dragon's eye (lower angle, narrower at the mouth).
+  - #19 The Dragon Companion – **ready**. Name field (20 characters, control characters stripped, autosaved); "Certificate of Royal Companionship" with her Atelier princess and her dragon side by side, wax seal; "Save certificate" → 1200 × 1680 PNG (words drawn as canvas text). Once named, the dragon rests by the Dragon cluster of the Constellation (`DragonPerch`, own 0.4 kB lazy chunk, refreshed when a gift closes).
+    - QA fixes: the royal name (with its emoji) ran past the border (smaller); long dragon names shrink to fit; the perch overlapped star 18 (smaller, moved).
+  - #20 A Flight Beneath the Stars – **ready**. 48 s parallax flight (sky, far stars + moon, hills, the five realm silhouettes – castle, patisserie street, globe + islands, dragon mountains, starlit lounge – near clouds); her princess rides her dragon; realm names fade in as each passes (also announced politely). Pause / Fly on / Fly again; leave any time. Reduced motion: a still 1200 px panorama to slide through (keyboard-focusable).
+    - QA fixes: the near wing covered her face (wings now sweep back behind her); the flight ran slowly when frames were throttled (frame-step cap raised).
+  - Tests: `src/gifts/dragons/dragons.test.tsx` (14: ready + lazy, key registered, round-trip + corrupt fallback, name cleaning, egg/warm/hatch rules, 60 seeded random looks render seated + flying, Surprise always changes, first states of all five gifts, perch hidden without a name, realm names + reduced panorama).
+  - Housekeeping: `.gitattributes` keeps `*.mjs` LF – a CRLF checkout of `scripts/personal.mjs` (shebang) broke its import in the tests.
 
 ## Owner: adding her words (do this on 17 December)
 

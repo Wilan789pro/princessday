@@ -1,0 +1,528 @@
+/* REALM IV – THE DRAGON SANCTUARY (gifts 16–20). Lazy: ships with the dragon chunks. */
+
+/* ------------------------------------------------------------ #16 egg + nest (also #17 before hatching) */
+.de-stage {
+  --w: 0;
+  display: grid;
+  place-items: end center;
+  min-height: min(300px, 44svh);
+  padding: 16px 16px 10px;
+}
+
+.de-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: 70%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 191, 92, 0.6), rgba(255, 143, 87, 0) 65%);
+  opacity: calc(0.15 + var(--w) * 0.85);
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.de-nest {
+  position: relative;
+  width: min(78%, 280px);
+  display: grid;
+  justify-items: center;
+}
+
+.de-nest > .dr-nest {
+  margin-top: -34%;
+  position: relative;
+  z-index: 0;
+}
+
+.de-egg,
+.dd-egg {
+  position: relative;
+  z-index: 1;
+  width: 46%;
+  min-width: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: 50% 50% 46% 46%;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 0 calc(var(--w) * 18px) rgba(255, 191, 92, 0.85)) brightness(calc(1 + var(--w) * 0.12));
+  transition: filter 0.6s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.de-egg span,
+.de-egg svg,
+.dd-egg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.de-egg:focus-visible {
+  outline: 2px solid var(--c-ice);
+  outline-offset: 6px;
+}
+
+.de-wobble {
+  transform-origin: 50% 92%;
+  animation: de-wobble 0.7s ease-in-out;
+}
+
+.de-egg.is-ready > span:not(.de-wobble) {
+  transform-origin: 50% 92%;
+  animation: de-wobble 1.4s ease-in-out infinite 0.6s;
+}
+
+@keyframes de-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-7deg); }
+  45% { transform: rotate(6deg); }
+  70% { transform: rotate(-3deg); }
+}
+
+.de-hatched {
+  position: relative;
+  z-index: 1;
+  width: 72%;
+  display: grid;
+  place-items: end center;
+}
+
+.de-shell {
+  position: absolute;
+  bottom: 4%;
+  width: 40%;
+  opacity: 0.55;
+  clip-path: inset(55% 0 0 0);
+}
+
+.de-baby {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+.de-five {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin-bottom: 2%;
+}
+
+.de-pick {
+  width: 16.5%;
+  min-width: 44px;
+  margin: 0 -1px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: rotate(calc((var(--i) - 2) * 7deg)) translateY(calc((var(--i) - 2) * (var(--i) - 2) * -2px));
+  transform-origin: 50% 90%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.de-pick svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: de-bob 3s ease-in-out calc(var(--i) * -0.6s) infinite;
+}
+
+.de-pick:focus-visible {
+  outline: 2px solid var(--c-ice);
+  outline-offset: 3px;
+  border-radius: 40%;
+}
+
+@keyframes de-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.de-meter {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.de-flames {
+  display: flex;
+  gap: 8px;
+}
+
+.de-flames span {
+  width: 12px;
+  height: 16px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.de-flames span.is-on {
+  background: linear-gradient(#fff3c4, #ff9a5c);
+  box-shadow: 0 0 10px rgba(255, 154, 92, 0.7);
+}
+
+/* ------------------------------------------------------------ #17 design */
+.dd-egg.is-hatching {
+  transform-origin: 50% 92%;
+  animation: de-wobble 0.42s ease-in-out infinite;
+}
+
+.dd-stage {
+  display: grid;
+  place-items: center;
+  padding: 8px 0 4px;
+  outline: none;
+}
+
+.dd-dragon {
+  width: min(70%, 260px);
+  max-height: min(260px, 36svh);
+  height: auto;
+}
+
+.dd-stage.is-new .dd-dragon {
+  animation: dd-pop 0.8s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes dd-pop {
+  from { transform: translateY(30px) scale(0.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.dd-said {
+  min-height: 1.4em;
+  margin: -6px 0 0;
+  font-size: 20px;
+  color: var(--c-gold);
+}
+
+.dd .gx__tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 26px;
+}
+
+.dd .gx__tab {
+  padding: 0 6px;
+}
+
+.dd-panel {
+  min-height: 132px;
+}
+
+.dd-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px;
+}
+
+/* ------------------------------------------------------------ #18 DRACARYS! */
+.dc-stage > svg {
+  height: min(440px, 56svh);
+}
+
+.dc-lantern__paper {
+  fill: #4b3f66;
+  stroke: #2a2340;
+  stroke-width: 1;
+  transition: fill 0.5s ease var(--d, 0s);
+}
+
+.dc-lantern__halo,
+.dc-lantern__flame {
+  opacity: 0;
+  transition: opacity 0.6s ease var(--d, 0s);
+}
+
+.dc-lantern.is-lit .dc-lantern__paper {
+  fill: url(#dc-lamp);
+}
+
+.dc-lantern.is-lit .dc-lantern__halo,
+.dc-lantern.is-lit .dc-lantern__flame {
+  opacity: 1;
+}
+
+.dc-lantern.is-lit {
+  transform-box: view-box;
+  animation: dc-rise 7s ease-out var(--d, 0s) forwards;
+}
+
+.is-still .dc-lantern.is-lit {
+  animation: none;
+}
+
+@keyframes dc-rise {
+  from { transform: translate(0, 0); }
+  40% { transform: translate(5px, -30px); }
+  to { transform: translate(-3px, -62px); }
+}
+
+.dc-flame {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: dc-flame 1.2s ease-out forwards;
+}
+
+@keyframes dc-flame {
+  0% { transform: scale(0.1, 0.4); opacity: 0; }
+  15% { opacity: 1; }
+  35% { transform: scale(1, 1); }
+  50% { transform: scale(0.94, 1.08); }
+  65% { transform: scale(1.04, 0.96); opacity: 1; }
+  100% { transform: scale(1.1, 0.6); opacity: 0; }
+}
+
+.is-still .dc-flame {
+  animation: dc-flame-still 1.2s ease forwards;
+}
+
+@keyframes dc-flame-still {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.dc-finale path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dc-twinkle 2.4s ease-in-out calc(var(--i) * 0.12s) infinite both;
+}
+
+.is-still .dc-finale path {
+  animation: none;
+}
+
+@keyframes dc-twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.dc-said {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--c-gold);
+}
+
+.dc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60px;
+  min-width: min(260px, 80%);
+  padding: 0 30px;
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--f-sans);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #3a1200;
+  background: radial-gradient(120% 140% at 50% 0%, #fff3c4 0%, #ffbf5c 40%, #f2843c 75%, #c94f26 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0 0 1px rgba(255, 191, 92, 0.6),
+    0 10px 44px -6px rgba(255, 143, 87, 0.9);
+  cursor: pointer;
+  animation: dc-glow 2.6s ease-in-out infinite;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.dc-btn:active {
+  transform: scale(0.96);
+}
+
+.dc-btn:focus-visible {
+  outline: 2px solid var(--c-ice);
+  outline-offset: 3px;
+}
+
+@keyframes dc-glow {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(255, 191, 92, 0.6), 0 10px 44px -6px rgba(255, 143, 87, 0.9); }
+  50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(255, 191, 92, 0.9), 0 10px 64px 0 rgba(255, 143, 87, 1); }
+}
+
+/* ------------------------------------------------------------ #19 companion */
+.cc-stage {
+  width: min(86%, 380px);
+  margin: 0 auto;
+}
+
+.cc-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.85);
+}
+
+/* the companion perched by the Dragon cluster (Constellation) */
+.dr-perch {
+  position: absolute;
+  width: 12%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.dr-perch svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 8px rgba(255, 143, 87, 0.35));
+}
+
+/* ------------------------------------------------------------ #20 flight */
+.fl-stage,
+.fl-pano__inner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+.fl-stage {
+  --t: 0;
+  width: 100%;
+  max-width: min(420px, calc(56svh * 0.75));
+  margin: 0 auto;
+  aspect-ratio: 3 / 4;
+  border: 1px solid color-mix(in srgb, var(--realm) 30%, transparent);
+}
+
+.fl-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 40% at 70% 18%, rgba(168, 223, 255, 0.12), transparent 70%),
+    linear-gradient(#050c20 0%, #10204a 55%, #2a2b63 100%);
+}
+
+.fl-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  transform: translate3d(calc(var(--t) * var(--shift)), 0, 0);
+  will-change: transform;
+}
+
+.fl-layer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fl-rider {
+  position: absolute;
+  left: 18%;
+  top: 22%;
+  width: 66%;
+  animation: fl-bob 4.6s ease-in-out infinite;
+}
+
+.fl-stage.is-paused .fl-rider {
+  animation-play-state: paused;
+}
+
+.fl-rider svg,
+.fl-pano__rider svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes fl-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(1.5deg); }
+}
+
+.fl-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  margin: 0;
+  padding: 0 12px;
+  font-size: 22px;
+  line-height: 1.2;
+  color: #fff3c4;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  transition: opacity 0.3s linear;
+}
+
+.fl-name--home {
+  bottom: auto;
+  top: 8%;
+  animation: fl-in 1.2s ease both;
+}
+
+@keyframes fl-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.fl-pano {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: 22px;
+  scroll-snap-type: x proximity;
+}
+
+.fl-pano:focus-visible {
+  outline: 2px solid var(--c-ice);
+  outline-offset: 2px;
+}
+
+.fl-pano__inner {
+  width: 1200px;
+  height: 320px;
+  border-radius: 22px;
+}
+
+.fl-pano__realms {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fl-pano__rider {
+  position: absolute;
+  left: 2%;
+  top: 6%;
+  width: 150px;
+}
+
+.fl-pano__name {
+  position: absolute;
+  bottom: 4px;
+  margin: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-size: 15px;
+  color: #fff3c4;
+  scroll-snap-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .de-wobble,
+  .de-egg.is-ready > span,
+  .dd-egg.is-hatching,
+  .dd-stage.is-new .dd-dragon,
+  .dc-btn,
+  .de-pick svg,
+  .fl-rider {
+    animation: none;
+  }
+}

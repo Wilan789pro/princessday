@@ -1,0 +1,2 @@
+# Node scripts start with a shebang; CRLF breaks importing them in tests.
+*.mjs text eol=lf

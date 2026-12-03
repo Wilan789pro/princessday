@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { project25 } from '../../content/birthday';
 import { FINALE_ID, GIFTS, REALMS, effortSummary, giftById, giftCopy, giftsInRealm, realmById, type Gift } from '../../content/gifts';
@@ -11,6 +11,9 @@ import { GiftFrame } from './GiftFrame';
 import './Constellation.css';
 
 const ALL_IDS = GIFTS.map((x) => x.id);
+
+/** Her named dragon resting by the Dragon cluster (#19) – its own small lazy chunk. */
+const DragonPerch = lazy(() => import('../../gifts/dragons/DragonPerch'));
 
 /** Index of each gift inside its realm (0–4), used for its place in the cluster. */
 const INDEX_IN_REALM = new Map(REALMS.flatMap((r) => giftsInRealm(r.id).map((x, i) => [x.id, i] as const)));
@@ -24,12 +27,14 @@ export default function Constellation({ onRelive }: { onRelive?: () => void }) {
   const reduced = !!useReducedMotion();
   const [visited, setVisited] = useState<string[]>(() => loadVisited(undefined, ALL_IDS));
   const [openId, setOpenId] = useState<string | null>(null);
+  const [perchKey, setPerchKey] = useState(0);
   const trigger = useRef<HTMLElement | null>(null);
   const pushed = useRef(false);
 
   const finishClose = useCallback(() => {
     pushed.current = false;
     setOpenId(null);
+    setPerchKey((n) => n + 1); // a gift may have named her dragon
   }, []);
 
   const open = (gift: Gift, el: HTMLElement) => {
@@ -134,6 +139,10 @@ export default function Constellation({ onRelive }: { onRelive?: () => void }) {
             {r.name}
           </p>
         ))}
+
+        <Suspense fallback={null}>
+          <DragonPerch key={perchKey} reduced={reduced} />
+        </Suspense>
 
         {GIFTS.map((x) => {
           const isVisited = visited.includes(x.id);

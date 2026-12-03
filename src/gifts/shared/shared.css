@@ -4,6 +4,7 @@
 .gx {
   width: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a scrolling row never widens the gift */
   gap: 14px;
   text-align: center;
   min-width: 0;
