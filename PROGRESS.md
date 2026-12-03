@@ -10,7 +10,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 | Realm | Date | Checks |
 | --- | --- | --- |
-| I – The Royal Castle | 3 Dec 2026 | typecheck · 215 tests · both builds · WebKit/iPhone 17 production preview: pre-birthday intro unchanged, dev params ignored, no gift chunks fetched, owner key → Constellation, gifts 1/2/4/5 open from their lazy chunks (no dev chip), Lock again re-locks · owner code absent from dist (hash only) · personal placeholders only in the RoyalLetter lazy chunk · main chunk 153.78 kB gzip (Pages; +0.03 kB since Task 03) |
+| I – The Royal Castle | 3 Dec 2026 | typecheck · 215 tests · both builds · WebKit/iPhone 17 production preview: pre-birthday intro unchanged, dev params ignored, no gift chunks fetched, owner key → Constellation, gifts 1/2/4/5 open from their lazy chunks (no dev chip), work, keep their state after a reload (wish, broken seal, frame + backdrop, page) and close cleanly, Lock again re-locks (keeps her keepsakes, removes the owner + visited keys), no console errors · owner code absent from dist (hash only) · personal placeholders only in the RoyalLetter lazy chunk · main chunk 153.78 kB gzip (Pages; +0.03 kB since Task 03) · main 9b8d7c0, Actions run 47155378887 success · live: same main chunk as the local build, no code word / personal words in it, pre-birthday intro shows |
 
 Chunk sizes (gzip, Pages build): RoyalCake 2.31 kB · RoyalLetter 2.43 kB · RoyalPortrait 4.16 kB · LegendBegins 3.87 kB · castle.css 2.96 kB · shared PaperCard 0.30 kB · store/stores 0.62 + 0.71 kB.
 
