@@ -18,5 +18,6 @@ type Body = LazyExoticComponent<ComponentType<GiftBodyProps>>;
  */
 export const GIFT_BODIES: Partial<Record<string, Body>> = {
   'royal-cake': lazy(() => import('./castle/RoyalCake')),
+  'royal-letter': lazy(() => import('./castle/RoyalLetter')),
   'royal-atelier': lazy(() => import('../components/Atelier/Atelier')),
 };

@@ -130,3 +130,134 @@
 .ck > svg {
   max-height: min(300px, 42svh);
 }
+
+/* ============================================================ #2 letter */
+.rl-env {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 3 / 2;
+  margin: 34px auto 4px;
+}
+
+.rl-env__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
+}
+
+.rl-env__flap-open {
+  opacity: 0;
+  transition: opacity 0.25s ease 0.2s;
+}
+
+.rl-env__flap {
+  transition: opacity 0.25s ease 0.2s;
+}
+
+.rl-env__sheet {
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) 0.42s;
+}
+
+.rl-env.is-breaking .rl-env__flap {
+  opacity: 0;
+}
+
+.rl-env.is-breaking .rl-env__flap-open {
+  opacity: 1;
+}
+
+.rl-env.is-breaking .rl-env__sheet {
+  transform: translateY(-64px);
+}
+
+.rl-seal {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  width: 86px;
+  height: 86px;
+  margin: -43px 0 0 -43px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 6px rgba(10, 20, 60, 0.55));
+  transition: transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rl-seal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rl-seal:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.rl-seal:focus-visible {
+  outline: 3px solid var(--c-gold, #f2c66d);
+  outline-offset: 4px;
+}
+
+.rl-seal:not(:disabled) .rl-half {
+  animation: rl-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes rl-breathe {
+  50% {
+    filter: brightness(1.15);
+  }
+}
+
+.rl-half {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.55s cubic-bezier(0.3, 0.6, 0.4, 1),
+    opacity 0.45s ease 0.15s;
+}
+
+.is-breaking .rl-half--l {
+  transform: translate(-16px, 12px) rotate(-20deg);
+  opacity: 0;
+}
+
+.is-breaking .rl-half--r {
+  transform: translate(16px, 12px) rotate(20deg);
+  opacity: 0;
+}
+
+.rl-letter {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.rl-letter--rise {
+  animation: rl-rise 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes rl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.97);
+  }
+}
+
+.rl-letter .paper:focus-visible {
+  outline: 3px solid var(--c-gold, #f2c66d);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-seal:not(:disabled) .rl-half {
+    animation: none;
+  }
+}

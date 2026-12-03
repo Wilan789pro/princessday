@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A: done. Part B (personal-words pipeline): done.** **Part C** in progress: #1 ready; next #2 Royal Love Letter, #4 Portrait, #5 Legend, then ship.
+- **Part 0: done. Part A: done. Part B (personal-words pipeline): done.** **Part C** in progress: #1, #2 ready; next #4 Portrait, #5 Legend, then ship.
 
 ## Done
 
@@ -36,6 +36,8 @@ Resume from this file if the session restarts. Nothing personal lives here.
 - Part C – Realm I
   - #1 The Royal Birthday Cake – **ready**. Three-tier SVG cake, 25 candles light in a staggered cascade with a chime run; wish field (`prism:cake:v1`); press-and-hold 1 s to blow (Enter/Space blows at once); smoke + sparkle puff; "Light them again".
     - QA fix (WebKit/iPhone 17): the hold button landed at the very bottom edge (y≈675 of 681) once the wish field appeared – the art is cropped to the cake and the stage capped at min(300px, 42svh); the button now sits at y≈590.
+  - #2 The Royal Love Letter – **ready**. Cream envelope, hand-drawn sapphire wax seal (crown emboss) that cracks in two; the flap opens, the sheet rises, the letter (`personal.royalLetter`, scrollable PaperCard) fades up. Focus moves to the letter / back to the seal. `prism:letter:v1` remembers the broken seal (reopens unfolded); "Fold the letter away" re-seals.
+    - QA fix: the sheet peeked out of the sealed envelope – tucked fully inside, it now rises further on opening.
   - Tests: "only gift 3 is ready" replaced by "a ready gift must have a lazy body".
 
 ## Owner: adding her words (do this on 17 December)
