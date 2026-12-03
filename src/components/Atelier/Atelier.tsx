@@ -71,7 +71,7 @@ interface Row {
 const lower = (s: string) => (/^[A-Z]-/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
 /** The rows of swatches for one tab, built from the current look. */
-function rowsFor(tab: TabId, c: AvatarConfig): Row[] {
+export function rowsFor(tab: TabId, c: AvatarConfig): Row[] {
   const gem = GEMS[c.gem].colour;
   const gown = GOWN_COLOURS[c.colour];
   switch (tab) {
@@ -82,7 +82,8 @@ function rowsFor(tab: TabId, c: AvatarConfig): Row[] {
           label: T.rows.silhouette,
           options: OUTFIT_IDS.map((id) => ({
             key: id,
-            name: id === 'casual' ? OUTFITS.casual.name : `${gown.name} ${lower(OUTFITS[id].name)}`,
+            // the style alone; the colour swatches below carry "Rose ball gown"
+            name: OUTFITS[id].name,
             caption: id === 'casual' ? T.captions.casual : OUTFITS[id].name.replace(' gown', ''),
             selected: c.outfit === id,
             thumb: <OutfitThumb id={id} gown={gown} />,

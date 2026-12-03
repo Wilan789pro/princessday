@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { GIFTS, giftById } from '../../content/gifts';
 import { releaseCheck } from '../../content/releaseGuard';
 import { atelierCopy } from '../../content/atelier';
-import Atelier, { ATELIER_TABS } from './Atelier';
+import { DEFAULT_AVATAR } from '../../avatar/config';
+import Atelier, { ATELIER_TABS, rowsFor } from './Atelier';
 
 const html = renderToStaticMarkup(<Atelier />);
 
@@ -36,10 +37,16 @@ describe('THE ROYAL ATELIER (gift 3)', () => {
   });
 
   it('swatches are drawn thumbnails with accessible names and a clear selected state', () => {
-    expect(html).toContain('aria-label="Her own style"');
-    expect(html).toContain('aria-label="Rose ball gown"');
-    expect(html).toContain('aria-label="Rose A-line gown"');
-    expect(html).toContain('aria-label="Rose flowing gown"');
+    for (const name of ['Her own style', 'Ball gown', 'A-line gown', 'Flowing gown']) expect(html).toContain(`aria-label="${name}"`);
+    const gown = rowsFor('gown', { ...DEFAULT_AVATAR, outfit: 'ball-gown', colour: 'rose' });
+    expect(gown.find((r) => r.id === 'colour')?.options.map((o) => o.name)).toContain('Rose ball gown');
+    expect(rowsFor('gown', { ...DEFAULT_AVATAR, outfit: 'a-line' }).find((r) => r.id === 'colour')?.options.map((o) => o.name)).toContain('Midnight A-line gown');
+    // every swatch in every tab has a distinct accessible name
+    for (const tab of ATELIER_TABS)
+      for (const outfit of ['casual', 'flowing'] as const) {
+        const names = rowsFor(tab, { ...DEFAULT_AVATAR, outfit, crown: 'crown-star' }).flatMap((r) => r.options.map((o) => o.name));
+        expect(new Set(names).size, `${tab}/${outfit}`).toBe(names.length);
+      }
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1); // her own style, selected
     expect(html).toMatch(/aria-pressed="true" aria-label="Her own style"/);
     const thumbs = html.match(/class="atl-opt__thumb"><svg/g) ?? [];
