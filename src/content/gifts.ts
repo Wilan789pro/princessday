@@ -68,7 +68,7 @@ export const GIFTS: readonly Gift[] = [
   g(2, 'royal-letter', 'castle', 'The Royal Love Letter', 'keepsake', 'S', 'A sealed letter, waiting for the royal seal to be broken.', true, 'ready'),
   g(3, 'royal-atelier', 'castle', 'The Royal Atelier', 'centrepiece', 'L', 'Your princess, your dress, your crown – designed by you.', false, 'ready'),
   g(4, 'royal-portrait', 'castle', 'The Royal Portrait', 'keepsake', 'M', 'A framed portrait of your princess, yours to keep.', false, 'ready'),
-  g(5, 'legend-begins', 'castle', 'The Legend Begins', 'keepsake', 'S', 'A storybook page: the legend of Princess Prism.'),
+  g(5, 'legend-begins', 'castle', 'The Legend Begins', 'keepsake', 'S', 'A storybook page: the legend of Princess Prism.', false, 'ready'),
   // The Little Royal Patisserie
   g(6, 'patisserie-door', 'patisserie', 'The Little Royal Patisserie', 'moment', 'S', 'The doors open, a little bell rings, and the warm light says welcome.'),
   g(7, 'dessert-atelier', 'patisserie', 'The Dessert Atelier', 'centrepiece', 'L', 'Layer by layer, build a dessert – then give it a name.'),

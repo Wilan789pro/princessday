@@ -21,4 +21,5 @@ export const GIFT_BODIES: Partial<Record<string, Body>> = {
   'royal-letter': lazy(() => import('./castle/RoyalLetter')),
   'royal-atelier': lazy(() => import('../components/Atelier/Atelier')),
   'royal-portrait': lazy(() => import('./castle/RoyalPortrait')),
+  'legend-begins': lazy(() => import('./castle/LegendBegins')),
 };

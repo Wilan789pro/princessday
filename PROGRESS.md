@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A: done. Part B (personal-words pipeline): done.** **Part C** in progress: #1, #2, #4 ready; next #5 Legend, then ship.
+- **Part 0: done. Part A: done. Part B (personal-words pipeline): done.** **Part C** in progress: #1, #2, #4, #5 ready; next: ship Realm I (Part H).
 
 ## Done
 
@@ -40,6 +40,9 @@ Resume from this file if the session restarts. Nothing personal lives here.
     - QA fix: the sheet peeked out of the sealed envelope – tucked fully inside, it now rises further on opening.
   - #4 The Royal Portrait – **ready**. Her Atelier look (`loadAvatar`) in one SVG: 4 backdrops (velvet, garden, night sky, ivory) × 4 frames (gilded, floral, starlit, minimal), gold nameplate with ROYAL_NAME (toggle). "Save portrait" → 1200×1600 PNG (SVG through <img>, nameplate as canvas text so fonts and emoji render). `prism:portrait:v1`. "Change her look in the Royal Atelier" opens gift 3 in place.
     - QA fixes: textLength stretched the nameplate into its rivets (removed); the portrait filled the whole first screen (now 68 % wide, the frame row shows); a starlit sparkle sat on the little moon (cleared).
+  - #5 The Legend Begins – **ready**. Original four-page storybook (content/legend.ts) on paper pages, each with an SVG vignette (24-star sky, the prismatic 25th star with two owls, the five realm emblems, the castle under the new constellation). Page-turn hinged at the spine (forward/back), swipe, ←/→ keys, "Page n of 4" announced, "Read it again" on the last page. `prism:legend:v1` remembers the page.
+    - QA fixes: turning the page left her mid-page (now scrolls the book's top into view); the drop cap stretched the first line (now a floated initial); the cupcake touched the compass (respaced).
+  - Tests: `src/gifts/castle/castle.test.tsx` (lazy bodies registered, keys versioned + registered, stores round-trip + corrupt fallback, each gift renders its first state).
   - Tests: "only gift 3 is ready" replaced by "a ready gift must have a lazy body".
 
 ## Owner: adding her words (do this on 17 December)

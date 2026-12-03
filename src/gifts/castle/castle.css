@@ -318,3 +318,141 @@
   min-height: 44px;
   margin: 0 auto;
 }
+
+/* ============================================================ #5 legend */
+.lg-book {
+  perspective: 1400px;
+  touch-action: pan-y;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.lg-page {
+  transform-origin: 0 50%;
+}
+
+.lg-page--fwd {
+  animation: lg-turn-in 0.6s cubic-bezier(0.25, 0.8, 0.3, 1) both;
+}
+
+.lg-page--back {
+  transform-origin: 100% 50%;
+  animation: lg-turn-back 0.6s cubic-bezier(0.25, 0.8, 0.3, 1) both;
+}
+
+@keyframes lg-turn-in {
+  from {
+    opacity: 0.2;
+    transform: rotateY(-75deg);
+  }
+}
+
+@keyframes lg-turn-back {
+  from {
+    opacity: 0.2;
+    transform: rotateY(75deg);
+  }
+}
+
+.lg-paper {
+  min-height: 420px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 0 0 1px rgba(184, 137, 47, 0.35) inset,
+    10px 0 18px -14px rgba(90, 59, 28, 0.6) inset,
+    0 30px 60px -30px rgba(0, 0, 0, 0.85);
+}
+
+.lg-paper .paper__body {
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.lg-vignette {
+  margin: 0 0 14px;
+}
+
+.lg-vignette svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 240 / 110;
+}
+
+.lg-paper .lg-vignette + p::first-letter {
+  float: left;
+  margin: 5px 6px 0 0;
+  font-size: 3.1em;
+  line-height: 0.8;
+  font-weight: 600;
+  color: #8a5a20;
+}
+
+.lg-book {
+  scroll-margin-top: 12px;
+}
+
+.lg-twinkle {
+  animation: lg-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes lg-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.lg-newstar {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: lg-newstar 3s ease-in-out infinite;
+}
+
+@keyframes lg-newstar {
+  50% {
+    transform: scale(1.12) rotate(8deg);
+  }
+}
+
+.lg-nav {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.lg-nav__btn {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.lg-nav__btn[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lg-nav__count {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-muted, rgba(233, 242, 252, 0.6));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-page--fwd,
+  .lg-page--back,
+  .lg-twinkle,
+  .lg-newstar {
+    animation: none;
+  }
+}
