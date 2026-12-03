@@ -19,6 +19,8 @@ export interface PrincessAvatarProps {
   size?: number;
   /** A soft warm spotlight behind her, so she reads on any dark background. */
   glow?: boolean;
+  /** "happy" (soft open smile, curved eyes); Celebrate always uses it. */
+  expression?: 'default' | 'happy';
   /** DEVELOPMENT ONLY: live likeness tuning from the preview page. Ignored in production. */
   tuning?: Partial<Likeness>;
   className?: string;
@@ -46,6 +48,7 @@ export function PrincessAvatar({
   onAnimationEnd,
   size = 240,
   glow = false,
+  expression = 'default',
   tuning,
   className,
 }: PrincessAvatarProps) {
@@ -119,6 +122,7 @@ export function PrincessAvatar({
   const breathe = mode !== 'none';
   const waving = mode === 'wave';
   const celebrating = mode === 'celebrate';
+  const happy = expression === 'happy' || celebrating;
   const Sleeve = outfit.Sleeve;
   const Body = outfit.Body;
 
@@ -184,8 +188,8 @@ export function PrincessAvatar({
           <path d="M58 98 C58 66 78 50 100 50 C122 50 142 66 142 98 C142 124 124 144 100 146 C76 144 58 124 58 98 Z" fill={L.skin} />
 
           {/* 6. face */}
-          <ellipse cx="75" cy="120" rx="8" ry="4.5" fill={L.blush} fillOpacity="0.5" />
-          <ellipse cx="125" cy="120" rx="8" ry="4.5" fill={L.blush} fillOpacity="0.5" />
+          <ellipse cx="75" cy="120" rx="8" ry="4.5" fill={L.blush} fillOpacity={happy ? 0.65 : 0.5} />
+          <ellipse cx="125" cy="120" rx="8" ry="4.5" fill={L.blush} fillOpacity={happy ? 0.65 : 0.5} />
           <path d="M71 91 Q80 84 92 88 Q81 87.5 72 93.2 Z" fill={L.liner} />
           <path d="M129 91 Q120 84 108 88 Q119 87.5 128 93.2 Z" fill={L.liner} />
           {blink ? (
@@ -202,6 +206,13 @@ export function PrincessAvatar({
                   <circle cx={x + 2.6} cy="103" r="1.8" fill="#fff" />
                   <circle cx={x - 2} cy="109.4" r="0.9" fill="#fff" fillOpacity="0.7" />
                   <path d={`M${x - 7} 111 Q${x} 114 ${x + 7} 111`} stroke={L.liner} strokeOpacity="0.35" strokeWidth="0.8" fill="none" />
+                  {happy && (
+                    // happy: her cheeks lift and the lower eye curves upwards
+                    <g data-expression="happy-eyes">
+                      <path d={`M${x - 8} 113.5 Q${x} 103 ${x + 8} 113.5 L${x + 8} 116 L${x - 8} 116 Z`} fill={L.skin} />
+                      <path d={`M${x - 6.5} 111.3 Q${x} 105.5 ${x + 6.5} 111.3`} stroke={L.liner} strokeOpacity="0.5" strokeWidth="0.9" fill="none" />
+                    </g>
+                  )}
                 </g>
               ))}
               <g stroke={L.liner} strokeLinecap="round" fill="none">
@@ -213,8 +224,19 @@ export function PrincessAvatar({
             </g>
           )}
           <path d="M98.5 117 Q100.5 120.5 103 118.5" stroke={L.skinShade} strokeWidth="1.4" strokeLinecap="round" fill="none" />
-          <path d="M91 128 Q100 132.5 109.5 127 Q100 137 91 128 Z" fill={L.lip} />
-          <path d="M91 128 Q100 132 109.5 127" stroke={L.liner} strokeOpacity="0.45" strokeWidth="1" fill="none" strokeLinecap="round" />
+          {happy ? (
+            // happy: a soft open smile
+            <g data-expression="happy-mouth">
+              <path d="M89.5 126 Q100 140 110.5 126 Q100 129.5 89.5 126 Z" fill="#5A2420" stroke={L.lip} strokeWidth="1.3" strokeLinejoin="round" />
+              <path d="M92.5 127.2 Q100 130 107.5 127.2 L106.6 129 Q100 131.4 93.4 129 Z" fill="#FFF4EE" fillOpacity="0.92" />
+              <path d="M94.5 133.5 Q100 138 105.5 133.5 Q100 135.2 94.5 133.5 Z" fill="#C9666A" />
+            </g>
+          ) : (
+            <>
+              <path d="M91 128 Q100 132.5 109.5 127 Q100 137 91 128 Z" fill={L.lip} />
+              <path d="M91 128 Q100 132 109.5 127" stroke={L.liner} strokeOpacity="0.45" strokeWidth="1" fill="none" strokeLinecap="round" />
+            </>
+          )}
 
           {/* 7. front hair: wispy curtain fringe, slightly parted, and face-framing strands */}
           {/* sunglasses pushed further back when a crown is worn: they sit behind the fringe, peeking over the top of her head */}

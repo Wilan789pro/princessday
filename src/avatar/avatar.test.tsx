@@ -129,3 +129,27 @@ describe('the likeness preview page is development-only', () => {
     expect(src).toMatch(/const L: Likeness = TEST_CLOCK_ENABLED && tuning \? \{ \.\.\.LIKENESS, \.\.\.tuning \} : LIKENESS;/);
   });
 });
+
+describe('expressions and the Royal Atelier preview', () => {
+  it('default is the gentle closed smile; Celebrate switches to the happy face', () => {
+    const calm = renderToStaticMarkup(<PrincessAvatar config={DEFAULT_AVATAR} />);
+    expect(calm).not.toContain('data-expression');
+    const party = renderToStaticMarkup(<PrincessAvatar config={DEFAULT_AVATAR} animation="celebrate" />);
+    expect(party).toContain('data-expression="happy-mouth"');
+    expect(party.match(/data-expression="happy-eyes"/g)).toHaveLength(2);
+    expect(renderToStaticMarkup(<PrincessAvatar config={DEFAULT_AVATAR} expression="happy" />)).toContain('happy-mouth');
+  });
+
+  it('sunglasses are on by default – her signature', () => {
+    expect(DEFAULT_AVATAR.sunglasses).toBe(true);
+    expect(DEFAULT_AVATAR.outfit).toBe('casual');
+  });
+
+  it('gift 3 shows her avatar from its own lazy chunk, and stays a placeholder', async () => {
+    const frame = readFileSync(new URL('../components/Constellation/GiftFrame.tsx', import.meta.url), 'utf8');
+    expect(frame).toMatch(/const AtelierPreview = lazy\(\(\) => import\('\.\/AtelierPreview'\)\);/);
+    expect(frame).toMatch(/gift\.id === 'royal-atelier'/);
+    const { giftById } = await import('../content/gifts');
+    expect(giftById('royal-atelier')?.status).toBe('placeholder');
+  });
+});

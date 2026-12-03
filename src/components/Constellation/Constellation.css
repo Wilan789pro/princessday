@@ -467,6 +467,18 @@
   }
 }
 
+.gift__atelier svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.gift__avatar-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+
 .gift__ph-lead {
   margin: 0;
   font-size: 22px;

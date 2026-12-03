@@ -1,9 +1,12 @@
 import { motion } from 'framer-motion';
 import { CakeSlice, Castle, Feather, Flame, Plane, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { giftCopy, type Gift, type Realm, type RealmId } from '../../content/gifts';
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
 import { pauseSky } from '../../utils/skyPause';
+
+/** Gift 3 shows her avatar for now; it lives in its own lazy chunk with the avatar. */
+const AtelierPreview = lazy(() => import('./AtelierPreview'));
 
 const REALM_ICON: Record<RealmId, typeof Castle> = {
   castle: Castle,
@@ -71,6 +74,16 @@ export function GiftFrame({ gift, realm, reduced, onClose }: Props) {
       <p className="gift__ph-lead serif">{p.personal}</p>
       <p className="gift__ph-sub">{p.personalSub}</p>
     </div>
+  ) : gift.id === 'royal-atelier' ? (
+    <Suspense
+      fallback={
+        <div className="gift__placeholder gift__placeholder--workshop">
+          <WorkshopArt reduced={reduced} />
+        </div>
+      }
+    >
+      <AtelierPreview />
+    </Suspense>
   ) : gift.kind === 'centrepiece' ? (
     <div className="gift__placeholder gift__placeholder--workshop">
       <WorkshopArt reduced={reduced} />
