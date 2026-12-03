@@ -45,6 +45,13 @@ export default function Constellation({ onRelive }: { onRelive?: () => void }) {
     }
   };
 
+  /** One gift opens another in place (keeps the same back-gesture entry). */
+  const switchTo = useCallback((id: string) => {
+    if (!giftById(id)) return;
+    setOpenId(id);
+    setVisited(markVisited(id));
+  }, []);
+
   const close = useCallback(() => {
     if (pushed.current) window.history.back(); // → popstate → finishClose
     else finishClose();
@@ -204,7 +211,7 @@ export default function Constellation({ onRelive }: { onRelive?: () => void }) {
           frame must cover the sound toggle and brand mark. */}
       {createPortal(
         <AnimatePresence onExitComplete={restoreFocus}>
-          {gift && <GiftFrame key={gift.id} gift={gift} realm={realmById(gift.realm)} onClose={close} reduced={reduced} />}
+          {gift && <GiftFrame key={gift.id} gift={gift} realm={realmById(gift.realm)} onClose={close} onOpenGift={switchTo} reduced={reduced} />}
         </AnimatePresence>,
         document.body,
       )}

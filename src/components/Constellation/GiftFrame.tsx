@@ -1,12 +1,11 @@
 import { motion } from 'framer-motion';
 import { CakeSlice, Castle, Feather, Flame, Plane, Sparkles, X } from 'lucide-react';
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { giftCopy, type Gift, type Realm, type RealmId } from '../../content/gifts';
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
+import { GIFT_BODIES } from '../../gifts/registry';
 import { pauseSky } from '../../utils/skyPause';
 
-/** Gift 3, THE ROYAL ATELIER: lives in its own lazy chunk with the avatar. */
-const Atelier = lazy(() => import('../Atelier/Atelier'));
 
 const REALM_ICON: Record<RealmId, typeof Castle> = {
   castle: Castle,
@@ -21,6 +20,8 @@ interface Props {
   realm: Realm;
   reduced: boolean;
   onClose: () => void;
+  /** Open another gift in place (links between gifts). */
+  onOpenGift?: (id: string) => void;
 }
 
 /**
@@ -28,7 +29,7 @@ interface Props {
  * panel on larger screens. Escape, the close buttons and the browser back
  * gesture all close it; focus stays inside while it is open.
  */
-export function GiftFrame({ gift, realm, reduced, onClose }: Props) {
+export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {} }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const Icon = REALM_ICON[gift.realm];
@@ -68,13 +69,9 @@ export function GiftFrame({ gift, realm, reduced, onClose }: Props) {
   }, [onClose]);
 
   const p = giftCopy.placeholder;
-  const body = gift.needsPersonalContent ? (
-    <div className="gift__placeholder gift__placeholder--personal">
-      <Feather size={34} aria-hidden="true" className="gift__ph-icon" />
-      <p className="gift__ph-lead serif">{p.personal}</p>
-      <p className="gift__ph-sub">{p.personalSub}</p>
-    </div>
-  ) : gift.id === 'royal-atelier' ? (
+  // Every built gift is its own lazy chunk (gifts/registry.ts).
+  const Body = GIFT_BODIES[gift.id];
+  const body = Body ? (
     <Suspense
       fallback={
         <div className="gift__placeholder gift__placeholder--workshop">
@@ -82,8 +79,14 @@ export function GiftFrame({ gift, realm, reduced, onClose }: Props) {
         </div>
       }
     >
-      <Atelier />
+      <Body gift={gift} realm={realm} reduced={reduced} onOpenGift={onOpenGift} />
     </Suspense>
+  ) : gift.needsPersonalContent ? (
+    <div className="gift__placeholder gift__placeholder--personal">
+      <Feather size={34} aria-hidden="true" className="gift__ph-icon" />
+      <p className="gift__ph-lead serif">{p.personal}</p>
+      <p className="gift__ph-sub">{p.personalSub}</p>
+    </div>
   ) : gift.kind === 'centrepiece' ? (
     <div className="gift__placeholder gift__placeholder--workshop">
       <WorkshopArt reduced={reduced} />
@@ -116,7 +119,7 @@ export function GiftFrame({ gift, realm, reduced, onClose }: Props) {
     >
       <motion.div
         ref={panel}
-        className={`gift__panel${gift.id === 'royal-atelier' ? ' gift__panel--atelier' : ''}`}
+        className={`gift__panel${Body ? ' gift__panel--app' : ''}`}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 48, scale: 0.98 }}
         animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
         exit={reduced ? { opacity: 0 } : { opacity: 0, y: 32, scale: 0.98 }}

@@ -1,0 +1,290 @@
+/* Shared pieces for every gift body (lazy – shipped with the gift chunks). */
+
+/* ------------------------------------------------------------ layout helpers */
+.gx {
+  width: 100%;
+  display: grid;
+  gap: 14px;
+  text-align: center;
+  min-width: 0;
+}
+
+.gx__lead {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+.gx__note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
+.gx__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.gx__actions .btn {
+  min-height: 44px;
+}
+
+.gx .btn:focus-visible,
+.gx button:focus-visible,
+.gx input:focus-visible,
+.gx textarea:focus-visible,
+.gx a:focus-visible {
+  outline: 2px solid var(--c-ice);
+  outline-offset: 2px;
+}
+
+.gx__stage {
+  position: relative;
+  width: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--realm) 30%, transparent);
+  background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--realm) 14%, transparent), transparent 75%), rgba(6, 16, 34, 0.55);
+}
+
+.gx__stage > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gx__field {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.gx__field label,
+.gx__label {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.gx__input,
+.gx__textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* no iOS zoom on focus */
+}
+
+.gx__textarea {
+  min-height: 140px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.gx__input::placeholder,
+.gx__textarea::placeholder {
+  color: var(--text-faint);
+}
+
+.gx__link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--c-ice);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.gx__tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  scrollbar-width: none;
+}
+
+.gx__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.gx__tab {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gx__tab[aria-selected='true'] {
+  background: color-mix(in srgb, var(--realm) 26%, transparent);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--realm) 60%, transparent);
+}
+
+/* ------------------------------------------------------------ paper card */
+.paper {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 24px 26px;
+  border-radius: 6px;
+  color: #3b2a1e;
+  text-align: left;
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
+    linear-gradient(160deg, #fbf3e2 0%, #f3e4c6 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 0 0 1px rgba(184, 137, 47, 0.35) inset,
+    0 30px 60px -30px rgba(0, 0, 0, 0.85);
+}
+
+.paper::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(184, 137, 47, 0.35);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.paper--scroll {
+  max-height: min(62dvh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.paper__title {
+  margin: 0 0 14px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: #5a3b1c;
+}
+
+.paper__body {
+  font-family: var(--f-serif);
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.paper__body p {
+  margin: 0 0 14px;
+}
+
+.paper__body p:first-child::first-letter {
+  font-size: 1.8em;
+  font-weight: 600;
+  color: #8a5a20;
+}
+
+.paper__sign {
+  margin: 18px 0 0;
+  font-size: 21px;
+  font-style: italic;
+  text-align: right;
+  color: #5a3b1c;
+}
+
+/* ------------------------------------------------------------ saved toast */
+.saved-toast {
+  min-height: 30px;
+  display: flex;
+  justify-content: center;
+}
+
+.saved-toast__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #fff;
+  background: color-mix(in srgb, var(--c-gold) 22%, rgba(6, 16, 34, 0.8));
+  border: 1px solid color-mix(in srgb, var(--c-gold) 55%, transparent);
+}
+
+/* ------------------------------------------------------------ export button */
+.export-btn {
+  display: inline-grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.export-btn .btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.export-btn__status {
+  min-height: 1em;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+/* ------------------------------------------------------------ scene frame */
+.scene {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #0a1830;
+  --px: 0;
+  --py: 0;
+  touch-action: pan-y;
+}
+
+.scene__layer {
+  position: absolute;
+  inset: -4%;
+  transform: translate3d(calc(var(--px) * var(--depth) * -14px), calc(var(--py) * var(--depth) * -8px), 0);
+  transition: transform 0.6s var(--ease-out);
+}
+
+.scene__layer > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene--still .scene__layer {
+  transform: none;
+  transition: none;
+}
+
+/* ------------------------------------------------------------ the gift frame for app-like gifts */
+@media (prefers-reduced-motion: reduce) {
+  .scene__layer {
+    transition: none;
+  }
+}

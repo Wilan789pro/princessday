@@ -20,8 +20,9 @@ describe('THE ROYAL ATELIER (gift 3)', () => {
 
   it('opens in gift 3 from its own lazy chunk (with the avatar), never in the main bundle', () => {
     const frame = readFileSync(new URL('../Constellation/GiftFrame.tsx', import.meta.url), 'utf8');
-    expect(frame).toMatch(/const Atelier = lazy\(\(\) => import\('\.\.\/Atelier\/Atelier'\)\);/);
-    expect(frame).toMatch(/gift\.id === 'royal-atelier'/);
+    expect(frame).toMatch(/const Body = GIFT_BODIES\[gift\.id\];/);
+    const registry = readFileSync(new URL('../../gifts/registry.ts', import.meta.url), 'utf8');
+    expect(registry).toMatch(/'royal-atelier': lazy\(\(\) => import\('\.\.\/components\/Atelier\/Atelier'\)\)/);
     const app = readFileSync(new URL('../../App.tsx', import.meta.url), 'utf8');
     expect(app).not.toMatch(/Atelier|PrincessAvatar|avatar\/config/);
   });

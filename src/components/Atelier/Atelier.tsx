@@ -29,6 +29,7 @@ import { sparklePath } from '../../avatar/parts';
 import { surpriseLook } from '../../avatar/surprise';
 import { audio } from '../../audio/AudioEngine';
 import { atelierCopy as T } from '../../content/atelier';
+import { SwatchRow } from '../../gifts/shared/SwatchRow';
 import { PrincessAvatar } from '../Avatar/PrincessAvatar';
 import {
   BlushThumb,
@@ -398,30 +399,17 @@ export default function Atelier() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} role="tabpanel" id={`atl-panel-${tab}`} aria-labelledby={`atl-tab-${tab}`} className="atl__panel" {...fade} transition={{ duration: reduced ? 0.15 : 0.22 }}>
             {rowsFor(tab, look).map((row) => (
-              <div key={row.id} className="atl__row">
-                <p className="atl__row-label mono" id={`atl-row-${row.id}`}>
-                  {row.label}
-                </p>
-                <div className="atl__scroll" role="group" aria-labelledby={`atl-row-${row.id}`}>
-                  {row.options.map((o) => (
-                    <button
-                      key={o.key}
-                      type="button"
-                      className="atl-opt"
-                      aria-pressed={o.selected}
-                      aria-label={o.name}
-                      title={o.name}
-                      onClick={() => change(o.next(look), tab)}
-                    >
-                      <span className="atl-opt__thumb">{o.thumb}</span>
-                      <span className="atl-opt__caption" aria-hidden="true">
-                        {o.caption}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                {row.note && <p className="atl__note">{row.note}</p>}
-              </div>
+              <SwatchRow
+                key={row.id}
+                id={row.id}
+                label={row.label}
+                note={row.note}
+                options={row.options}
+                onPick={(key) => {
+                  const o = row.options.find((x) => x.key === key);
+                  if (o) change(o.next(look), tab);
+                }}
+              />
             ))}
           </motion.div>
         </AnimatePresence>

@@ -1,0 +1,21 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import type { Gift, Realm } from '../content/gifts';
+
+/** What every gift body receives from the GiftFrame. */
+export interface GiftBodyProps {
+  gift: Gift;
+  realm: Realm;
+  reduced: boolean;
+  /** Open another gift in place (e.g. the Portrait's "Change her look" → the Atelier). */
+  onOpenGift: (id: string) => void;
+}
+
+type Body = LazyExoticComponent<ComponentType<GiftBodyProps>>;
+
+/**
+ * Every gift's body, each its own lazy chunk – loaded only when its star is
+ * opened. A gift id missing here shows the GiftFrame's placeholder.
+ */
+export const GIFT_BODIES: Partial<Record<string, Body>> = {
+  'royal-atelier': lazy(() => import('../components/Atelier/Atelier')),
+};

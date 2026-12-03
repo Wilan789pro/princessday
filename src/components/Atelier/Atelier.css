@@ -284,37 +284,7 @@
   text-align: center;
 }
 
-/* the gift frame around the atelier: compact header, wide panel on desktop */
-.gift__panel--atelier .gift__num {
-  margin-top: 6px;
-}
-
-.gift__panel--atelier .gift__title {
-  font-size: clamp(26px, 7vw, 36px);
-}
-
-.gift__panel--atelier .gift__tagline {
-  margin-top: 4px;
-  font-size: 14px;
-}
-
-.gift__panel--atelier .gift__body {
-  place-items: stretch;
-  margin: 12px 0 14px;
-}
-
-@media (max-width: 719px) {
-  /* every pixel for the princess on a phone */
-  .gift__panel--atelier .gift__tagline {
-    display: none;
-  }
-}
-
 @media (min-width: 720px) {
-  .gift__panel--atelier {
-    width: min(100%, 940px);
-    max-height: min(92dvh, 860px);
-  }
   .atl {
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     gap: 22px;
