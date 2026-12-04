@@ -15,6 +15,10 @@ export const cakeCopy = {
 } as const;
 
 export const portraitCopy = {
+  title: 'Save portrait',
+  open: 'Save portrait',
+  openNote: 'Frame your look and keep it as a picture.',
+  done: 'Done – back to the Atelier',
   lead: 'Her Royal Highness, framed for the gallery.',
   rows: { frame: 'Frame', backdrop: 'Backdrop' },
   frames: { gilded: 'Gilded', floral: 'Floral', starlit: 'Starlit', minimal: 'Minimal' },
@@ -22,7 +26,6 @@ export const portraitCopy = {
   nameplate: 'Nameplate',
   nameplateOn: 'Show the royal nameplate',
   save: 'Save portrait',
-  changeLook: 'Change her look in the Royal Atelier',
   portraitLabel: (frame: string, backdrop: string) => `Portrait of Princess Prism in a ${frame.toLowerCase()} frame before a ${backdrop.toLowerCase()} backdrop`,
   filename: 'princess-prism-portrait.png',
 } as const;

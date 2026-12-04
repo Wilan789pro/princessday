@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { RotateCcw, Shuffle, Undo2 } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import { Frame, RotateCcw, Shuffle, Undo2 } from 'lucide-react';
+import { Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { EARRINGS } from '../../avatar/accessories/earrings';
 import { NECKLACES } from '../../avatar/accessories/necklaces';
 import {
@@ -29,6 +29,7 @@ import { sparklePath } from '../../avatar/parts';
 import { surpriseLook } from '../../avatar/surprise';
 import { audio } from '../../audio/AudioEngine';
 import { atelierCopy as T } from '../../content/atelier';
+import { portraitCopy } from '../../content/kingdom';
 import { SwatchRow } from '../../gifts/shared/SwatchRow';
 import { PrincessAvatar } from '../Avatar/PrincessAvatar';
 import {
@@ -47,6 +48,9 @@ import {
   SunglassesThumb,
 } from './Thumbs';
 import './Atelier.css';
+
+/** "Save portrait": its own lazy chunk, loaded only when she opens it. */
+const PortraitPanel = lazy(() => import('../../gifts/kingdom/PortraitPanel'));
 
 export const ATELIER_TABS = ['gown', 'crown', 'glam', 'accessories'] as const;
 type TabId = (typeof ATELIER_TABS)[number];
@@ -279,6 +283,8 @@ export default function Atelier() {
   const [replay, setReplay] = useState(0);
   const [message, setMessage] = useState('');
   const [askFresh, setAskFresh] = useState(false);
+  const [portrait, setPortrait] = useState(false);
+  const portraitBtn = useRef<HTMLButtonElement>(null);
   const waved = useRef(new Set<TabId>());
   const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({ gown: null, crown: null, glam: null, accessories: null });
   const freshBtn = useRef<HTMLButtonElement>(null);
@@ -443,6 +449,25 @@ export default function Atelier() {
           {T.save}
         </button>
         <p className="atl__kept">{T.kept}</p>
+
+        {portrait ? (
+          <Suspense fallback={<p className="atl__kept">{T.loadingPortrait}</p>}>
+            <PortraitPanel
+              look={look}
+              onClose={() => {
+                setPortrait(false);
+                requestAnimationFrame(() => portraitBtn.current?.focus());
+              }}
+            />
+          </Suspense>
+        ) : (
+          <div className="atl__portrait">
+            <button ref={portraitBtn} type="button" className="btn btn--ghost atl__portrait-btn" onClick={() => setPortrait(true)}>
+              <Frame size={18} aria-hidden="true" /> {portraitCopy.open}
+            </button>
+            <p className="atl__kept">{portraitCopy.openNote}</p>
+          </div>
+        )}
       </div>
     </div>
   );

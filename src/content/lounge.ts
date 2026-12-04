@@ -24,7 +24,10 @@ export const loungeCopy = {
 } as const;
 
 export const braceletCopy = {
-  lead: 'Thread letter beads, colours and charms – keep as many bracelets as you like.',
+  lead: 'Thread letter beads, colours and charms – or start from a design – and keep as many bracelets as you like.',
+  presetsTitle: 'Start from a design',
+  presets: { midnight: 'Midnight', lanterns: 'Dragons & lanterns', birthday: 'Birthday girl', music: 'Music' },
+  presetUse: (name: string) => `Start a new bracelet from the ${name} design`,
   tabs: { letters: 'Letters', colours: 'Colours', charms: 'Charms' },
   wordLabel: 'Spell a word',
   wordPlaceholder: 'PRISM',
@@ -52,7 +55,19 @@ export const braceletCopy = {
   stringLabel: 'Cord',
   strings: { white: 'White cord', black: 'Black cord', gold: 'Gold cord', pink: 'Pink cord' },
   colours: { rose: 'Rose', coral: 'Coral', butter: 'Butter', mint: 'Mint', sky: 'Sky', lilac: 'Lilac', pearl: 'Pearl', midnight: 'Midnight', gold: 'Gold', silver: 'Silver' },
-  charms: { heart: 'Heart charm', star: 'Star charm', moon: 'Moon charm', crown: 'Crown charm', butterfly: 'Butterfly charm', note: 'Music note charm', plane: 'Plane charm', dragon: 'Little dragon charm' },
+  charms: {
+    '1d': '1D bead',
+    dragon: 'Little dragon charm',
+    crown: 'Crown charm',
+    lantern: 'Lantern charm',
+    sunglasses: 'Sunglasses charm',
+    note: 'Music note charm',
+    mic: 'Microphone charm',
+    heart: 'Heart charm',
+    star: 'Star charm',
+    cake: 'Birthday cake charm',
+    '25': '25 bead',
+  },
   letter: (v: string) => `Letter bead ${v}`,
   colour: (c: string) => `${c} bead`,
   empty: 'An empty cord – add beads below.',

@@ -5,7 +5,7 @@
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* a scrolling row never widens the gift */
-  gap: 14px;
+  gap: var(--sp-4, 16px);
   text-align: center;
   min-width: 0;
 }
@@ -26,7 +26,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: var(--sp-3, 12px) var(--sp-2, 8px);
 }
 
 .gx__actions .btn {
@@ -156,7 +156,7 @@
   position: relative;
   width: 100%;
   margin: 0 auto;
-  padding: 28px 24px 26px;
+  padding: var(--sp-6, 32px) var(--sp-5, 24px) var(--sp-5, 24px);
   border-radius: 6px;
   color: #3b2a1e;
   text-align: left;

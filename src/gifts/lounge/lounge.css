@@ -240,6 +240,7 @@
   display: grid;
   place-items: center;
   margin: 0;
+  color: var(--text-dim);
 }
 
 .br-strip {
@@ -374,6 +375,25 @@
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+}
+
+.br-list--presets {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.br-thumb--preset {
+  gap: 2px;
+  padding: 6px 4px 8px;
+}
+
+.br-thumb__name {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.br-thumb:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .br-thumb svg {

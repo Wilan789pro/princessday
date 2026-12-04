@@ -53,6 +53,7 @@ export const atelierCopy = {
   freshYes: 'Start fresh',
   freshNo: 'Keep this look',
   kept: 'Kept on this device as you go.',
+  loadingPortrait: 'Fetching the frames…',
   saved: [
     'The atelier bows. Your Highness is ready.',
     'Exquisite. The whole court is speechless.',

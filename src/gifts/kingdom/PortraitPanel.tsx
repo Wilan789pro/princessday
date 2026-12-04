@@ -1,26 +1,32 @@
-import { useId, useRef, useState, type ReactElement } from 'react';
-import { Sparkles } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
+import { Check } from 'lucide-react';
 import { portraitCopy as T } from '../../content/kingdom';
 import { ROYAL_NAME } from '../../content/royal';
-import { loadAvatar } from '../../avatar/config';
+import type { AvatarConfig } from '../../avatar/config';
 import { sparklePath } from '../../avatar/parts';
 import { PrincessAvatar } from '../../components/Avatar/PrincessAvatar';
-import type { GiftBodyProps } from '../registry';
 import { SwatchRow } from '../shared/SwatchRow';
 import { ExportImageButton } from '../shared/ExportImageButton';
 import { FONTS, drawSvg, finish, newCanvas, svgMarkup } from '../shared/canvas';
 import { BACKDROPS, FRAMES, portraitStore, type BackdropId, type FrameId, type PortraitSettings } from './stores';
 import '../shared/shared.css';
-import './kingdom.css';
+import './portrait.css';
 
 const W = 300;
 const H = 400;
 const PLATE = { x: 45, y: 340, w: 210, h: 30, textY: 360, size: 12.5 };
 const EXPORT_SCALE = 4;
 
-/** #4 THE ROYAL PORTRAIT – her Atelier look, framed; four frames × four backdrops, a nameplate, saved as a PNG. */
-export default function RoyalPortrait({ onOpenGift }: GiftBodyProps) {
-  const [look] = useState(loadAvatar);
+/**
+ * SAVE PORTRAIT – a panel of the Royal Atelier (lazy: loaded only when she
+ * opens it). Her current look, framed: four frames × four backdrops, a
+ * nameplate, saved as a PNG. Frame and backdrop are kept (prism:portrait:v1).
+ */
+export default function PortraitPanel({ look, onClose }: { look: AvatarConfig; onClose: () => void }) {
+  const head = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    head.current?.focus({ preventScroll: false });
+  }, []);
   const [s, setS] = useState<PortraitSettings>(() => portraitStore.load());
   const svgRef = useRef<SVGSVGElement>(null);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -76,7 +82,10 @@ export default function RoyalPortrait({ onOpenGift }: GiftBodyProps) {
   }));
 
   return (
-    <div className="gx pt">
+    <section className="gx pt" aria-labelledby="pt-title">
+      <h3 id="pt-title" ref={head} tabIndex={-1} className="pt-title serif">
+        {T.title}
+      </h3>
       <p className="gx__lead serif">{T.lead}</p>
 
       <div className="pt-stage">
@@ -101,10 +110,10 @@ export default function RoyalPortrait({ onOpenGift }: GiftBodyProps) {
         <ExportImageButton label={T.save} filename={T.filename} title={T.save} render={render} className="btn btn--gold btn--small" />
       </div>
 
-      <button type="button" className="gx__link pt-link" onClick={() => onOpenGift('royal-atelier')}>
-        <Sparkles size={16} aria-hidden="true" /> {T.changeLook}
+      <button type="button" className="gx__link pt-link" onClick={onClose}>
+        <Check size={16} aria-hidden="true" /> {T.done}
       </button>
-    </div>
+    </section>
   );
 }
 

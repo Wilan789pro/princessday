@@ -1,9 +1,10 @@
-/** #23 The Friendship Bracelet Studio: beads, bracelets and the device-only store. */
+/** #4 The Bracelet Studio: beads, bracelets, presets and the device-only store. */
 import { createStore, isObj, num, oneOf, str } from '../shared/store';
 
 export const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', '♥', '★'] as const;
 export const BEAD_COLOURS = ['rose', 'coral', 'butter', 'mint', 'sky', 'lilac', 'pearl', 'midnight', 'gold', 'silver'] as const;
-export const CHARMS = ['heart', 'star', 'moon', 'crown', 'butterfly', 'note', 'plane', 'dragon'] as const;
+/** Original-art charms (no logos): plain "1D" lettering, her dragon, and her birthday things. Old ids (moon, butterfly, plane) are dropped on load. */
+export const CHARMS = ['1d', 'dragon', 'crown', 'lantern', 'sunglasses', 'note', 'mic', 'heart', 'star', 'cake', '25'] as const;
 export const CORDS = ['white', 'black', 'gold', 'pink'] as const;
 export type BeadColour = (typeof BEAD_COLOURS)[number];
 export type CharmId = (typeof CHARMS)[number];
@@ -38,7 +39,7 @@ export const BEAD_HEX: Record<BeadColour, string> = {
   silver: '#c8d0dc',
 };
 
-export const CORD_HEX: Record<CordId, string> = { white: '#f4f1ea', black: '#2a2430', gold: '#d9a943', pink: '#f08ab0' };
+export const CORD_HEX: Record<CordId, string> = { white: '#f4f1ea', black: '#4a4258', gold: '#d9a943', pink: '#f08ab0' };
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 export const blankBracelet = (id = newId()): Bracelet => ({ id, cord: 'white', beads: [] });
@@ -64,6 +65,28 @@ export function sanitizeBracelets(raw: unknown): BraceletState {
 }
 
 export const braceletStore = createStore('prism:bracelets:v1', sanitizeBracelets, () => ({ list: [blankBracelet('b1')], at: 0 }));
+
+export interface Preset {
+  id: string;
+  cord: CordId;
+  beads: Bead[];
+}
+
+const L = (w: string): Bead[] => [...w].map((v) => ({ k: 'letter', v }) as Bead);
+const C = (...c: BeadColour[]): Bead[] => c.map((x) => ({ k: 'colour', c: x }) as Bead);
+const H = (...ids: CharmId[]): Bead[] => ids.map((id) => ({ k: 'charm', id }) as Bead);
+
+/** Bracelets she can start from (each becomes her own new bracelet to change). */
+export const PRESETS: readonly Preset[] = [
+  { id: 'midnight', cord: 'black', beads: [...C('midnight', 'silver'), ...H('star'), ...L('MIDNIGHT'), ...H('star'), ...C('silver', 'midnight')] },
+  { id: 'lanterns', cord: 'gold', beads: [...C('butter', 'coral'), ...H('lantern', 'dragon', 'lantern'), ...C('coral', 'butter'), ...H('lantern', 'dragon', 'lantern'), ...C('butter')] },
+  { id: 'birthday', cord: 'pink', beads: [...C('rose', 'gold'), ...H('crown'), ...L('PRISM'), ...H('25', 'cake'), ...C('gold', 'rose')] },
+  { id: 'music', cord: 'white', beads: [...C('sky', 'lilac'), ...H('note', '1d', 'mic'), ...C('pearl'), ...H('sunglasses', 'heart'), ...C('lilac', 'sky')] },
+];
+
+export function fromPreset(p: Preset, id?: string): Bracelet {
+  return { ...blankBracelet(id), cord: p.cord, beads: p.beads.slice(0, BEADS_MAX).map((b) => ({ ...b })) };
+}
 
 /** Letters of a word that can be beads (A–Z, 0–9, ♥ ★); other characters are skipped. */
 export function wordToBeads(word: string): Bead[] {

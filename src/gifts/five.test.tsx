@@ -1,0 +1,95 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_AVATAR } from '../avatar/config';
+import { giftById, realmById } from '../content/gifts';
+import type { GiftBodyProps } from './registry';
+import PortraitPanel from './kingdom/PortraitPanel';
+import { BACKDROPS, FRAMES, portraitStore } from './kingdom/stores';
+import RoyalCake from './kingdom/RoyalCake';
+import RoyalLetter from './heart/RoyalLetter';
+import SweetestSurprise from './heart/SweetestSurprise';
+import NextChapter from './heart/NextChapter';
+import The25thStar, { FINALE_LANTERNS } from './finale/The25thStar';
+import { KNOWN_VISITOR_KEYS } from '../utils/experienceState';
+
+function props(id: string, reduced = false): GiftBodyProps {
+  const gift = giftById(id)!;
+  return { gift, realm: realmById(gift.realm), reduced, onOpenGift: () => {} };
+}
+const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
+
+describe('Star 1 – Her Kingdom', () => {
+  it('the cake renders in both motion modes', () => {
+    for (const reduced of [false, true]) expect(renderToStaticMarkup(<RoyalCake {...props('royal-cake', reduced)} />)).not.toMatch(/NaN|undefined/);
+  });
+
+  it('"Save portrait" lives in the Atelier as its own lazy chunk: four frames, four backdrops, a PNG', () => {
+    const atl = read('../components/Atelier/Atelier.tsx');
+    expect(atl).toMatch(/lazy\(\(\) => import\('\.\.\/\.\.\/gifts\/kingdom\/PortraitPanel'\)\)/);
+    expect(atl).not.toMatch(/^import .*PortraitPanel/m);
+    expect(FRAMES).toHaveLength(4);
+    expect(BACKDROPS).toHaveLength(4);
+    expect(Object.keys(KNOWN_VISITOR_KEYS)).toContain(portraitStore.key);
+    const html = renderToStaticMarkup(<PortraitPanel look={{ ...DEFAULT_AVATAR }} onClose={() => {}} />);
+    for (const n of ['Gilded frame', 'Floral frame', 'Starlit frame', 'Minimal frame', 'Velvet backdrop', 'Garden backdrop', 'Night sky backdrop', 'Ivory backdrop']) expect(html).toContain(`aria-label="${n}"`);
+    expect(html).toContain('Save portrait');
+    expect(html).not.toMatch(/NaN|undefined/);
+  });
+
+  it('the Atelier tabs wrap instead of overflowing', () => {
+    const css = read('../components/Atelier/Atelier.css');
+    expect(css).toMatch(/\.atl__tabs \{[^}]*flex-wrap: wrap;/);
+    const shared = read('./shared/shared.css');
+    expect(shared).toMatch(/\.gx__tabs \{[^}]*flex-wrap: wrap;/);
+    expect(shared).not.toMatch(/\.gx__tabs \{[^}]*overflow-x: auto/);
+  });
+});
+
+describe('Star 4 – The Heart', () => {
+  it('its three keepsakes render (personal words come only from the lazy personal content)', () => {
+    for (const [C, id] of [[RoyalLetter, 'royal-letter'], [SweetestSurprise, 'sweetest-surprise'], [NextChapter, 'next-chapter']] as const) {
+      expect(renderToStaticMarkup(<C {...props(id)} />), id).not.toMatch(/NaN|undefined/);
+    }
+  });
+
+  it('the realm page has its rose and candlelight mood', () => {
+    const css = read('../components/Constellation/Constellation.css');
+    expect(css).toMatch(/\.realm--heart/);
+  });
+});
+
+describe('Star 5 – THE 25th STAR', () => {
+  it('four realm stars join the centre; her princess, rising lanterns, the words and "Happy 25th Birthday"; no second back control', () => {
+    for (const reduced of [false, true]) {
+      const html = renderToStaticMarkup(<The25thStar {...props('the-25th-star', reduced)} />);
+      expect((html.match(/class="fs-line/g) ?? []).length).toBe(4);
+      expect((html.match(/class="fs-lantern"/g) ?? []).length).toBe(FINALE_LANTERNS.length);
+      expect(html).toContain('fs-final');
+      expect(html).toContain('class="paper');
+      expect(html).toContain('Happy 25th Birthday');
+      expect(html).not.toContain('Return to the stars');
+      expect(html).not.toMatch(/NaN|undefined/);
+      if (reduced) expect(html).toContain('is-still');
+    }
+  });
+
+  it('"Happy 25th Birthday" is a solid colour (forced dark modes darken gradient-clipped text)', () => {
+    const css = read('./finale/finale.css');
+    const rule = css.match(/\.fs-happy \{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toMatch(/color: #/);
+    expect(rule).not.toMatch(/background-clip/);
+  });
+});
+
+describe('budgets', () => {
+  it('the main chunk stays within its budget (when a build is present)', () => {
+    const dir = new URL('../../dist/assets/', import.meta.url);
+    if (!existsSync(dir)) return;
+    for (const f of readdirSync(dir).filter((x) => /^index-.*\.js$/.test(x))) {
+      const kb = gzipSync(readFileSync(new URL(f, dir))).length / 1000;
+      expect(kb, f).toBeLessThan(156);
+    }
+  });
+});

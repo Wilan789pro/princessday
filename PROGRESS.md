@@ -51,6 +51,20 @@ Real site, 412 px Chromium (shots in the scratchpad `shots/dark/`): **before** (
 
 Not testable here: Samsung Internet. Its newer adaptive force-dark respects `color-scheme`; its older "dark mode" may still recolour – which is why A3 removes gradient-clipped text from the post-birthday screens (it then degrades to readable light text instead of brown).
 
+## Owner: the poster (her painting on the Lounge wall)
+
+The image is never committed (the repo is public). `scripts/poster.mjs` runs before every dev/build/test and writes the git-ignored `src/assets/generated/1D_poster.<ext>`; the Lounge and the finale load it lazily (never the main bundle). Without it the Lounge shows an empty frame ("a masterpiece goes here") and the finale leaves the easel out.
+
+1. **Resize first** (no image library is installed, so the script checks size and type but never resizes): about **600 px on the long side, JPEG or WebP, quality ~70–80**, aiming for **≤ 36 KB**. Easiest: https://squoosh.app (drop the file → Resize to 600 px → MozJPEG or WebP → quality 75 → download). Windows Photos → "Resize image" also works.
+2. **Local preview:** save it as `private/1D_poster.jpg` (or `.png` / `.webp`). `private/` is git-ignored. `npm run dev` picks it up.
+3. **Live site:** GitHub → the repo → Settings → Secrets and variables → Actions → New repository secret, name **`PRISM_POSTER_B64`**, value = the base64 of the resized file:
+   - Git Bash: `base64 -w0 private/1D_poster.jpg | clip`
+   - PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("private/1D_poster.jpg")) | Set-Clipboard`
+
+   Then re-run the "Deploy to GitHub Pages" workflow (Actions → latest run → Re-run all jobs), or push.
+4. **Size limit:** a GitHub Actions secret can be at most **48 KB** (https://docs.github.com/en/actions/reference/security/secrets, "Limits for secrets"). Base64 makes data 4/3 larger, so the image itself must be **≤ ~36 KB** (`scripts/poster.mjs` warns locally if it is bigger). GitHub's docs describe encrypting larger files into the repository instead; not used here, because the repo is public.
+5. The workflow never prints the secret. From 16 Dec (Mauritius) a missing poster shows a **warning** on the run ("Poster missing"), never a failure.
+
 ---
 
 # (Archive) Task 04 – Build all remaining gifts: progress

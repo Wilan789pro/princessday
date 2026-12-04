@@ -7,7 +7,9 @@ import { ExportImageButton } from '../shared/ExportImageButton';
 import { SavedToast } from '../shared/SavedToast';
 import { SwatchRow } from '../shared/SwatchRow';
 import { drawSvg, finish, newCanvas, smallCaps, svgMarkup } from '../shared/canvas';
-import { BEADS_MAX, BEAD_COLOURS, BEAD_HEX, BRACELETS_MAX, CHARMS, CORDS, CORD_HEX, LETTERS, addBeads, blankBracelet, braceletStore, describeBracelet, moveBead, removeBead, wordToBeads, type Bead, type BraceletState } from './bracelet';
+import { BEADS_MAX, BEAD_COLOURS, BEAD_HEX, BRACELETS_MAX, CHARMS, CORDS, CORD_HEX, LETTERS, PRESETS, addBeads, blankBracelet, braceletStore, describeBracelet, fromPreset, moveBead, removeBead, wordToBeads, type Bead, type BraceletState, type Preset } from './bracelet';
+import { BELLY_COLOURS, BODY_COLOURS, dragonStore } from '../dragons/dragon';
+import type { CharmDragon } from './BraceletArt';
 import { BeadArt, BraceletArt } from './BraceletArt';
 import '../shared/shared.css';
 import './lounge.css';
@@ -17,9 +19,18 @@ const beadName = (b: Bead) => (b.k === 'letter' ? T.letter(b.v) : b.k === 'colou
 
 type Tab = 'letters' | 'colours' | 'charms';
 
-/** #23 THE FRIENDSHIP BRACELET STUDIO – letter beads, colours and charms; reorder by dragging or with buttons; several bracelets, each a PNG. */
+/** Her dragon's colours for the dragon charm, once it has hatched (else the default lilac). */
+function charmDragon(): CharmDragon | undefined {
+  const d = dragonStore.load();
+  if (!d.hatched) return undefined;
+  const c = BODY_COLOURS[d.body];
+  return { base: c.base, shade: c.shade, belly: BELLY_COLOURS[d.belly] };
+}
+
+/** #4 THE BRACELET STUDIO – letter beads, colours and themed charms, or a preset to start from; reorder by dragging or with buttons; several bracelets, each a PNG. */
 export default function BraceletStudio({ reduced }: GiftBodyProps) {
   const [state, setState] = useState<BraceletState>(() => braceletStore.load());
+  const [dragon] = useState(charmDragon);
   const [tab, setTab] = useState<Tab>('letters');
   const [sel, setSel] = useState(-1);
   const [word, setWord] = useState('');
@@ -101,6 +112,20 @@ export default function BraceletStudio({ reduced }: GiftBodyProps) {
     setSel(-1);
     setAsk(null);
   };
+  /** A preset becomes her own bracelet: it fills the current one if it is empty, else starts a new one. */
+  const usePreset = (p: Preset) => {
+    if (!b.beads.length) {
+      update((x) => ({ ...fromPreset(p, x.id) }));
+    } else {
+      if (state.list.length >= BRACELETS_MAX) return;
+      setState((s) => ({ list: [...s.list, fromPreset(p)], at: s.list.length }));
+    }
+    setSel(-1);
+    setAsk(null);
+    audio.init();
+    audio.chime(3);
+    requestAnimationFrame(() => artRef.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }));
+  };
   const deleteBracelet = () => {
     setState((s) => {
       const list = s.list.filter((_, i) => i !== at);
@@ -135,7 +160,7 @@ export default function BraceletStudio({ reduced }: GiftBodyProps) {
     <div className={`gx br ${reduced ? 'is-still' : ''}`}>
       <p className="gx__lead serif">{T.lead}</p>
       <div ref={artRef} className="gx__stage br-stage">
-        <BraceletArt bracelet={shown} selected={drag ? drag.to : sel} label={T.label(describeBracelet(b, NAMES))} />
+        <BraceletArt bracelet={shown} selected={drag ? drag.to : sel} label={T.label(describeBracelet(b, NAMES))} dragon={dragon} />
         {!b.beads.length && <p className="br-empty gx__note">{T.empty}</p>}
       </div>
       <SavedToast signal={toast} text={T.saved} />
@@ -165,7 +190,7 @@ export default function BraceletStudio({ reduced }: GiftBodyProps) {
                   }}
                 >
                   <svg viewBox="-13 -13 26 26" aria-hidden="true" focusable="false">
-                    <BeadArt bead={bead} r={8.5} />
+                    <BeadArt bead={bead} r={8.5} dragon={dragon} />
                   </svg>
                 </button>
               </li>
@@ -248,7 +273,7 @@ export default function BraceletStudio({ reduced }: GiftBodyProps) {
             {CHARMS.map((id) => (
               <button key={id} type="button" className="br-key" disabled={full} aria-label={T.charms[id]} title={T.charms[id]} onClick={() => add([{ k: 'charm', id }])}>
                 <svg viewBox="-13 -13 26 26" aria-hidden="true" focusable="false">
-                  <BeadArt bead={{ k: 'charm', id }} r={8} />
+                  <BeadArt bead={{ k: 'charm', id }} r={8} dragon={dragon} />
                 </svg>
               </button>
             ))}
@@ -300,6 +325,28 @@ export default function BraceletStudio({ reduced }: GiftBodyProps) {
         </div>
       )}
 
+      <section className="br-mine" aria-labelledby="br-presets-title">
+        <h3 id="br-presets-title" className="gx__label">
+          {T.presetsTitle}
+        </h3>
+        <ul className="br-list br-list--presets" role="list">
+          {PRESETS.map((p) => (
+            <li key={p.id}>
+              <button
+                type="button"
+                className="br-thumb br-thumb--preset"
+                aria-label={T.presetUse(T.presets[p.id as keyof typeof T.presets])}
+                disabled={b.beads.length > 0 && state.list.length >= BRACELETS_MAX}
+                onClick={() => usePreset(p)}
+              >
+                <BraceletArt bracelet={fromPreset(p, p.id)} dragon={dragon} />
+                <span className="br-thumb__name">{T.presets[p.id as keyof typeof T.presets]}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="br-mine" aria-labelledby="br-mine-title">
         <h3 id="br-mine-title" className="gx__label">
           {T.mine}
@@ -318,7 +365,7 @@ export default function BraceletStudio({ reduced }: GiftBodyProps) {
                   setAsk(null);
                 }}
               >
-                <BraceletArt bracelet={x} />
+                <BraceletArt bracelet={x} dragon={dragon} />
               </button>
             </li>
           ))}

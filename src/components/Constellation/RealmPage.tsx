@@ -86,14 +86,15 @@ export function RealmPage({ realm, visited, reduced, covered, onOpenGift, onClos
       exit={{ opacity: 0 }}
       transition={{ duration: reduced ? 0.2 : 0.45 }}
     >
-      <div className="realm__scene" aria-hidden="true">
-        <RealmScene id={realm.id} />
-      </div>
       <div className="realm__panel">
         <div className="realm__top">
           <button ref={closeBtn} type="button" className="realm__x" onClick={onClose} aria-label={giftCopy.realmCloseLabel(realm.name)}>
             <X size={22} />
           </button>
+        </div>
+        {/* the realm's scene: a band above the title, never behind the words */}
+        <div className="realm__scene" aria-hidden="true">
+          <RealmScene id={realm.id} />
         </div>
         <motion.div
           className="realm__hero"
@@ -153,7 +154,7 @@ function Sky({ fade }: { fade: string }) {
   );
 }
 
-/** A quiet, original backdrop for each realm (viewBox 400 × 300; the cards sit over its lower part). */
+/** A quiet, original scene for each realm (viewBox 400 × 300), shown as a band above the realm's title. */
 function RealmScene({ id }: { id: RealmId }): ReactElement {
   const fade = `realm-fade-${id}`;
   const defs = (stop: string) => (
@@ -167,7 +168,7 @@ function RealmScene({ id }: { id: RealmId }): ReactElement {
   switch (id) {
     case 'kingdom':
       return (
-        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
           {defs('#0e1530')}
           <Sky fade={fade} />
           <circle cx="320" cy="58" r="22" fill="#fff3c4" opacity="0.85" />
@@ -185,7 +186,7 @@ function RealmScene({ id }: { id: RealmId }): ReactElement {
       );
     case 'lounge':
       return (
-        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
           {defs('#160f2c')}
           <Sky fade={fade} />
           {/* fairy lights on a wire */}
@@ -205,7 +206,7 @@ function RealmScene({ id }: { id: RealmId }): ReactElement {
       );
     case 'dragon':
       return (
-        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
           {defs('#16122e')}
           <Sky fade={fade} />
           <path d="M282 64 a26 26 0 1 0 24 36 a20 20 0 1 1 -24 -36 Z" fill="#fff3c4" opacity="0.85" />
@@ -223,7 +224,7 @@ function RealmScene({ id }: { id: RealmId }): ReactElement {
       );
     case 'heart':
       return (
-        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
           <defs>
             <linearGradient id={fade} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#3e1a2a" stopOpacity="0" />
