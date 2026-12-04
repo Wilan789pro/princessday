@@ -1,4 +1,51 @@
-# Task 04 – Build all remaining gifts: progress
+# Task 05 – Five stars + UI / dark-mode fixes: progress
+
+Branch `feature/five-stars` (from main f58e95a). Spec: the Task 05 brief in the session transcript ("Claude Code Task 05 — Restructure to 5 Stars").
+
+## Status
+
+- Part A (dark mode): **done** (opt-out applied + verified in Chromium force-dark).
+- Part B (5 stars), Part C (gift changes), Part D (UI audit), Part E (ship): in progress – see checklist.
+
+## Checklist
+
+- [x] `private/` in .gitignore (first commit on the branch)
+- [x] A1 opt-out researched + applied: `<meta name="color-scheme" content="only dark">` + `:root { color-scheme: only dark }`
+- [x] A2 verified with Playwright Chromium `--blink-settings=forceDarkModeEnabled=true`
+- [ ] A3 contrast: post-birthday headings use solid colours (no background-clip:text), AA everywhere
+- [ ] B 5-star sky + realm pages; removed gifts deleted; legacy keys; visited migration; tests + release guard
+- [ ] C1–C7
+- [ ] D1–D6
+- [ ] E ship
+
+## Part A findings (4 Dec 2026)
+
+Sources:
+- Chrome: "Auto Dark Theme" – https://developer.chrome.com/blog/auto-dark-theme (opt out with `<meta name="color-scheme" content="only light">` or CSS `color-scheme: only light`; the `only` keyword forbids the UA from overriding).
+- MDN `color-scheme` – https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme ("only … can be used to turn off color overrides caused by Chrome's Auto Dark Theme").
+- Samsung Internet: "Dark Mode in Samsung Internet" – https://developer.samsung.com/internet/blog/en/2020/12/15/dark-mode-in-samsung-internet and the Samsung developer forum thread https://forum.developer.samsung.com/t/websites-dark-mode-gets-overridden-by-samsung-internets-dark-mode/22937 (newer versions' "Adaptive Force Dark" respects the color-scheme meta; developers report the classic dark mode can still override; users can pick Settings → Labs → "Use website dark theme").
+- web.dev "Improve dark mode default with color-scheme" – https://web.dev/articles/color-scheme
+
+Experiment (Playwright Chromium 159 headless shell, `--blink-settings=forceDarkModeEnabled=true`; `--enable-features=WebContentsForceDark` has no effect headless), a navy page with gold text, a light "paper" block and an SVG:
+
+| Declaration | Force-dark recolours? |
+| --- | --- |
+| none | yes (paper block darkened) |
+| meta `dark` (what the site had) | **yes** |
+| meta `light dark` | yes |
+| meta `only light` | no |
+| meta `only dark` | no |
+| CSS `:root { color-scheme: only dark }` | no |
+
+Why the owner saw a brown title: text drawn with `background-clip: text` is a *background* to force-dark, so the gold/pastel gradient was darkened to brown; solid-colour light text is left alone.
+
+Real site, 412 px Chromium (shots in the scratchpad `shots/dark/`): **before** (meta `dark`) force-dark turned "Happy 25th Birthday, Princess Prism" and the finale's "Happy 25th Birthday" brown, darkened the brightest star and the finale's paper card. **After** (`only dark` meta + CSS) the forced-dark render matches the normal render (constellation, Atelier, dragon, finale).
+
+Not testable here: Samsung Internet. Its newer adaptive force-dark respects `color-scheme`; its older "dark mode" may still recolour – which is why A3 removes gradient-clipped text from the post-birthday screens (it then degrades to readable light text instead of brown).
+
+---
+
+# (Archive) Task 04 – Build all remaining gifts: progress
 
 Resume from this file if the session restarts. Nothing personal lives here.
 

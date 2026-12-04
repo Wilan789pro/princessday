@@ -31,7 +31,8 @@
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --radius: 22px;
-  color-scheme: dark;
+  /* "only": forbids browser auto-dark / force-dark from recolouring this (already dark) design – see PROGRESS.md, Part A */
+  color-scheme: only dark;
 }
 
 *,
