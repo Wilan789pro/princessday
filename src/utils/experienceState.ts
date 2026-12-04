@@ -37,6 +37,9 @@ export const KNOWN_VISITOR_KEYS = {
   'prism:passport:v1': 'gift 11: her passport stamps',
   'prism:dreams:v1': 'gift 13: the dream experiences she collected',
   'prism:journal:v1': 'gift 14: her travel journal pages',
+  'prism:mixtape:v1': 'gift 22: her Midnight Mixtape',
+  'prism:bracelets:v1': 'gift 23: her friendship bracelets',
+  'prism:capsule:v1': 'gift 24: her Time Capsule note (sealed until 18 December 2027)',
   'prism:dragon:v1': 'gifts 16–20: her dragon (egg, warmth, hatched, colours and shapes, name)',
   'prism:garden-secrets': 'legacy: removed Five Little Secrets progress (session)',
 } as const;

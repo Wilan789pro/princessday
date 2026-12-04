@@ -1,0 +1,769 @@
+/* REALM V – THE STARLIGHT MEMORIES (gifts 21–25). Lazy: ships with the starlight chunks. */
+
+/* ------------------------------------------------------------ #21 the listening lounge */
+.ll-stage {
+  position: relative;
+}
+
+.ll-stage > svg {
+  max-height: min(520px, 66svh);
+  margin: 0 auto;
+}
+
+.ll-screen {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.ll-screen iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+
+.ll-screen__idle {
+  margin: 0;
+  padding: 0 14px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: rgba(233, 242, 252, 0.75);
+}
+
+.ll-screen__play {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid rgba(242, 198, 109, 0.7);
+  border-radius: 999px;
+  background: rgba(10, 14, 34, 0.7);
+  color: #fff3c4;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ll-dimmer {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+.is-dim .ll-dimmer {
+  opacity: 0.5;
+}
+
+.is-dim .ll-bulb circle:first-child {
+  opacity: 0.45;
+}
+
+.ll-bulb {
+  animation: ll-twinkle 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.5s);
+}
+
+@keyframes ll-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.ll-star {
+  animation: ll-twinkle 3.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.8s);
+}
+
+.ll-disc {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.is-playing .ll-shine {
+  animation: ll-shine 1.6s ease-in-out infinite;
+}
+
+@keyframes ll-shine {
+  0%, 100% { opacity: 0.3; transform: translateX(-3px); }
+  50% { opacity: 1; transform: translateX(10px); }
+}
+
+.ll-arm {
+  transform-box: view-box;
+  transform-origin: 86px 212px;
+  transition: transform 0.8s var(--ease-out, ease-out);
+}
+
+.is-playing .ll-arm {
+  transform: rotate(-24deg);
+}
+
+.ll-notes path {
+  animation: ll-note 3s ease-in-out infinite;
+}
+
+.ll-notes path + path {
+  animation-delay: -1.5s;
+}
+
+@keyframes ll-note {
+  0% { opacity: 0; transform: translateY(6px); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+
+.ll-plant {
+  transform-box: view-box;
+  transform-origin: 44px 350px;
+  animation: ll-sway 7s ease-in-out infinite;
+}
+
+@keyframes ll-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(1.6deg); }
+}
+
+.ll-tape {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--c-gold);
+}
+
+.ll-tape__all {
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.ll-now {
+  display: grid;
+  gap: 2px;
+}
+
+.ll-now__title {
+  margin: 0;
+  font-size: 20px;
+  color: var(--c-gold);
+}
+
+.ll-yt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--c-ice);
+  text-underline-offset: 3px;
+}
+
+.ll-controls .btn {
+  min-width: 52px;
+}
+
+.ll-shelf {
+  display: grid;
+  gap: 8px;
+}
+
+.ll-shelf h3 {
+  margin: 0;
+}
+
+.ll-records {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-height: min(460px, 60svh);
+  margin: 0;
+  padding: 10px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-radius: 16px;
+  background: linear-gradient(#3a2a2a, #2a1e1e);
+}
+
+.ll-records > li {
+  padding-bottom: 6px;
+  border-bottom: 4px solid rgba(201, 149, 86, 0.55);
+}
+
+.ll-record {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fbf3e2;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ll-record svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.25s ease;
+}
+
+.ll-record:active svg {
+  transform: translateY(-4px);
+}
+
+.ll-record[aria-pressed='true'] {
+  background: rgba(242, 198, 109, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(242, 198, 109, 0.8);
+}
+
+.ll-record__title {
+  font-size: 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ #22 the midnight mixtape */
+.mx-stage {
+  padding: 16px 14px;
+}
+
+.mx-stage svg {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.mx-reel {
+  transform-box: view-box;
+}
+
+.mx-tape.is-spinning .mx-reel {
+  animation: mx-spin 4s linear infinite;
+}
+
+@keyframes mx-spin {
+  to { transform: rotate(360deg); }
+}
+
+.mx-panel {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+
+.mx-panel > .gx__note {
+  text-align: center;
+}
+
+.mx-songs {
+  display: grid;
+  gap: 4px;
+  max-height: min(420px, 56svh);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+}
+
+.mx-song {
+  width: 100%;
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mx-song:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mx-song__tick {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid var(--glass-border);
+}
+
+.mx-song.is-on {
+  background: color-mix(in srgb, var(--c-gold) 12%, transparent);
+}
+
+.mx-song.is-on .mx-song__tick {
+  background: var(--c-gold);
+  border-color: var(--c-gold);
+  color: #2a1d14;
+}
+
+.mx-song__album {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.mx-order {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mx-order__row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 44px 44px 44px;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px 2px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.mx-order__n {
+  font-size: 12px;
+  color: var(--c-gold);
+}
+
+.mx-order__title {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mx-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.mx-icon[aria-disabled='true'] {
+  opacity: 0.3;
+}
+
+/* ------------------------------------------------------------ #23 the bracelet studio */
+.br-stage {
+  position: relative;
+  background: radial-gradient(70% 70% at 50% 50%, #4a2a5e, #1e1236);
+}
+
+.br-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.br-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+.br-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.br-bead {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.br-bead svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.br-bead.is-sel {
+  background: rgba(191, 227, 255, 0.18);
+  box-shadow: inset 0 0 0 2px rgba(191, 227, 255, 0.8);
+}
+
+.br-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.br-word {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.br-word__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.br-word__row .btn {
+  min-height: 46px;
+}
+
+.br-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+}
+
+.br-key {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  background: #fdfbf6;
+  color: #2a2430;
+  font-family: var(--f-sans);
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.br-key:disabled {
+  opacity: 0.4;
+}
+
+.br-key svg {
+  width: 36px;
+  height: 36px;
+}
+
+.br-keys--charms .br-key,
+.br-keys--round .br-key {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.br-key--colour span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.15), inset 3px 3px 0 rgba(255, 255, 255, 0.35);
+}
+
+.br-ask,
+.tc-ask {
+  flex-basis: 100%;
+}
+
+.br-mine {
+  display: grid;
+  gap: 8px;
+}
+
+.br-mine h3 {
+  margin: 0;
+}
+
+.br-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.br-thumb {
+  width: 100%;
+  min-height: 64px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: radial-gradient(70% 70% at 50% 50%, #3a2250, #1a1030);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.br-thumb svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.br-thumb[aria-pressed='true'] {
+  border-color: var(--c-gold);
+  box-shadow: 0 0 14px -6px var(--c-gold);
+}
+
+.br-thumb--new {
+  align-content: center;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ------------------------------------------------------------ #24 the time capsule */
+.tc-stage svg {
+  max-height: min(300px, 40svh);
+  margin: 0 auto;
+}
+
+.tc-note {
+  min-height: 200px;
+  font-size: 19px;
+}
+
+.tc-lid {
+  transform-box: view-box;
+  transform-origin: 210px 80px;
+  transform: translate(22px, -10px) rotate(20deg);
+  transition: transform 1s cubic-bezier(0.5, 0, 0.3, 1.2);
+}
+
+.tc-scroll {
+  transition: transform 0.7s ease, opacity 0.5s ease;
+}
+
+.tc-seal {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.9s, opacity 0.3s ease 0.9s;
+}
+
+.is-sealed .tc-lid {
+  transform: none;
+}
+
+.is-sealed .tc-scroll {
+  transform: translateY(30px);
+  opacity: 0;
+}
+
+.is-sealed .tc-seal {
+  transform: none;
+  opacity: 1;
+}
+
+.tc-glow {
+  opacity: 0.4;
+  transition: opacity 1s ease;
+}
+
+.is-sealed .tc-glow {
+  opacity: 1;
+}
+
+.tc-twinkle {
+  animation: ll-twinkle 3s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.6s);
+}
+
+.tc-sealed {
+  display: grid;
+  gap: 6px;
+}
+
+.tc-sealed__title {
+  margin: 0;
+  font-size: 22px;
+  color: var(--c-gold);
+  outline: none;
+}
+
+.tc-letter .paper__body p,
+.tc-letter p {
+  white-space: pre-line;
+}
+
+/* ------------------------------------------------------------ #25 the 25th star */
+.fs-stage {
+  background: #0a1030;
+}
+
+.fs-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fs-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.55;
+  animation: fs-draw 0.7s ease-out forwards;
+  animation-delay: calc(0.3s + var(--i) * 0.08s);
+}
+
+.fs-line.is-lit {
+  opacity: 0.95;
+}
+
+@keyframes fs-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.fs-star.is-seen {
+  animation: fs-shimmer 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.35s);
+}
+
+@keyframes fs-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.fs-final {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fs-arrive 1.4s cubic-bezier(0.2, 1.4, 0.4, 1) both 1.6s;
+}
+
+@keyframes fs-arrive {
+  from { transform: scale(0.2); opacity: 0; }
+}
+
+.fs-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fs-turn 30s linear infinite;
+}
+
+@keyframes fs-turn {
+  to { transform: rotate(360deg); }
+}
+
+.fs-beam {
+  animation: fs-fade 1.6s ease both 2.4s;
+}
+
+.fs-her {
+  animation: fs-fade 1.2s ease both 2.6s;
+}
+
+@keyframes fs-fade {
+  from { opacity: 0; }
+}
+
+.fs-twinkle {
+  animation: ll-twinkle 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.5s);
+}
+
+.fs-happy {
+  margin: 4px 0 0;
+  font-size: clamp(30px, 9vw, 44px);
+  font-weight: 600;
+  line-height: 1.1;
+  background: linear-gradient(90deg, #ffd6f0, #fff3c4, #bfe3ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fs-fade 1.2s ease both 3s;
+}
+
+.fs-card {
+  animation: fs-up 1s ease both 3.4s;
+}
+
+@keyframes fs-up {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+/* ------------------------------------------------------------ still */
+.is-still .ll-bulb,
+.is-still .ll-star,
+.is-still .ll-shine,
+.is-still .ll-notes path,
+.is-still .ll-plant,
+.is-still .mx-reel,
+.is-still .tc-twinkle,
+.is-still .fs-line,
+.is-still .fs-star,
+.is-still .fs-final,
+.is-still .fs-rays,
+.is-still .fs-beam,
+.is-still .fs-her,
+.is-still .fs-twinkle,
+.is-still .fs-happy,
+.is-still .fs-card {
+  animation: none;
+}
+
+.is-still .fs-line {
+  stroke-dashoffset: 0;
+}
+
+.is-still .tc-lid,
+.is-still .tc-scroll,
+.is-still .tc-seal,
+.is-still .ll-arm,
+.is-still .ll-dimmer {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ll-bulb,
+  .ll-star,
+  .ll-shine,
+  .ll-notes path,
+  .ll-plant,
+  .mx-reel,
+  .tc-twinkle,
+  .fs-line,
+  .fs-star,
+  .fs-final,
+  .fs-rays,
+  .fs-beam,
+  .fs-her,
+  .fs-twinkle,
+  .fs-happy,
+  .fs-card {
+    animation: none;
+  }
+
+  .fs-line {
+    stroke-dashoffset: 0;
+  }
+}

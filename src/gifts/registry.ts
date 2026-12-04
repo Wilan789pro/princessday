@@ -8,6 +8,8 @@ export interface GiftBodyProps {
   reduced: boolean;
   /** Open another gift in place (e.g. the Portrait's "Change her look" → the Atelier). */
   onOpenGift: (id: string) => void;
+  /** Close the gift and return to the Constellation. */
+  onClose?: () => void;
 }
 
 type Body = LazyExoticComponent<ComponentType<GiftBodyProps>>;
@@ -32,6 +34,11 @@ export const GIFT_BODIES: Partial<Record<string, Body>> = {
   'dream-experiences': lazy(() => import('./world/DreamExperiences')),
   'travel-journal': lazy(() => import('./world/TravelJournal')),
   'next-chapter': lazy(() => import('./world/NextChapter')),
+  'listening-lounge': lazy(() => import('./starlight/ListeningLounge')),
+  'midnight-mixtape': lazy(() => import('./starlight/MidnightMixtape')),
+  'bracelet-studio': lazy(() => import('./starlight/BraceletStudio')),
+  'time-capsule': lazy(() => import('./starlight/TimeCapsule')),
+  'the-25th-star': lazy(() => import('./starlight/The25thStar')),
   'dragon-egg': lazy(() => import('./dragons/DragonEgg')),
   'design-dragon': lazy(() => import('./dragons/DesignDragon')),
   dracarys: lazy(() => import('./dragons/Dracarys')),

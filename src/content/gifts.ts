@@ -88,11 +88,11 @@ export const GIFTS: readonly Gift[] = [
   g(19, 'dragon-companion', 'dragons', 'The Dragon Companion', 'keepsake', 'M', 'Give your dragon a name, and it will rest beside your stars.', false, 'ready'),
   g(20, 'starlit-flight', 'dragons', 'A Flight Beneath the Stars', 'moment', 'M', 'A gentle flight over all five realms.', false, 'ready'),
   // The Starlight Memories
-  g(21, 'listening-lounge', 'starlight', 'The One Direction Listening Lounge', 'centrepiece', 'L', 'A cosy lounge to settle into and play their songs.'),
-  g(22, 'midnight-mixtape', 'starlight', 'The Midnight Mixtape', 'keepsake', 'M', 'Choose the tracks, name the tape, decorate the cover.'),
-  g(23, 'bracelet-studio', 'starlight', 'The Friendship Bracelet Studio', 'keepsake', 'M', 'Thread letter beads into a bracelet, and keep it as an image.'),
-  g(24, 'time-capsule', 'starlight', 'The Time Capsule', 'keepsake', 'M', 'A note to yourself at 26, sealed on your device.'),
-  g(25, 'the-25th-star', 'starlight', 'THE 25th STAR', 'finale', 'M', 'The final star.', true),
+  g(21, 'listening-lounge', 'starlight', 'The One Direction Listening Lounge', 'centrepiece', 'L', 'A cosy lounge to settle into and play their songs.', false, 'ready'),
+  g(22, 'midnight-mixtape', 'starlight', 'The Midnight Mixtape', 'keepsake', 'M', 'Choose the tracks, name the tape, decorate the cover.', false, 'ready'),
+  g(23, 'bracelet-studio', 'starlight', 'The Friendship Bracelet Studio', 'keepsake', 'M', 'Thread letter beads into a bracelet, and keep it as an image.', false, 'ready'),
+  g(24, 'time-capsule', 'starlight', 'The Time Capsule', 'keepsake', 'M', 'A note to yourself at 26, sealed on your device.', false, 'ready'),
+  g(25, 'the-25th-star', 'starlight', 'THE 25th STAR', 'finale', 'M', 'The final star.', true, 'ready'),
 ];
 
 export const FINALE_ID = 'the-25th-star';

@@ -79,7 +79,7 @@ export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {}
         </div>
       }
     >
-      <Body gift={gift} realm={realm} reduced={reduced} onOpenGift={onOpenGift} />
+      <Body gift={gift} realm={realm} reduced={reduced} onOpenGift={onOpenGift} onClose={onClose} />
     </Suspense>
   ) : gift.needsPersonalContent ? (
     <div className="gift__placeholder gift__placeholder--personal">
