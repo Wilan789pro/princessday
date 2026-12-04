@@ -10,3 +10,6 @@ src/content/personal.generated.json
 .env
 .env.*
 !.env.example
+
+# owner-only assets (the 1D poster) – never committed
+private/
