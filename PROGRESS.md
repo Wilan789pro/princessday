@@ -5,26 +5,27 @@ Branch `feature/five-stars` (from main f58e95a). Spec: the Task 05 brief in the 
 ## Status
 
 - Part A (dark mode): **done** (opt-out applied + verified in Chromium force-dark).
-- Part B (5 stars), Part C (gift changes), Part D (UI audit), Part E (ship): in progress – see checklist.
+- Parts B, C, D: **done**. Part E: checks passed (below); merging to main.
 
 ## Checklist
 
 - [x] `private/` in .gitignore (first commit on the branch)
 - [x] A1 opt-out researched + applied: `<meta name="color-scheme" content="only dark">` + `:root { color-scheme: only dark }`
 - [x] A2 verified with Playwright Chromium `--blink-settings=forceDarkModeEnabled=true`
-- [ ] A3 contrast: post-birthday headings use solid colours (no background-clip:text), AA everywhere
+- [x] A3 contrast: post-birthday headings solid (cst__gold, fs-happy, realm names); faint text raised to #8ea3bf on .cst/.realm/.gift (was ≈ 4.3:1, now ≈ 6:1); audit script flags < 4.5:1 (normal) / < 3:1 (large) – only disabled buttons remain (exempt)
 - [x] B 5-star sky + realm pages (RealmPage), Star Chart + DragonPerch + 25-star layout removed; removed gifts' code deleted; legacy keys kept (marked legacy); `migrateVisited`; constellation/dragon/release/owner tests updated
 - [x] C1 cake unchanged (moved to gifts/kingdom)
-- [ ] C2 Atelier: "Save portrait" panel (PortraitPanel, lazy) + Accessories tab overflow
+- [x] C2 Atelier: "Save portrait" panel (kingdom/PortraitPanel, own lazy chunk, frames/backdrops/nameplate/PNG) + tabs wrap (Accessories fits at 360)
 - [x] C3 Lounge: 360×560 room, seated princess (pose="seated", swinging feet / sway only while YouTube reports playing), poster frame + lightbox + empty-frame fallback, screen ≥ 200×200 px, player state via postMessage, auto-next
 - [x] C3 poster pipeline: scripts/poster.mjs (local private/ → src/assets/generated, CI secret PRISM_POSTER_B64), release warning from 16 Dec, git-ignored
-- [ ] C4 Bracelet: themed charms + presets
+- [x] C4 Bracelet: 11 themed charms (1D lettering, dragon in her dragon's colours, crown, lantern, sunglasses, note, mic, heart, star, cake, 25), 4 presets (Midnight, Dragons & lanterns, Birthday girl, Music); retired charms dropped on load
 - [x] C5 Dragon: name step after hatching + Rename (20 chars, default "Little Star"), name under the dragon (egg, design, lanterns hull, finale); The Lanterns (boat on still water, reflections, 180 tiny lanterns finale)
 - [x] C6 Heart: rose/candlelight realm page (verify in D6 screenshots)
 - [x] C7 Finale: 4 stars → centre, princess + named dragon, rising lanterns, optional poster on an easel, PaperCard + solid "Happy 25th Birthday", own back link removed
-- [ ] New tests for kingdom / lounge / bracelet / heart / finale (the old realm tests were deleted with their realms)
-- [ ] D1–D6 (tab rows now wrap: done in shared.css)
-- [ ] E ship
+- [x] New tests: lounge.test.tsx, five.test.tsx (249 tests total)
+- [x] D1 labels fit at 360 / iPhone 17 · D2 Lock again in flow at the bottom · D3 chrome band · D4 tab rows wrap · D5 spacing tokens (--sp-1..7, --page-x, --chrome-h) applied to sky, realm pages, gift layout, actions, paper · D6 audit (scratchpad audit.mjs) at 360/412 normal + forced and iPhone 17: no overflow, no target < 44 px (dev-only test chip excepted), no console errors; realm scene moved into a band above the title (it sat behind the words)
+- [x] E checks (5 Dec 2026): typecheck · 249 tests (+2 skipped) · both builds · Pages main chunk 153.89 kB gzip (153.81 before Task 05) · WebKit/iPhone 17 production preview (vite preview --mode pages): pre-birthday intro unchanged, ?stage/?now/?avatar ignored, no gift chunks on a fresh visit, owner key → five stars, all 10 gifts + finale open from lazy chunks (no dev chip) and persist across a reload (wish, portrait frame/backdrop, broken seal, dragon name, preset bracelet, visited counts → all 4 realm stars warm), Lounge iframe youtube-nocookie with enablejsapi + origin, screen 300×222 px, finale 4 lines / no back link / named dragon, Lock again in flow (static, 44 px, 32 px below Relive) re-locks; no console errors · production force-dark audit at 412 px: no overflow, no small targets, only disabled buttons under AA (Lock again raised to #8ea3bf, 11 px) · reduced motion: no infinite animations on the sky, Lanterns or finale · greps: no code word literal in src/dist/scripts/.github (hash only), placeholders only in a lazy chunk (PaperCard), `git ls-files private` empty
+- [ ] E merge to main + push + Pages deploy + live spot-check
 
 ## Part A findings (4 Dec 2026)
 
