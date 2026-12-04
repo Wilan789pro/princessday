@@ -40,9 +40,9 @@ export function SceneFrame({ layers, label, reduced, className = '', children, r
     };
   }, [reduced]);
   return (
-    <div ref={ref} className={`scene ${reduced ? 'scene--still' : ''} ${className}`} role="img" aria-label={label} style={{ aspectRatio: ratio }}>
+    <div ref={ref} className={`sframe ${reduced ? 'sframe--still' : ''} ${className}`} role="img" aria-label={label} style={{ aspectRatio: ratio }}>
       {layers.map((l, i) => (
-        <div key={i} className="scene__layer" style={{ ['--depth' as string]: l.depth }} aria-hidden="true">
+        <div key={i} className="sframe__layer" style={{ ['--depth' as string]: l.depth }} aria-hidden="true">
           {l.node}
         </div>
       ))}

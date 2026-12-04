@@ -43,7 +43,7 @@ describe('release guard', () => {
 
   it('from the deadline: every placeholder blocks the release', () => {
     expect(RELEASE_DEADLINE_MS).toBe(Date.parse('2026-12-16T00:00:00+04:00'));
-    const gifts = GIFTS.map((g, i) => (i === 11 ? g : ready(g)));
+    const gifts = GIFTS.map((g, i): Gift => (i === 11 ? { ...g, status: 'placeholder' } : ready(g)));
     expect(releaseCheck(gifts, RELEASE_DEADLINE_MS).blocking).toEqual(['12 thailand-chapter']);
     expect(releaseCheck(gifts, RELEASE_DEADLINE_MS + 86_400_000).blocking).toEqual(['12 thailand-chapter']);
   });

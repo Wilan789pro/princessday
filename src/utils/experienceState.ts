@@ -34,6 +34,9 @@ export const KNOWN_VISITOR_KEYS = {
   'prism:grimoire:v1': 'gift 8: every dessert she added to the Grimoire of Sweets (at most 50)',
   'prism:tea:v1': 'gift 9: her favourite teacup',
   'prism:surprise:v1': 'gift 10: the Sweetest Surprise box already untied',
+  'prism:passport:v1': 'gift 11: her passport stamps',
+  'prism:dreams:v1': 'gift 13: the dream experiences she collected',
+  'prism:journal:v1': 'gift 14: her travel journal pages',
   'prism:dragon:v1': 'gifts 16–20: her dragon (egg, warmth, hatched, colours and shapes, name)',
   'prism:garden-secrets': 'legacy: removed Five Little Secrets progress (session)',
 } as const;

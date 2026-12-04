@@ -76,11 +76,11 @@ export const GIFTS: readonly Gift[] = [
   g(9, 'afternoon-tea', 'patisserie', 'A Royal Afternoon Tea', 'moment', 'S', 'Choose a teacup, watch the tea pour, and find a little note.', false, 'ready'),
   g(10, 'sweetest-surprise', 'patisserie', 'The Sweetest Surprise', 'keepsake', 'S', 'A ribboned box with something hidden inside.', true, 'ready'),
   // The World Awaits
-  g(11, 'future-passport', 'world', 'The Future Passport', 'centrepiece', 'L', 'Choose the countries you dream of, and collect a stamp for each.'),
-  g(12, 'thailand-chapter', 'world', 'The Thailand Chapter', 'keepsake', 'M', 'An illustrated page for two journeys already taken.'),
-  g(13, 'dream-experiences', 'world', 'The Dream Experience Collection', 'keepsake', 'M', 'Pick the experiences you dream of and add them to your passport.'),
-  g(14, 'travel-journal', 'world', 'The Royal Travel Journal', 'keepsake', 'M', 'Pages to write in, kept safe on your own device.'),
-  g(15, 'next-chapter', 'world', 'The Next Chapter', 'keepsake', 'S', 'A map with one glowing pin: somewhere next.', true),
+  g(11, 'future-passport', 'world', 'The Future Passport', 'centrepiece', 'L', 'Choose the countries you dream of, and collect a stamp for each.', false, 'ready'),
+  g(12, 'thailand-chapter', 'world', 'The Thailand Chapter', 'keepsake', 'M', 'An illustrated page for two journeys already taken.', false, 'ready'),
+  g(13, 'dream-experiences', 'world', 'The Dream Experience Collection', 'keepsake', 'M', 'Pick the experiences you dream of and add them to your passport.', false, 'ready'),
+  g(14, 'travel-journal', 'world', 'The Royal Travel Journal', 'keepsake', 'M', 'Pages to write in, kept safe on your own device.', false, 'ready'),
+  g(15, 'next-chapter', 'world', 'The Next Chapter', 'keepsake', 'S', 'A map with one glowing pin: somewhere next.', true, 'ready'),
   // The Dragon Sanctuary
   g(16, 'dragon-egg', 'dragons', 'The Dragon Egg', 'moment', 'M', 'Choose an egg, and feel it warm and wobble.', false, 'ready'),
   g(17, 'design-dragon', 'dragons', 'Design Your Dragon', 'centrepiece', 'L', 'The egg hatches – shape and colour the dragon inside.', false, 'ready'),

@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A: done (re-confirmed in code 3 Dec: crown tucks the sunglasses, glossy lenses, left earring only, save line below + still glow, one 3-column action row). Part B: done. Part C (Realm I): shipped. Part D (Dragon Sanctuary #16–20): done and shipped. Part E (Patisserie #6–10): done and shipped.** Next: **Part F** – the World (11–15), then ship. (Part E–G spec text: search the session transcript for "PART E".)
+- **Part 0: done. Part A: done (re-confirmed in code 3 Dec: crown tucks the sunglasses, glossy lenses, left earring only, save line below + still glow, one 3-column action row). Part B: done. Part C (Realm I): shipped. Part D (Dragon Sanctuary #16–20): done and shipped. Part E (Patisserie #6–10): done and shipped. Part F (World #11–15): done, shipping.** Next: **Part G** – Starlight (21–24 + the 25th STAR), then ship, then the final report. (Part E–G spec text: search the session transcript for "PART E".)
 
 ## Ships
 
@@ -104,6 +104,17 @@ Chunk sizes (gzip, Pages build): RoyalCake 2.31 kB · RoyalLetter 2.43 kB · Roy
   - #10 The Sweetest Surprise – **ready** (needs her words). A striped box; tap the bow or pull the ribbon down: the lid lifts, a truffle and a note glow inside, `personal.sweetestSurprise.message` on a PaperCard (focused); stays open (`prism:surprise:v1`), "Tie the ribbon again".
     - QA fix: the lifted lid flew out of the stage (now rests just above).
   - Tests: `src/gifts/patisserie/patisserie.test.tsx` (14: ready + lazy, keys, round-trip + corrupt fallback, Grimoire cap/order/validation, topping rules, 80 seeded random desserts render, every base × frosting drawn, stable spells, Surprise always changes, blessings never repeat, first states of all five).
+
+- Part F – Realm III, The World Awaits (data in `gifts/world/passport.ts` and `journal.ts`; keys `prism:passport:v1` (stamps, newest first), `prism:dreams:v1` (collected experiences), `prism:journal:v1` (≤ 30 pages × 2000 characters, ≤ 6 decorations a page))
+  - #11 The Future Passport – **ready**. Teal cover → identity page (her Atelier princess as the photo, ROYAL_NAME, "valid for everywhere, for ever"); tabs Stamps / Dreams. All 249 ISO 3166-1 codes (`countries.ts`), names from the phone (Intl.DisplayNames), flag emoji, accent-free search + common aliases (UK, USA, Holland…), or scroll the full list. Tapping a country stamps it: an original stamp generated from the code (7 shapes × 8 inks × 14 generic motifs × tilt, name + date) slams onto the page with a thunk (`audio.clunk`). No limit; tap a stamp → Remove. Dreams tab shows what she collected in #13.
+  - #12 The Thailand Chapter – **ready**. Five SceneFrame pages (lanterns over water, longtail boat at limestone cliffs, night market, a generic golden temple, a tropical sunset) with gentle parallax and idle motion, warm generic captions; swipe/←/→, "From the beginning". No photos, nothing claimed about what she did.
+    - QA fixes: SceneFrame's `.scene` class collided with the app's full-screen `.scene` (min-height 100dvh) – renamed `.sframe`; lantern halos showed as grey discs (radial glow); the market's lower third was empty (street + light pools).
+  - #13 The Dream Experience Collection – **ready**. 16 original illustrated cards (northern lights, balloons at sunrise, cherry blossoms, gondola at dusk, safari sunrise, coral reef, desert stars, snowy cabin, lavender, overwater villa, mountain train, whales, above the clouds, cobbled-street café, waterfall, fireflies); tap to collect/let go (chime), "In your passport" badge, link to #11.
+    - QA fix: the safari giraffe read as a chair – redrawn.
+  - #14 The Royal Travel Journal – **ready**. 8 prompts ("A place that changed me…", "Next, I want to taste…", "With whom I want to see it…" …), lined page, free text autosaved (+ "Saved"), add pages (30), remove a page (two-step), decorate with 8 stickers and any of her passport stamps (tap on the page to remove). "Save page as image" (1080 × 1440 PNG) and "Download all pages (.txt)" (new shared `gifts/shared/download.ts`).
+  - #15 The Next Chapter – **ready** (needs her words). A softly lit map of invented lands (not a real place), a dotted way across the sea, one pin that drops in and glows; touching it sparkles + chimes. PaperCard: "Destination – {placeName or 'Somewhere next'}" and `personal.nextChapter.message`.
+  - Tests: `src/gifts/world/world.test.tsx` (14: ready + lazy, keys, all 249 codes named + flagged, search/aliases, stamps unlimited/unique/removable + round-trip + corrupt fallback, every country's stamp valid/stable/renders, random passport combinations, 16 experiences drawn, journal limits + .txt, first states of all five). Release-guard test now sets its own placeholder instead of relying on gift 12 being one.
+  - Note: headless WebKit on Windows has no flag-emoji font, so QA shots show letter pairs (AF, AX); iPhone shows flags.
 
 ## Next
 
