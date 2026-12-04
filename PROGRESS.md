@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A: done (re-confirmed in code 3 Dec: crown tucks the sunglasses, glossy lenses, left earring only, save line below + still glow, one 3-column action row). Part B: done. Part C (Realm I): shipped. Part D (Dragon Sanctuary #16–20): done and shipped. Part E (Patisserie #6–10): done and shipped. Part F (World #11–15): done and shipped.** Next: **Part G** – Starlight (21–24 + the 25th STAR), then ship, then the final report. (Part E–G spec text: search the session transcript for "PART E".)
+- **Part 0: done. Part A: done (re-confirmed in code 3 Dec: crown tucks the sunglasses, glossy lenses, left earring only, save line below + still glow, one 3-column action row). Part B: done. Part C (Realm I): shipped. Part D (Dragon Sanctuary #16–20): done and shipped. Part E (Patisserie #6–10): done and shipped. Part F (World #11–15): done and shipped. Part G (Starlight #21–25): done and shipped – all 25 gifts ready.** Next: the final report.
 
 ## Ships
 
@@ -17,6 +17,9 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 | III – The World Awaits | 4 Dec 2026 | typecheck · 257 tests · both builds · reduced-motion pass of #11/#12/#14/#15 (focus to the passport page, no slam/parallax/drop, journal autosave kept) · WebKit/iPhone 17 production preview: pre-birthday intro unchanged, dev params ignored, no gift chunks on a fresh visit, owner key → Constellation, gifts 1–20 open from their lazy chunks (≈ 0.27 s) and close cleanly; after a reload all earlier state plus the Thailand stamp, the collected dream (Dreams · 1) and the journal page are kept; Lock again re-locks; no console errors · owner code absent from dist (hash only) · personal words only in the lazy personal chunk · main chunk 153.80 kB gzip (±0) · main 4e8191e, Actions run 47261618945 success · live: same main chunk (index-Bj_KjLgK.js), clean, pre-birthday intro shows |
 
+| V – The Starlight Memories | 4 Dec 2026 | typecheck · 268 tests (+2 skipped) · both builds · WebKit/iPhone 17 dev pass + reduced-motion pass of #21–25 (no overflow, no target < 44 px, no errors) · production preview: all 25 gifts open from their lazy chunks (≈ 0.27 s) and close cleanly; the Lounge iframe appears only after a tap (youtube-nocookie, autoplay after the tap); "Play my mixtape" opens the Lounge with her tape; after a reload all earlier state plus the mixtape, the bracelet and the capsule draft are kept; THE 25th STAR shows 24 shimmering stars, "Happy 25th Birthday", the finale card, and "Return to the stars" closes it; Lock again re-locks; no console errors · owner code absent from dist · finale words only in the lazy personal chunk · main chunk 153.81 kB gzip (+0.01 kB; +0.06 since Task 03) · main a328f0a, Actions run 47265877738 success · live: same main chunk (index-B7fHiNFf.js), clean, pre-birthday intro shows |
+
+Realm V chunks (gzip): ListeningLounge 3.97 · MidnightMixtape 4.26 · BraceletStudio 5.57 (with BraceletArt + bracelet model) · TimeCapsule 2.57 · The25thStar 2.07 · mixtape + music list 1.64 · starlight copy 2.15 · starlight.css 2.81 kB.
 Realm III chunks (gzip): FuturePassport 2.78 · ThailandChapter 3.72 · DreamExperiences 0.81 · TravelJournal 4.88 · NextChapter 1.73 · ExperienceArt 3.52 · StampArt 1.83 · passport + countries 2.49 · world copy 1.99 · world.css 2.73 kB.
 Realm II chunks (gzip): PatisserieDoor 2.28 · DessertAtelier 1.81 · Grimoire 1.84 · AfternoonTea 2.87 · SweetestSurprise 1.97 · DessertArt 4.98 · dessert model 2.34 · words 0.55 · patisserie.css 2.11 kB.
 Realm IV chunks (gzip): DragonEgg 1.07 · DesignDragon 2.23 · Dracarys 2.03 · DragonCompanion 2.26 · StarlitFlight 3.47 · shared dragon art + model 6.81 · dragons.css 2.84 · DragonPerch 0.37 (with the Constellation) · useDragon 0.18 kB.
@@ -119,9 +122,20 @@ Chunk sizes (gzip, Pages build): RoyalCake 2.31 kB · RoyalLetter 2.43 kB · Roy
   - Tests: `src/gifts/world/world.test.tsx` (14: ready + lazy, keys, all 249 codes named + flagged, search/aliases, stamps unlimited/unique/removable + round-trip + corrupt fallback, every country's stamp valid/stable/renders, random passport combinations, 16 experiences drawn, journal limits + .txt, first states of all five). Release-guard test now sets its own placeholder instead of relying on gift 12 being one.
   - Note: headless WebKit on Windows has no flag-emoji font, so QA shots show letter pairs (AF, AX); iPhone shows flags.
 
+- Part G – Realm V, The Starlight Memories (keys `prism:mixtape:v1`, `prism:bracelets:v1`, `prism:capsule:v1`)
+  - Music (`src/content/music.ts`): 30 official One Direction uploads (OneDirectionVEVO), every id checked with YouTube oEmbed (HTTP 200) on **4 December 2026**. Dropped: "Home" (no official upload found). Verified but left out to keep the shelf to 30: Rock Me, C'mon C'mon, Ready to Run, Clouds, Strong, Spaces, Stockholm Syndrome, Change Your Ticket, If I Could Fly. Player: `youtube-nocookie.com/embed/ID?playsinline=1&rel=0&autoplay=1`, loaded only after a tap; "Open on YouTube" link always shown. No downloads, no band photos, sleeves are original geometric art.
+  - #21 The Listening Lounge – **ready**. Night lounge (sofa, fairy lights, window of stars, plant, record player, a screen on the wall); record shelf of 30 sleeves; tapping one drops it on the turntable and loads the player in the screen; previous/next; "Dim the lights" (aria-pressed). Plays her mixtape as a queue when sent from #22.
+  - #22 The Midnight Mixtape – **ready**. Tabs Songs (up to 12) / Order (up, down, take off) / Look (name ≤ 30, 6 shells, up to 4 label stickers); autosaved; label shows the name + "N songs · starting with …"; "Play my mixtape" → the Lounge; "Save cassette as image" (1080 × 1500 PNG with the track list).
+    - QA fixes: the Lounge lost the queue under React StrictMode (taken twice) – cleared a tick later; stickers covered the label header; the label's lower half was empty.
+  - #23 The Friendship Bracelet Studio – **ready**. Letter beads A–Z, 0–9, ♥ ★ (or type a word), 10 colour beads, 8 charms, 4 cords; up to 30 beads; drag to reorder (pointer) or tap a bead → Move left / Move right / Take it off; up to 20 bracelets, each "Save bracelet as image" (1200 × 1000 PNG); clear and remove are two-step.
+  - #24 The Time Capsule – **ready**. "Dear me, at 26…" (4000 characters, autosaved), one line that it lives only on this phone, "Download as .txt", two-step seal → the lid swings shut and a wax star seals it; then "Sealed until 18 December 2027 · It opens in N days" (site clock, Mauritius); from that day an "Open the capsule" button shows the note.
+  - #25 THE 25th STAR – **ready** (needs her words). Always openable. The whole constellation drawn in, lines joining (visited stars shimmer brighter, lines to them lit), the brightest star with slow rays, a beam down to her Atelier princess (and her dragon, if hatched) on a hill; chimes (muted if sound is off); "Happy 25th Birthday" in the display serif; `personal.finale` on a PaperCard; "Light the sky again"; "Return to the stars".
+    - QA fixes: the scene was letter-boxed and the princess overlapped the lowest realm – sky scaled to 0.56, scene full width.
+  - Tests: `src/gifts/starlight/starlight.test.tsx` (11: ready + lazy; all 25 gifts have a lazy body and the registry imports no gift eagerly; main-chunk budget < 156 kB gzip when a build is present; keys registered + round-trip + corrupt fallback; music ids/titles unique + URLs; mixtape limits/order/queue; 60 random tapes render; bracelet words/moves/description; 80 random bracelets render; capsule date maths; first states in both motion modes).
+
 ## Next
 
-1. Part F – World (11–15) → ship. 4. Part G – Starlight (21–25) → ship. 5. Final report.
+1. Final report.
 
 ## Decisions
 
