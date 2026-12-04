@@ -2,7 +2,7 @@ node_modules
 dist
 .vercel
 
-# Her personal words: written from the PRISM_PERSONAL_JSON secret (CI) or the example. Never committed.
+# Her personal words: written from private/messages.txt (local), the PRISM_PERSONAL_TXT / PRISM_PERSONAL_JSON secret (CI) or the example. Never committed.
 src/content/personal.generated.json
 .DS_Store
 

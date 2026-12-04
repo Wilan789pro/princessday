@@ -152,7 +152,9 @@ export default function SweetestSurprise({ reduced }: GiftBodyProps) {
       {open && (
         <div ref={note} tabIndex={-1} className="ss-note" aria-live="polite">
           <PaperCard>
-            <p>{personal.sweetestSurprise.message}</p>
+            {personal.sweetestSurprise.message.split(/\n{2,}/).map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
           </PaperCard>
         </div>
       )}

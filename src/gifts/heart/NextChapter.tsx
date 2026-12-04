@@ -96,7 +96,9 @@ export default function NextChapter({ reduced }: GiftBodyProps) {
           </>
         }
       >
-        <p>{personal.nextChapter.message}</p>
+        {personal.nextChapter.message.split(/\n{2,}/).map((p, i) => (
+          <p key={i}>{p}</p>
+        ))}
       </PaperCard>
     </div>
   );

@@ -152,24 +152,26 @@ Chunk sizes (gzip, Pages build): RoyalCake 2.31 kB · RoyalLetter 2.43 kB · Roy
 
 ## Owner: adding her words (do this on 17 December)
 
-1. GitHub → the princessday repository → **Settings → Secrets and variables → Actions → New repository secret**.
-2. Name: `PRISM_PERSONAL_JSON`. Value: paste the JSON below with your words (keep the structure; no `_placeholder` field).
-3. **Adding a secret does not redeploy.** Then open **Actions → Deploy to GitHub Pages → Run workflow** (branch `main`).
-   If the JSON is invalid or incomplete the run fails and names the field – never your words.
-4. From 16 December 00:00 (Mauritius) every deploy fails until the secret exists – that is the guard working.
+Write them as plain text – no JSON, no escaping; quotes, apostrophes and emojis are fine.
 
-```json
-{
-  "royalLetter": {
-    "title": "…",
-    "paragraphs": ["First paragraph…", "Second paragraph…"],
-    "signature": "…"
-  },
-  "sweetestSurprise": { "message": "…" },
-  "nextChapter": { "message": "…", "placeName": "optional – leave empty for 'somewhere next'" },
-  "finale": { "message": "…", "signature": "…" }
-}
-```
+1. Copy `private/messages.template.txt` to `private/messages.txt` (both git-ignored – never committed) and write under each heading. Delete the template's three instruction lines at the top. Blank lines start a new paragraph. `=== NEXT CHAPTER PLACE ===` is optional (leave it out for "Somewhere next"); every other section is required.
+
+   ```
+   === LETTER TITLE ===
+   === LETTER ===
+   === LETTER SIGNATURE ===
+   === SWEETEST SURPRISE ===
+   === NEXT CHAPTER ===
+   === NEXT CHAPTER PLACE ===
+   === FINALE ===
+   === FINALE SIGNATURE ===
+   ```
+2. Check it locally: `npm run personal` → "Personal words: written from private/messages.txt." (or a list of missing/empty sections by name – never your words). `npm run dev` shows them in the Heart gifts and the finale.
+3. GitHub → the princessday repository → **Settings → Secrets and variables → Actions → New repository secret**. Name **`PRISM_PERSONAL_TXT`**; value: the whole contents of `private/messages.txt` (open it, Ctrl+A, Ctrl+C, paste). Save.
+4. **Adding a secret does not redeploy.** Open **Actions → Deploy to GitHub Pages → Run workflow** (branch `main`). If a section is missing the run fails and names it – never your words.
+5. From 16 December 00:00 (Mauritius) every deploy fails until the words are real – that is the release guard working; the live site stays on its previous version meanwhile.
+
+`PRISM_PERSONAL_JSON` (the older JSON form) still works; if both secrets exist, `PRISM_PERSONAL_TXT` wins. Secrets are limited to 48 KB – far more than a letter needs.
 
 - Part E – Realm II, the Little Royal Patisserie (model in `gifts/patisserie/dessert.ts`: 5 bases × 8 flavours × 4 frostings × 10 toppings (up to 3) × 3 finishes; original SVG art in `DessertArt.tsx`; generated names + 3-line "spells" in `words.ts`; keys `prism:dessert:v1` (draft), `prism:grimoire:v1` (≤ 50 saved), `prism:tea:v1`, `prism:surprise:v1`)
   - #6 The Little Royal Patisserie – **ready**. Night shopfront; "Open the doors": doors fold back, warm light spills out, the bell swings and rings; welcome line (focused) and a display case of three desserts (her newest Grimoire dessert first); links to #7, #9, #8.

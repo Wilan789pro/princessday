@@ -38,11 +38,13 @@ jobs:
         run: npm ci
 
       # Her personal words come from a repository secret and are never committed
-      # (the repo is public). Without the secret the placeholders are used, and the
+      # (the repo is public): PRISM_PERSONAL_TXT (plain text, preferred) or PRISM_PERSONAL_JSON.
+      # Without either, the placeholders are used, and the
       # release guard below blocks a deploy from 16 December. Never echoed.
-      - name: Personal words (from the PRISM_PERSONAL_JSON secret, if set)
+      - name: Personal words (from the PRISM_PERSONAL_TXT or PRISM_PERSONAL_JSON secret, if set)
         run: node scripts/personal.mjs --from-env
         env:
+          PRISM_PERSONAL_TXT: ${{ secrets.PRISM_PERSONAL_TXT }}
           PRISM_PERSONAL_JSON: ${{ secrets.PRISM_PERSONAL_JSON }}
 
       # Her painting for the Lounge wall: base64 of a small image in a secret (the repo is
