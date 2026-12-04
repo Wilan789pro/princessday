@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FINALE_ID, GIFTS, REALMS, effortSummary, giftsInRealm, type RealmId } from '../content/gifts';
+import { FINALE_ID, GIFTS, LEGACY_GIFT_IDS, OUTER_REALMS, REALMS, effortSummary, giftById, giftCopy, giftsInRealm, type RealmId } from '../content/gifts';
 import { KNOWN_VISITOR_KEYS, clearVisitorProgress } from '../utils/experienceState';
 import { constellationUnlocked } from '../utils/constellationGate';
 import { BIRTHDAY_MS } from '../utils/dates';
-import { CLUSTERS, SKY_H, SKY_W, starPosition } from './layout';
+import { LABEL_MAX_W, SKY_H, SKY_W, starPosition } from './layout';
 import { CONSTELLATION_SEEN_KEY, REACHED_KEY, currentLanding, landingStage, markConstellationSeen } from '../utils/landing';
-import { VISITED_KEY, loadVisited, markVisited, saveVisited } from './visited';
+import { VISITED_KEY, loadVisited, markVisited, migrateVisited, saveVisited } from './visited';
 import { GIFT_BODIES } from '../gifts/registry';
 
 function memoryStorage() {
@@ -23,69 +23,122 @@ function memoryStorage() {
   };
 }
 
-describe('the gift registry', () => {
-  it('has exactly 25 gifts numbered 1–25 with unique, stable kebab-case ids', () => {
-    expect(GIFTS).toHaveLength(25);
-    expect(GIFTS.map((g) => g.number)).toEqual(Array.from({ length: 25 }, (_, i) => i + 1));
+describe('the gift registry (five stars)', () => {
+  it('has 11 gifts numbered 1–11 with unique, stable kebab-case ids', () => {
+    expect(GIFTS).toHaveLength(11);
+    expect(GIFTS.map((g) => g.number)).toEqual(Array.from({ length: 11 }, (_, i) => i + 1));
     const ids = GIFTS.map((g) => g.id);
-    expect(new Set(ids).size).toBe(25);
+    expect(new Set(ids).size).toBe(11);
     for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });
 
-  it('has five realms in order, with exactly five gifts each', () => {
-    expect(REALMS.map((r) => r.id)).toEqual(['castle', 'patisserie', 'world', 'dragons', 'starlight']);
-    for (const r of REALMS) expect(giftsInRealm(r.id), r.id).toHaveLength(5);
-  });
-
-  it('has exactly one finale (THE 25th STAR, number 25) and one centrepiece per realm', () => {
-    const finales = GIFTS.filter((g) => g.kind === 'finale');
-    expect(finales.map((g) => [g.id, g.number])).toEqual([[FINALE_ID, 25]]);
-    const centrepieces = GIFTS.filter((g) => g.kind === 'centrepiece');
-    expect(centrepieces).toHaveLength(5);
-    expect(new Set(centrepieces.map((g) => g.realm)).size).toBe(5);
-  });
-
-  it('matches the agreed plan: effort mix, personal-content gifts, a gift is ready only once its body is built', () => {
-    expect(effortSummary()).toBe('25 gifts · 5 L / 12 M / 8 S');
-    expect(GIFTS.filter((g) => g.needsPersonalContent).map((g) => g.id)).toEqual([
-      'royal-letter',
-      'sweetest-surprise',
-      'next-chapter',
-      'the-25th-star',
+  it('has the five stars in order, with the agreed gifts in each', () => {
+    expect(REALMS.map((r) => [r.star, r.id, r.name])).toEqual([
+      [1, 'kingdom', 'Her Kingdom'],
+      [2, 'lounge', 'The Lounge'],
+      [3, 'dragon', 'Her Dragon'],
+      [4, 'heart', 'The Heart'],
+      [5, 'finale', 'THE 25th STAR'],
     ]);
+    const titles = (r: RealmId) => giftsInRealm(r).map((g) => g.title);
+    expect(titles('kingdom')).toEqual(['The Royal Birthday Cake', 'The Royal Atelier']);
+    expect(titles('lounge')).toEqual(['The Listening Lounge', 'The Bracelet Studio']);
+    expect(titles('dragon')).toEqual(['The Dragon Egg', 'Design Your Dragon', 'The Lanterns']);
+    expect(titles('heart')).toEqual(['The Royal Love Letter', 'The Sweetest Surprise', 'The Next Chapter']);
+    expect(titles('finale')).toEqual(['THE 25th STAR']);
+    expect(OUTER_REALMS.map((r) => r.id)).toEqual(['kingdom', 'lounge', 'dragon', 'heart']);
+    for (const r of REALMS) expect(r.line.length, r.id).toBeLessThanOrEqual(80);
+  });
+
+  it('has exactly one finale, THE 25th STAR, as the last gift', () => {
+    expect(GIFTS.filter((g) => g.kind === 'finale').map((g) => [g.id, g.number])).toEqual([[FINALE_ID, 11]]);
+  });
+
+  it('every gift is ready, has a lazy body, and the personal-content gifts are marked', () => {
+    expect(effortSummary()).toBe('11 gifts · 3 L / 4 M / 4 S');
+    expect(GIFTS.filter((g) => g.needsPersonalContent).map((g) => g.id)).toEqual(['royal-letter', 'sweetest-surprise', 'next-chapter', 'the-25th-star']);
     for (const g of GIFTS) {
-      if (g.status === 'ready') expect(GIFT_BODIES[g.id], g.id).toBeDefined();
+      expect(g.status, g.id).toBe('ready');
+      expect(GIFT_BODIES[g.id], g.id).toBeDefined();
       expect(g.title.length).toBeGreaterThan(3);
       expect(g.tagline.length, g.id).toBeLessThanOrEqual(80);
     }
+    expect(Object.keys(GIFT_BODIES).sort()).toEqual(GIFTS.map((g) => g.id).sort());
+  });
+
+  it('every body is its own lazy chunk (a dynamic import), never a static one', () => {
+    const reg = readFileSync(new URL('../gifts/registry.ts', import.meta.url), 'utf8');
+    expect(reg.match(/lazy\(\(\) => import\(/g)).toHaveLength(11);
+    expect(reg).not.toMatch(/^import .* from '\.\/(kingdom|lounge|dragons|heart|finale)\//m);
+  });
+
+  it('removed gifts are gone from the registry, and their ids are never reused', () => {
+    for (const old of Object.keys(LEGACY_GIFT_IDS)) expect(giftById(old), old).toBeUndefined();
+    for (const to of Object.values(LEGACY_GIFT_IDS)) if (to) expect(giftById(to), to).toBeDefined();
+  });
+
+  it('the copy no longer promises 25 gifts', () => {
+    expect(giftCopy.intro).toMatch(/Five stars/);
+    expect(JSON.stringify(giftCopy)).not.toMatch(/25 gifts|of 25/);
   });
 });
 
-describe('the sky layout fits a phone and every star is comfortable to tap', () => {
-  const positions = REALMS.flatMap((r) => giftsInRealm(r.id).map((g, i) => ({ id: g.id, ...starPosition(r.id, i) })));
+describe('the five-star sky fits a phone and every star is comfortable to tap', () => {
+  const positions = REALMS.map((r) => ({ id: r.id, ...starPosition(r.id) }));
 
-  it('places the final star at the very centre of the starlight cluster', () => {
-    expect(positions.find((p) => p.id === FINALE_ID)).toMatchObject(CLUSTERS.starlight.centre);
+  it('places THE 25th STAR in the middle, the four realm stars around it', () => {
+    const c = starPosition('finale');
+    expect(c.x).toBe(SKY_W / 2);
+    for (const r of OUTER_REALMS) expect(Math.hypot(starPosition(r.id).x - c.x, starPosition(r.id).y - c.y), r.id).toBeGreaterThan(25);
   });
 
-  it('keeps every 44 px target inside the sky and at least 44 px apart on a 360 px wide screen', () => {
-    const px = 360 / SKY_W; // the sky keeps its aspect ratio: same scale both ways
+  it('keeps every star with its label inside the sky and far apart on a 360 px wide screen', () => {
+    const px = 360 / SKY_W;
     for (const p of positions) {
-      expect(p.x * px - 22).toBeGreaterThanOrEqual(0);
-      expect(p.x * px + 22).toBeLessThanOrEqual(360);
+      expect(p.x * px - (LABEL_MAX_W * px) / 2, p.id).toBeGreaterThanOrEqual(0);
+      expect(p.x * px + (LABEL_MAX_W * px) / 2, p.id).toBeLessThanOrEqual(360);
       expect(p.y).toBeGreaterThan(0);
       expect(p.y).toBeLessThan(SKY_H);
     }
-    for (let i = 0; i < positions.length; i++) {
+    for (let i = 0; i < positions.length; i++)
       for (let j = i + 1; j < positions.length; j++) {
         const d = Math.hypot(positions[i].x - positions[j].x, positions[i].y - positions[j].y) * px;
-        expect(d, `${positions[i].id} ↔ ${positions[j].id}`).toBeGreaterThanOrEqual(44);
+        expect(d, `${positions[i].id} ↔ ${positions[j].id}`).toBeGreaterThanOrEqual(120);
       }
-    }
   });
 
-  it('gives every realm a cluster', () => {
-    expect(Object.keys(CLUSTERS).sort()).toEqual(([...REALMS.map((r) => r.id)] as RealmId[]).sort());
+  it('the old 25-star layout and the Star Chart are gone', () => {
+    const cst = readFileSync(new URL('../components/Constellation/Constellation.tsx', import.meta.url), 'utf8');
+    expect(cst).not.toMatch(/StarChart|cst-chart|DragonPerch|Gift \d+:/);
+  });
+});
+
+describe('legacy visited ids are migrated once, cleanly', () => {
+  const known = GIFTS.map((g) => g.id);
+
+  it('maps a removed gift to the one that took its role, drops the rest, de-duplicates', () => {
+    const store = memoryStorage();
+    store.setItem(VISITED_KEY, JSON.stringify(['royal-portrait', 'grimoire', 'royal-atelier', 'dragon-companion', 'time-capsule', 'royal-cake']));
+    expect(migrateVisited(LEGACY_GIFT_IDS, known, store)).toEqual(['royal-atelier', 'design-dragon', 'royal-cake']);
+    expect(JSON.parse(store.raw.get(VISITED_KEY)!)).toEqual(['royal-atelier', 'design-dragon', 'royal-cake']);
+  });
+
+  it('writes nothing when there is nothing to change, and survives corrupt or blocked storage', () => {
+    const store = memoryStorage();
+    store.setItem(VISITED_KEY, JSON.stringify(['royal-cake']));
+    const spy = vi.spyOn(store, 'setItem');
+    expect(migrateVisited(LEGACY_GIFT_IDS, known, store)).toEqual(['royal-cake']);
+    expect(spy).not.toHaveBeenCalled();
+    store.setItem(VISITED_KEY, '{oops');
+    expect(migrateVisited(LEGACY_GIFT_IDS, known, store)).toEqual([]);
+    const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
+    expect(() => migrateVisited(LEGACY_GIFT_IDS, known, blocked)).not.toThrow();
+  });
+
+  it('the removed gifts\' own prism: keys stay registered (marked legacy), so ?reset still clears them', () => {
+    const legacy = Object.entries(KNOWN_VISITOR_KEYS).filter(([, d]) => /legacy/i.test(d));
+    expect(legacy.length).toBeGreaterThanOrEqual(9);
+    for (const [k] of legacy) expect(k).toMatch(/^prism:/);
   });
 });
 
@@ -119,7 +172,7 @@ describe('visited stars (localStorage["prism:visited:v1"])', () => {
     expect(loadVisited(store, GIFTS.map((g) => g.id))).toEqual(['royal-cake']);
     // and marking still works on top of a corrupt value
     store.setItem(VISITED_KEY, '{oops');
-    expect(markVisited('grimoire', store)).toEqual(['grimoire']);
+    expect(markVisited('dragon-egg', store)).toEqual(['dragon-egg']);
   });
 
   it('survives blocked storage', () => {

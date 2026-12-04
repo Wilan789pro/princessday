@@ -5,18 +5,19 @@
   "type": "module",
   "scripts": {
     "personal": "node scripts/personal.mjs",
-    "predev": "node scripts/personal.mjs",
-    "prebuild": "node scripts/personal.mjs",
-    "prebuild:pages": "node scripts/personal.mjs",
-    "pretest": "node scripts/personal.mjs",
-    "pretypecheck": "node scripts/personal.mjs",
+    "predev": "node scripts/personal.mjs && node scripts/poster.mjs",
+    "prebuild": "node scripts/personal.mjs && node scripts/poster.mjs",
+    "prebuild:pages": "node scripts/personal.mjs && node scripts/poster.mjs",
+    "pretest": "node scripts/personal.mjs && node scripts/poster.mjs",
+    "pretypecheck": "node scripts/personal.mjs && node scripts/poster.mjs",
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build:pages": "tsc --noEmit && vite build --mode pages",
-    "preview:pages": "vite preview --mode pages"
+    "preview:pages": "vite preview --mode pages",
+    "poster": "node scripts/poster.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

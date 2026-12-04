@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Flame, PenLine, Shuffle, Undo2 } from 'lucide-react';
 import { audio } from '../../audio/AudioEngine';
 import { designCopy as T, dragonNames as N, eggCopy } from '../../content/dragons';
 import type { GiftBodyProps } from '../registry';
 import { SwatchRow } from '../shared/SwatchRow';
 import { SavedToast } from '../shared/SavedToast';
-import { BELLIES, BODIES, EGGS, EYES, HORNS, PATTERNS, WINGS, chooseEgg, hatch, lookOf, surpriseDragon, type DragonLook, type EggId } from './dragon';
+import { BELLIES, BODIES, DEFAULT_DRAGON_NAME, EGGS, EYES, HORNS, NAME_MAX, PATTERNS, WINGS, chooseEgg, cleanName, dragonName, hatch, lookOf, surpriseDragon, type DragonLook, type EggId } from './dragon';
 import { Dragon, Egg, Nest } from './DragonArt';
 import { useDragon } from './useDragon';
 import '../shared/shared.css';
@@ -26,7 +26,7 @@ const OPTIONS: { [K in Tab]: { list: readonly string[]; names: Record<string, st
 const NOUN: Record<Tab, string> = { body: 'scales', belly: 'belly', wings: 'wings', horns: '', eyes: 'eyes', pattern: 'pattern' };
 const HATCH_MS = 1900;
 
-/** #17 DESIGN YOUR DRAGON – the egg hatches, then colour and shape the dragon inside. Autosaved, like the Atelier. */
+/** #6 DESIGN YOUR DRAGON – the egg hatches, she names the dragon, then colours and shapes it. Autosaved, like the Atelier. */
 export default function DesignDragon({ reduced, onOpenGift }: GiftBodyProps) {
   const [d, update] = useDragon();
   const [tab, setTab] = useState<Tab>('body');
@@ -34,6 +34,10 @@ export default function DesignDragon({ reduced, onOpenGift }: GiftBodyProps) {
   const [saved, setSaved] = useState(0);
   const [cracks, setCracks] = useState(-1); // -1: not hatching
   const [hello, setHello] = useState(false);
+  /** The naming step: right after hatching, and whenever she taps "Rename". */
+  const [naming, setNaming] = useState(false);
+  const [draft, setDraft] = useState(d.name);
+  const nameInput = useRef<HTMLInputElement>(null);
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
   const stageRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
@@ -45,6 +49,7 @@ export default function DesignDragon({ reduced, onOpenGift }: GiftBodyProps) {
     if (reduced) {
       update(hatch(d));
       setHello(true);
+      openNaming();
       audio.chime(4);
       return;
     }
@@ -62,10 +67,30 @@ export default function DesignDragon({ reduced, onOpenGift }: GiftBodyProps) {
         setCracks(-1);
         update(hatch(d));
         setHello(true);
+        openNaming();
         [2, 4, 6].forEach((n, i) => setTimeout(() => audio.chime(n), i * 160));
-        requestAnimationFrame(() => stageRef.current?.focus({ preventScroll: true }));
       }, HATCH_MS),
     );
+  };
+
+  function openNaming() {
+    setDraft(d.name);
+    setNaming(true);
+    requestAnimationFrame(() => nameInput.current?.focus({ preventScroll: true }));
+  }
+
+  const saveName = (e?: FormEvent) => {
+    e?.preventDefault();
+    update({ ...d, hatched: true, egg: d.egg ?? 'amethyst', name: cleanName(draft).trim() });
+    setNaming(false);
+    setSaved((n) => n + 1);
+    audio.chime(5);
+    requestAnimationFrame(() => stageRef.current?.focus({ preventScroll: true }));
+  };
+
+  const later = () => {
+    setNaming(false);
+    requestAnimationFrame(() => stageRef.current?.focus({ preventScroll: true }));
   };
 
   const change = (next: DragonLook) => {
@@ -144,10 +169,45 @@ export default function DesignDragon({ reduced, onOpenGift }: GiftBodyProps) {
       <div ref={stageRef} tabIndex={-1} className={`gx__stage dd-stage ${hello && !reduced ? 'is-new' : ''}`} role="img" aria-label={T.stage(N.bodies[look.body], N.wings[look.wings])}>
         <Dragon look={look} live={!reduced} className="dd-dragon" />
       </div>
+      <p className="dr-name serif" aria-label={T.nameTag(dragonName(d))}>
+        {dragonName(d)}
+      </p>
       <p className="dd-said serif" aria-live="polite">
         {hello ? T.hello : ''}
       </p>
-      <p className="gx__note">{T.intro}</p>
+
+      {naming ? (
+        <form className="dd-name" onSubmit={saveName}>
+          <label className="dd-name__ask serif" htmlFor="dd-name-input">
+            {T.nameAsk}
+          </label>
+          <input
+            ref={nameInput}
+            id="dd-name-input"
+            className="dd-name__input"
+            value={draft}
+            maxLength={NAME_MAX}
+            placeholder={DEFAULT_DRAGON_NAME}
+            autoComplete="off"
+            enterKeyHint="done"
+            aria-describedby="dd-name-hint"
+            onChange={(e) => setDraft(cleanName(e.target.value))}
+          />
+          <p id="dd-name-hint" className="gx__note">
+            {T.nameHint(NAME_MAX)}
+          </p>
+          <div className="gx__actions">
+            <button type="submit" className="btn btn--gold btn--small">
+              {T.nameSave}
+            </button>
+            <button type="button" className="btn btn--ghost btn--small" onClick={later}>
+              {T.nameLater}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <p className="gx__note">{T.intro}</p>
+      )}
 
       <div className="gx__tabs" role="tablist" aria-label="Design your dragon" onKeyDown={onTabKey}>
         {TABS.map((id) => (
@@ -184,11 +244,13 @@ export default function DesignDragon({ reduced, onOpenGift }: GiftBodyProps) {
       <SavedToast signal={saved} text={T.saved} />
 
       <div className="dd-links">
+        {!naming && (
+          <button type="button" className="gx__link" onClick={openNaming}>
+            <PenLine size={16} aria-hidden="true" /> {T.rename}
+          </button>
+        )}
         <button type="button" className="gx__link" onClick={() => onOpenGift('dracarys')}>
-          <Flame size={16} aria-hidden="true" /> {T.toDracarys}
-        </button>
-        <button type="button" className="gx__link" onClick={() => onOpenGift('dragon-companion')}>
-          <PenLine size={16} aria-hidden="true" /> {T.toName}
+          <Flame size={16} aria-hidden="true" /> {T.toLanterns}
         </button>
       </div>
     </div>

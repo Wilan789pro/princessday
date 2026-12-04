@@ -13,9 +13,17 @@ Branch `feature/five-stars` (from main f58e95a). Spec: the Task 05 brief in the 
 - [x] A1 opt-out researched + applied: `<meta name="color-scheme" content="only dark">` + `:root { color-scheme: only dark }`
 - [x] A2 verified with Playwright Chromium `--blink-settings=forceDarkModeEnabled=true`
 - [ ] A3 contrast: post-birthday headings use solid colours (no background-clip:text), AA everywhere
-- [ ] B 5-star sky + realm pages; removed gifts deleted; legacy keys; visited migration; tests + release guard
-- [ ] C1–C7
-- [ ] D1–D6
+- [x] B 5-star sky + realm pages (RealmPage), Star Chart + DragonPerch + 25-star layout removed; removed gifts' code deleted; legacy keys kept (marked legacy); `migrateVisited`; constellation/dragon/release/owner tests updated
+- [x] C1 cake unchanged (moved to gifts/kingdom)
+- [ ] C2 Atelier: "Save portrait" panel (PortraitPanel, lazy) + Accessories tab overflow
+- [x] C3 Lounge: 360×560 room, seated princess (pose="seated", swinging feet / sway only while YouTube reports playing), poster frame + lightbox + empty-frame fallback, screen ≥ 200×200 px, player state via postMessage, auto-next
+- [x] C3 poster pipeline: scripts/poster.mjs (local private/ → src/assets/generated, CI secret PRISM_POSTER_B64), release warning from 16 Dec, git-ignored
+- [ ] C4 Bracelet: themed charms + presets
+- [x] C5 Dragon: name step after hatching + Rename (20 chars, default "Little Star"), name under the dragon (egg, design, lanterns hull, finale); The Lanterns (boat on still water, reflections, 180 tiny lanterns finale)
+- [x] C6 Heart: rose/candlelight realm page (verify in D6 screenshots)
+- [x] C7 Finale: 4 stars → centre, princess + named dragon, rising lanterns, optional poster on an easel, PaperCard + solid "Happy 25th Birthday", own back link removed
+- [ ] New tests for kingdom / lounge / bracelet / heart / finale (the old realm tests were deleted with their realms)
+- [ ] D1–D6 (tab rows now wrap: done in shared.css)
 - [ ] E ship
 
 ## Part A findings (4 Dec 2026)

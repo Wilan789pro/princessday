@@ -31,6 +31,24 @@
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --radius: 22px;
+
+  /* Spacing tokens (Task 05): one scale for gaps, padding and rhythm, so nothing is cramped or touches an edge. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  /* Side padding of a full-width page or sheet: never closer than 16 px to the screen edge. */
+  --page-x: clamp(16px, 5vw, 24px);
+  /* Height of the fixed brand mark + sound toggle band; content starts below it. */
+  --chrome-h: calc(var(--safe-top) + 72px);
+  /* Comfortable reading rhythm. */
+  --lh-body: 1.55;
+  --lh-tight: 1.2;
+  /* Letter-spacing for small capitals: wide enough to read, never so wide that words blur together. */
+  --track-caps: 0.16em;
   /* "only": forbids browser auto-dark / force-dark from recolouring this (already dark) design – see PROGRESS.md, Part A */
   color-scheme: only dark;
 }
@@ -299,6 +317,20 @@ img {
   color: var(--text-faint);
 }
 
+/* Behind the brand mark + sound toggle on scrolling screens (the constellation). */
+.chrome-band {
+  position: fixed;
+  z-index: 49;
+  inset: 0 0 auto;
+  height: var(--chrome-h);
+  background: linear-gradient(180deg, rgba(5, 12, 26, 0.92) 0%, rgba(5, 12, 26, 0.72) 70%, rgba(5, 12, 26, 0));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
+  mask-image: linear-gradient(180deg, #000 72%, transparent);
+  pointer-events: none;
+}
+
 .brand-mark {
   position: fixed;
   z-index: 50;
@@ -367,13 +399,14 @@ img {
   opacity: 0.8;
 }
 
-/* Owner key: a discreet footer control, only while the key is on this device. */
+/* Owner key: a discreet footer control in normal page flow, only while the key is on this device. */
+.owner-lock-row {
+  margin: 0;
+  padding: var(--sp-2) 0 calc(var(--safe-bottom) + var(--sp-3));
+  text-align: center;
+}
+
 .owner-lock {
-  position: fixed;
-  left: 50%;
-  bottom: calc(var(--safe-bottom) + 6px);
-  z-index: 90;
-  transform: translateX(-50%);
   min-height: 44px;
   padding: 0 14px;
   font-size: 10px;

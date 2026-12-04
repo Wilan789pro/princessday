@@ -204,6 +204,12 @@
   color: var(--c-gold);
 }
 
+/* the live region stays in the page, but takes no room while silent */
+.dd-said:empty {
+  min-height: 0;
+  margin: -14px 0 0;
+}
+
 .dd .gx__tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -225,92 +231,217 @@
   gap: 0 8px;
 }
 
-/* ------------------------------------------------------------ #18 DRACARYS! */
-.dc-stage > svg {
-  height: min(440px, 56svh);
+/* ------------------------------------------------------------ #7 THE LANTERNS */
+.ln-stage > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74svh;
+  margin-inline: auto;
 }
 
-.dc-lantern__paper {
-  fill: #4b3f66;
-  stroke: #2a2340;
+/* lanterns move with CSS transforms (user-space px), so lighting one floats it up from the water */
+.ln-lantern,
+.ln-refl {
+  transition: transform 6.5s cubic-bezier(0.32, 0, 0.3, 1) var(--d, 0s);
+}
+
+.ln-lantern__paper {
+  fill: #6a5a6e;
+  stroke: #3a2c40;
   stroke-width: 1;
-  transition: fill 0.5s ease var(--d, 0s);
+  transition: fill 0.8s ease var(--d, 0s);
 }
 
-.dc-lantern__halo,
-.dc-lantern__flame {
+.ln-lantern__halo,
+.ln-lantern__flame {
   opacity: 0;
-  transition: opacity 0.6s ease var(--d, 0s);
+  transition: opacity 0.8s ease calc(var(--d, 0s) - 0.4s);
 }
 
-.dc-lantern.is-lit .dc-lantern__paper {
-  fill: url(#dc-lamp);
+.ln-lantern.is-lit .ln-lantern__paper {
+  fill: url(#ln-paper);
+  stroke: #c9783a;
 }
 
-.dc-lantern.is-lit .dc-lantern__halo,
-.dc-lantern.is-lit .dc-lantern__flame {
+.ln-lantern.is-lit .ln-lantern__halo,
+.ln-lantern.is-lit .ln-lantern__flame {
   opacity: 1;
 }
 
-.dc-lantern.is-lit {
-  transform-box: view-box;
-  animation: dc-rise 7s ease-out var(--d, 0s) forwards;
+/* resting lanterns bob on the water; lit ones sway gently in the air */
+.ln-lantern__bob {
+  animation: ln-bob 5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.6s);
 }
 
-.is-still .dc-lantern.is-lit {
+.ln-lantern.is-lit .ln-lantern__bob {
+  animation-name: ln-sway;
+  animation-duration: 7s;
+}
+
+@keyframes ln-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(1.6px); }
+}
+
+@keyframes ln-sway {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2px, -4px); }
+}
+
+.ln-refl {
+  opacity: 0;
+}
+
+.ln-refl.is-lit {
+  opacity: 1;
+  transition: transform 6.5s cubic-bezier(0.32, 0, 0.3, 1) var(--d, 0s), opacity 1.2s ease var(--d, 0s);
+}
+
+.ln-refl > ellipse {
+  animation: ln-ripple 3.6s ease-in-out infinite;
+}
+
+@keyframes ln-ripple {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(1.35); }
+}
+
+.ln-glints rect {
+  animation: ln-glint 4.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+
+@keyframes ln-glint {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.5; }
+}
+
+.ln-flame {
+  transform-origin: 0 0;
+  animation: ln-flame 1.6s ease-out forwards;
+}
+
+@keyframes ln-flame {
+  0% { transform: scale(0.2, 0.5); opacity: 0; }
+  25% { transform: scale(1, 1); opacity: 0.95; }
+  70% { opacity: 0.8; }
+  100% { transform: scale(1.1, 0.9); opacity: 0; }
+}
+
+.ln-boat__name {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 11px;
+  fill: #fff3c4;
+  opacity: 0.9;
+}
+
+/* the finale: hundreds of tiny lanterns, slow */
+.ln-sky-lanterns {
+  animation: ln-in 3s ease both;
+}
+
+.ln-tiny {
+  fill: #ffcf7a;
+  animation: ln-up var(--dur) linear infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes ln-up {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8% { opacity: 0.95; }
+  85% { opacity: 0.7; }
+  100% { transform: translate(var(--drift), -310px); opacity: 0; }
+}
+
+.ln-warm-water {
+  animation: ln-in 4s ease both;
+}
+
+@keyframes ln-in {
+  from { opacity: 0; }
+}
+
+.ln-said {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--c-gold);
+  animation: ln-in 2.4s ease both 3s;
+}
+
+.is-still .ln-lantern,
+.is-still .ln-refl {
+  transition: none;
+}
+
+.is-still .ln-lantern__bob,
+.is-still .ln-refl > ellipse,
+.is-still .ln-glints rect,
+.is-still .ln-tiny,
+.is-still .ln-sky-lanterns,
+.is-still .ln-warm-water {
   animation: none;
 }
 
-@keyframes dc-rise {
-  from { transform: translate(0, 0); }
-  40% { transform: translate(5px, -30px); }
-  to { transform: translate(-3px, -62px); }
+.is-still .ln-tiny {
+  opacity: 0.85;
 }
 
-.dc-flame {
-  transform-box: view-box;
-  transform-origin: 0 0;
-  animation: dc-flame 1.2s ease-out forwards;
+.is-still .ln-flame {
+  animation: ln-flame-still 1.6s ease forwards;
 }
 
-@keyframes dc-flame {
-  0% { transform: scale(0.1, 0.4); opacity: 0; }
-  15% { opacity: 1; }
-  35% { transform: scale(1, 1); }
-  50% { transform: scale(0.94, 1.08); }
-  65% { transform: scale(1.04, 0.96); opacity: 1; }
-  100% { transform: scale(1.1, 0.6); opacity: 0; }
-}
-
-.is-still .dc-flame {
-  animation: dc-flame-still 1.2s ease forwards;
-}
-
-@keyframes dc-flame-still {
-  0%, 70% { opacity: 1; }
+@keyframes ln-flame-still {
+  0%, 60% { opacity: 0.9; }
   100% { opacity: 0; }
 }
 
-.dc-finale path {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dc-twinkle 2.4s ease-in-out calc(var(--i) * 0.12s) infinite both;
-}
-
-.is-still .dc-finale path {
-  animation: none;
-}
-
-@keyframes dc-twinkle {
-  0%, 100% { opacity: 0.2; transform: scale(0.6); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-.dc-said {
-  margin: 0;
+/* her dragon's name, under it */
+.dr-name {
+  margin: calc(var(--sp-2, 8px) * -1) 0 0;
   font-size: 20px;
-  line-height: 1.35;
+  font-style: italic;
+  line-height: var(--lh-tight, 1.2);
+  color: #ffd9a8;
+}
+
+/* the naming step */
+.dd-name {
+  display: grid;
+  gap: var(--sp-2, 8px);
+  justify-items: center;
+  width: min(100%, 360px);
+  margin-inline: auto;
+}
+
+.dd-name__ask {
+  font-size: 21px;
   color: var(--c-gold);
+}
+
+.dd-name__input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--sp-4, 16px);
+  border: 1px solid rgba(255, 217, 168, 0.45);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  text-align: center;
+}
+
+.dd-name__input::placeholder {
+  color: rgba(233, 242, 252, 0.6);
+}
+
+.dd-name__input:focus-visible {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 2px;
 }
 
 .dc-btn {
@@ -352,168 +483,6 @@
   50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(255, 191, 92, 0.9), 0 10px 64px 0 rgba(255, 143, 87, 1); }
 }
 
-/* ------------------------------------------------------------ #19 companion */
-.cc-stage {
-  width: min(86%, 380px);
-  margin: 0 auto;
-}
-
-.cc-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 6px;
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.85);
-}
-
-/* the companion perched by the Dragon cluster (Constellation) */
-.dr-perch {
-  position: absolute;
-  width: 12%;
-  translate: -50% -50%;
-  pointer-events: none;
-}
-
-.dr-perch svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 0 8px rgba(255, 143, 87, 0.35));
-}
-
-/* ------------------------------------------------------------ #20 flight */
-.fl-stage,
-.fl-pano__inner {
-  position: relative;
-  overflow: hidden;
-  border-radius: 22px;
-}
-
-.fl-stage {
-  --t: 0;
-  width: 100%;
-  max-width: min(420px, calc(56svh * 0.75));
-  margin: 0 auto;
-  aspect-ratio: 3 / 4;
-  border: 1px solid color-mix(in srgb, var(--realm) 30%, transparent);
-}
-
-.fl-sky {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(60% 40% at 70% 18%, rgba(168, 223, 255, 0.12), transparent 70%),
-    linear-gradient(#050c20 0%, #10204a 55%, #2a2b63 100%);
-}
-
-.fl-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  transform: translate3d(calc(var(--t) * var(--shift)), 0, 0);
-  will-change: transform;
-}
-
-.fl-layer svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.fl-rider {
-  position: absolute;
-  left: 18%;
-  top: 22%;
-  width: 66%;
-  animation: fl-bob 4.6s ease-in-out infinite;
-}
-
-.fl-stage.is-paused .fl-rider {
-  animation-play-state: paused;
-}
-
-.fl-rider svg,
-.fl-pano__rider svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-@keyframes fl-bob {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-10px) rotate(1.5deg); }
-}
-
-.fl-name {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 6%;
-  margin: 0;
-  padding: 0 12px;
-  font-size: 22px;
-  line-height: 1.2;
-  color: #fff3c4;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
-  pointer-events: none;
-  transition: opacity 0.3s linear;
-}
-
-.fl-name--home {
-  bottom: auto;
-  top: 8%;
-  animation: fl-in 1.2s ease both;
-}
-
-@keyframes fl-in {
-  from { opacity: 0; transform: translateY(8px); }
-}
-
-.fl-pano {
-  width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  border-radius: 22px;
-  scroll-snap-type: x proximity;
-}
-
-.fl-pano:focus-visible {
-  outline: 2px solid var(--c-ice);
-  outline-offset: 2px;
-}
-
-.fl-pano__inner {
-  width: 1200px;
-  height: 320px;
-  border-radius: 22px;
-}
-
-.fl-pano__realms {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.fl-pano__rider {
-  position: absolute;
-  left: 2%;
-  top: 6%;
-  width: 150px;
-}
-
-.fl-pano__name {
-  position: absolute;
-  bottom: 4px;
-  margin: 0;
-  translate: -50% 0;
-  white-space: nowrap;
-  font-size: 15px;
-  color: #fff3c4;
-  scroll-snap-align: center;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .de-wobble,
@@ -522,7 +491,19 @@
   .dd-stage.is-new .dd-dragon,
   .dc-btn,
   .de-pick svg,
-  .fl-rider {
+  .ln-lantern__bob,
+  .ln-refl > ellipse,
+  .ln-glints rect,
+  .ln-tiny,
+  .ln-flame,
+  .ln-said,
+  .ln-sky-lanterns,
+  .ln-warm-water {
     animation: none;
+  }
+
+  .ln-lantern,
+  .ln-refl {
+    transition: none;
   }
 }

@@ -125,3 +125,47 @@
     animation: none !important;
   }
 }
+
+/* Seated (the Lounge): feet swing from the knee, slightly out of step; a gentle sway while music plays. */
+.pa-shin {
+  transform-box: view-box;
+  animation: pa-swing 2.6s ease-in-out infinite;
+}
+
+.pa-shin--1 {
+  animation-duration: 2.9s;
+  animation-delay: -1.1s;
+}
+
+@keyframes pa-swing {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(11deg);
+  }
+}
+
+.pa-sway {
+  transform-box: view-box;
+  transform-origin: 100px 236px;
+  animation: pa-sway 3.4s ease-in-out infinite;
+}
+
+@keyframes pa-sway {
+  0%,
+  100% {
+    transform: rotate(-1.4deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pa-shin,
+  .pa-sway {
+    animation: none;
+  }
+}

@@ -237,66 +237,6 @@ export function Dragon({ look, live = false, size, className, label, children, x
   );
 }
 
-/* ------------------------------------------------------------ the flying dragon (side view, facing right) */
-
-/** viewBox 0 0 240 160. `rider` is drawn on its back, behind the near wing. */
-export function DragonFlying({ look, live = false, rider, className }: { look: DragonLook; live?: boolean; rider?: ReactNode; className?: string }) {
-  const uid = useUid();
-  const c = BODY_COLOURS[look.body];
-  const belly = BELLY_COLOURS[look.belly];
-  const wing = <Wing kind={look.wings} base={c.base} shade={c.shade} light={c.light} belly={belly} />;
-  return (
-    <svg className={`dr dr-fly ${live ? 'dr--live' : ''} ${className ?? ''}`} viewBox="0 0 240 160" aria-hidden="true" focusable="false" overflow="visible">
-      <defs>
-        <clipPath id={`${uid}fb`}>
-          <ellipse cx="108" cy="96" rx="46" ry="25" />
-        </clipPath>
-      </defs>
-      {/* far wing (sweeps back, behind her) */}
-      <g transform="translate(94 80) scale(-1.2 1.2) rotate(-6)">
-        <g className="dr-flap dr-flap--far">{wing}</g>
-      </g>
-      {/* tail */}
-      <g className="dr-fly-tail">
-        <path d="M70 100 C44 110 24 96 8 104" fill="none" stroke={c.shade} strokeWidth="17" strokeLinecap="round" />
-        <path d="M70 100 C44 110 24 96 8 104" fill="none" stroke={c.base} strokeWidth="12" strokeLinecap="round" />
-        <path d="M8 104 C0 98 -6 104 -2 110 C-8 114 -2 122 6 114 Z" fill={c.shade} />
-      </g>
-      {rider}
-      {/* body */}
-      <ellipse cx="108" cy="96" rx="46" ry="25" fill={c.base} stroke={c.shade} strokeWidth="2.5" />
-      <g clipPath={`url(#${uid}fb)`}>
-        {look.pattern === 'spots' && [[90, 82, 5], [116, 80, 4], [134, 90, 4.5], [78, 96, 3.5]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill={c.shade} opacity="0.4" />)}
-        {look.pattern === 'stripes' && <path d="M84 72 Q88 82 84 92 M100 71 Q104 81 100 91 M116 72 Q120 82 116 92 M132 75 Q135 83 132 91" fill="none" stroke={c.shade} strokeWidth="4" strokeLinecap="round" opacity="0.42" />}
-        {look.pattern === 'stars' && [[88, 82, 4], [118, 80, 3.6], [136, 92, 3]].map(([x, y, r]) => <path key={x} d={sparklePath(x, y, r)} fill="#fff" opacity="0.85" />)}
-        <ellipse cx="114" cy="112" rx="36" ry="12" fill={belly} />
-      </g>
-      {/* legs */}
-      <ellipse cx="88" cy="118" rx="9" ry="6" fill={c.base} stroke={c.shade} strokeWidth="2" />
-      <ellipse cx="128" cy="118" rx="9" ry="6" fill={c.base} stroke={c.shade} strokeWidth="2" />
-      {/* neck + head */}
-      <path d="M138 90 C150 80 156 72 160 64" fill="none" stroke={c.shade} strokeWidth="24" strokeLinecap="round" />
-      <path d="M138 90 C150 80 156 72 160 64" fill="none" stroke={c.base} strokeWidth="19" strokeLinecap="round" />
-      <g className="dr-fly-head">
-        <Horns kind={look.horns} shade={c.shade} x={164} y={46} spread={look.horns === 'crown' || look.horns === 'unicorn' ? 0 : 8} />
-        <path d="M150 58 L132 48 L138 62 L132 70 L150 70 Z" fill={belly} stroke={c.shade} strokeWidth="2" strokeLinejoin="round" />
-        <circle cx="168" cy="66" r="25" fill={c.base} stroke={c.shade} strokeWidth="2.5" />
-        <ellipse cx="190" cy="76" rx="15" ry="10.5" fill={belly} stroke={c.shade} strokeWidth="1.6" strokeOpacity="0.5" />
-        <circle cx="199" cy="72" r="1.6" fill={c.shade} />
-        <path d="M188 84 Q193 87 198 83" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
-        <ellipse cx="176" cy="80" rx="6" ry="3.4" fill={CHEEK} opacity="0.45" />
-        <g transform="translate(175 62) scale(0.85)">
-          <Eye kind={look.eyes} shade={c.shade} live={live} />
-        </g>
-      </g>
-      {/* near wing */}
-      <g transform="translate(86 88) scale(-1.3 1.3) rotate(4)">
-        <g className="dr-flap">{wing}</g>
-      </g>
-    </svg>
-  );
-}
-
 /* ------------------------------------------------------------ eggs */
 
 const EGG_PATH = 'M50 6 C74 6 90 46 90 72 C90 98 72 114 50 114 C28 114 10 98 10 72 C10 46 26 6 50 6 Z';

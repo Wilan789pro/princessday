@@ -191,6 +191,8 @@ export default function App() {
   return (
     <>
       <Starfield mode={starMode} dimmed={starsDimmed && (stage === 'dates' || stage === 'project25')} />
+      {/* the constellation scrolls: a soft band keeps the brand mark and sound toggle off the text */}
+      {stage === 'constellation' && <div className="chrome-band" aria-hidden="true" />}
       <SoundToggle />
       <span className="brand-mark" aria-hidden="true">
         PRISM
@@ -221,13 +223,16 @@ export default function App() {
             )}
           </motion.div>
         </AnimatePresence>
-      </div>
 
-      {owner && (
-        <button type="button" className="owner-lock mono" onClick={lockAgain}>
-          Lock again
-        </button>
-      )}
+        {/* Owner key: in normal flow at the very bottom of the page, never over content. */}
+        {owner && (
+          <p className="owner-lock-row">
+            <button type="button" className="owner-lock mono" onClick={lockAgain}>
+              Lock again
+            </button>
+          </p>
+        )}
+      </div>
 
       {resetOpen && <ResetExperience onClose={closeReset} />}
 

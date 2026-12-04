@@ -152,7 +152,12 @@ describe('the owner flag (localStorage["prism:owner-key:v1"])', () => {
 
   it('"Lock again" exists only while the key is active', () => {
     const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
-    expect(app).toMatch(/\{owner && \(\s*<button type="button" className="owner-lock mono" onClick=\{lockAgain\}>/);
+    expect(app).toMatch(/\{owner && \(\s*<p className="owner-lock-row">\s*<button type="button" className="owner-lock mono" onClick=\{lockAgain\}>/);
+    // in normal flow at the bottom of the page (never fixed over content)
+    const css = readFileSync(new URL('../styles/theme.css', import.meta.url), 'utf8');
+    const rule = css.match(/\.owner-lock-row \{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toContain('text-align: center');
+    expect(rule).not.toMatch(/position:\s*(fixed|absolute)/);
     expect(app).toMatch(/const \[owner, setOwner\] = useState\(ownerKeyActive\);/);
   });
 });

@@ -1,0 +1,174 @@
+/* STAR 5 – THE 25th STAR. Lazy. */
+
+.fs-stage {
+  background: #0a1030;
+}
+
+.fs-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fs-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.55;
+  animation: fs-draw 0.7s ease-out forwards;
+  animation-delay: calc(0.3s + var(--i) * 0.08s);
+}
+
+.fs-line.is-lit {
+  opacity: 0.95;
+}
+
+@keyframes fs-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.fs-star.is-seen {
+  animation: fs-shimmer 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.35s);
+}
+
+@keyframes fs-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.fs-final {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fs-arrive 1.4s cubic-bezier(0.2, 1.4, 0.4, 1) both 1.6s;
+}
+
+@keyframes fs-arrive {
+  from { transform: scale(0.2); opacity: 0; }
+}
+
+.fs-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fs-turn 30s linear infinite;
+}
+
+@keyframes fs-turn {
+  to { transform: rotate(360deg); }
+}
+
+.fs-beam {
+  animation: fs-fade 1.6s ease both 2.4s;
+}
+
+.fs-her {
+  animation: fs-fade 1.2s ease both 2.6s;
+}
+
+@keyframes fs-fade {
+  from { opacity: 0; }
+}
+
+.fs-twinkle {
+  animation: fs-twinkle-kf 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.5s);
+}
+
+.fs-happy {
+  margin: 4px 0 0;
+  font-size: clamp(30px, 9vw, 44px);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  /* solid (not a gradient clip): forced dark modes darken clipped gradients; #ffe9a8 on the night is far above AA */
+  color: #ffe9a8;
+  text-shadow: 0 0 24px rgba(255, 214, 140, 0.35);
+  animation: fs-fade 1.2s ease both 4s;
+}
+
+.fs-card {
+  animation: fs-up 1s ease both 3.2s;
+}
+
+@keyframes fs-up {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+.is-still .fs-line,
+.is-still .fs-star,
+.is-still .fs-final,
+.is-still .fs-rays,
+.is-still .fs-beam,
+.is-still .fs-her,
+.is-still .fs-twinkle,
+.is-still .fs-lantern,
+.is-still .fs-poster,
+.is-still .fs-happy,
+.is-still .fs-card {
+  animation: none;
+}
+
+.is-still .fs-line {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-line,
+  .fs-star,
+  .fs-final,
+  .fs-rays,
+  .fs-beam,
+  .fs-her,
+  .fs-twinkle,
+  .fs-lantern,
+  .fs-poster,
+  .fs-happy,
+  .fs-card {
+      animation: none;
+    }
+
+  .fs-line {
+      stroke-dashoffset: 0;
+    }
+}
+
+@keyframes fs-twinkle-kf {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* lanterns: rise from the hill, drifting a little, fading near the top */
+.fs-lantern > g {
+  animation: fs-rise 12s linear infinite;
+  animation-delay: calc(var(--d) - 2s);
+  opacity: 0;
+}
+
+@keyframes fs-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  80% { opacity: 0.85; }
+  100% { transform: translate(var(--drift), -125px); opacity: 0; }
+}
+
+.is-still .fs-lantern > g {
+  animation: none;
+  opacity: 0.9;
+}
+
+.fs-poster {
+  animation: fs-fade 1.2s ease both 3s;
+}
+
+.fs-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 3.6px;
+  font-style: italic;
+  fill: #fff3c4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-lantern > g {
+    animation: none;
+    opacity: 0.9;
+  }
+}

@@ -1,4 +1,4 @@
-/** REALM IV – THE DRAGON SANCTUARY: every line in gifts 16–20. Original chibi dragon; no franchise names or looks. */
+/** STAR 3 – HER DRAGON: the egg, design (with naming) and the lanterns. Original chibi dragon; no franchise names or looks. */
 
 export const dragonNames = {
   eggs: { ember: 'Ember', frost: 'Frost', moss: 'Moss', amethyst: 'Amethyst', gold: 'Gold' },
@@ -38,49 +38,26 @@ export const designCopy = {
   undo: 'Undo',
   saved: 'Saved',
   stage: (body: string, wings: string) => `Your dragon: ${body.toLowerCase()} scales, ${wings.toLowerCase()} wings`,
-  toDracarys: 'Light the sky with DRACARYS!',
-  toName: 'Give your dragon a name',
-} as const;
-
-export const dracarysCopy = {
-  lead: 'Twelve sky lanterns wait for a little dragon fire.',
-  button: 'DRACARYS!',
-  buttonLabel: 'Dracarys – breathe fire to light the lanterns',
-  lit: (n: number, of: number) => `${n} of ${of} lanterns lit`,
-  finale: 'Every lantern is lit – the whole sky is wishing you a happy birthday.',
-  again: 'Light them again',
-  defaultDragon: 'This is a friendly sanctuary dragon.',
-  designOwn: 'Design your own dragon',
-  stage: (n: number, of: number) => `A night sky with a little dragon and ${of} sky lanterns, ${n} lit`,
-} as const;
-
-export const companionCopy = {
-  lead: 'Every princess needs a companion. What is your dragon called?',
+  toLanterns: 'Light the lanterns together',
+  nameAsk: 'What will you call your dragon?',
   nameLabel: 'Your dragon’s name',
-  namePlaceholder: 'A name…',
-  certTitle: 'Certificate of Royal Companionship',
-  certLine: 'Be it known throughout the realms that',
-  certAnd: 'and her dragon',
-  certFallbackName: 'her dragon',
-  certSeal: 'Sealed in the Dragon Sanctuary',
-  certFoot: 'Companions for ever and always',
-  save: 'Save certificate',
-  filename: 'royal-companionship.png',
-  perched: 'Your dragon will now rest beside your stars.',
-  noDragon: 'A sanctuary dragon stands in until yours hatches.',
-  designOwn: 'Design your own dragon',
-  certLabel: (name: string) => `Certificate of Royal Companionship: Princess Prism and ${name}, side by side`,
-  perchLabel: (name: string) => `${name}, your dragon, resting by the Dragon Sanctuary`,
+  nameHint: (max: number) => `Up to ${max} letters – you can change it any time.`,
+  nameSave: 'That’s the one',
+  nameLater: 'Decide later',
+  rename: 'Rename',
+  nameSaved: 'Name saved',
+  nameTag: (name: string) => `Your dragon, ${name}`,
 } as const;
 
-export const flightCopy = {
-  lead: 'Hold on tight – a gentle flight over all five realms.',
-  pause: 'Pause',
-  play: 'Fly on',
-  replay: 'Fly again',
-  start: 'Take off',
-  landed: 'Home again, under your own stars.',
-  stillLead: 'The five realms, side by side – slide to look around.',
-  stage: 'Princess Prism riding her dragon over the five realms by night',
-  realms: ['The Royal Castle', 'The Little Royal Patisserie', 'The World Awaits', 'The Dragon Sanctuary', 'The Starlight Memories'],
+export const lanternCopy = {
+  lead: 'A still lake at night. Your dragon is ready to light the lanterns.',
+  button: 'DRACARYS!',
+  buttonLabel: 'Dracarys – a soft flame to light the next lanterns',
+  lit: (n: number, of: number) => `${n} of ${of} lanterns lit`,
+  finale: 'Every lantern is lit, and the whole sky is wishing you a happy birthday.',
+  again: 'Light them again',
+  defaultDragon: 'A friendly sanctuary dragon keeps you company.',
+  designOwn: 'Design your own dragon',
+  stage: (n: number, of: number, name: string, all: boolean) =>
+    `Night over still water: your princess in a little rowing boat, ${name} the dragon perched beside her, ${all ? 'and hundreds of lanterns drifting up into the sky, reflected in the lake' : `${n} of ${of} lanterns lit and floating up, reflected in the lake`}`,
 } as const;

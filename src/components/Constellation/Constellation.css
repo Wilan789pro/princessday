@@ -1,7 +1,8 @@
-/* THE CONSTELLATION OF 25 – lazily loaded with its component */
+/* FIVE STARS – lazily loaded with its component. Spacing uses the --sp-* tokens (theme.css). */
 
 .cst {
-  padding-top: 24px;
+  padding-top: calc(var(--chrome-h) + var(--sp-2));
+  padding-bottom: var(--sp-5);
   text-align: center;
 }
 
@@ -11,9 +12,10 @@
 }
 
 .cst__line {
-  margin: 0 0 6px;
+  margin: 0 0 var(--sp-2);
   font-size: 12px;
-  letter-spacing: 0.34em;
+  line-height: 1.4;
+  letter-spacing: 0.26em;
   color: var(--c-gold);
 }
 
@@ -26,34 +28,42 @@
 }
 
 .cst__title {
-  margin: 18px 0 10px;
-  font-size: clamp(32px, 8.5vw, 48px);
+  margin: var(--sp-4) 0 var(--sp-3);
+  font-size: clamp(30px, 8.5vw, 48px);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: var(--lh-tight);
+}
+
+/* Solid colour, not gradient-clipped text: browser force-dark paints clipped
+   gradients as a background and turns them brown (PROGRESS.md, Part A). */
+.cst__gold {
+  color: #f6d68c;
+  text-shadow: 0 0 22px rgba(242, 198, 109, 0.35);
 }
 
 .cst__intro {
   margin: 0 auto;
   max-width: 34ch;
+  line-height: var(--lh-body);
   color: var(--text-dim);
 }
 
 .cst__dev {
   display: inline-block;
-  margin: 14px 0 0;
-  padding: 4px 10px;
+  margin: var(--sp-3) 0 0;
+  padding: var(--sp-1) var(--sp-3);
   border: 1px dashed rgba(242, 198, 109, 0.6);
   border-radius: 8px;
   font-size: 11px;
   color: var(--c-gold);
 }
 
-/* ------------------------------------------------------------ the sky */
+/* ------------------------------------------------------------ the sky: five stars */
 .cst__sky {
   position: relative;
-  width: min(100%, 520px);
-  aspect-ratio: 100 / 156;
-  margin: 28px auto 0;
+  width: min(100%, 460px);
+  aspect-ratio: 100 / 120;
+  margin: var(--sp-5) auto 0;
 }
 
 .cst__lines {
@@ -64,87 +74,114 @@
   overflow: visible;
 }
 
-.cst__realm-label {
+.cst-star {
   position: absolute;
-  transform: translate(-50%, -50%);
-  margin: 0;
-  white-space: nowrap;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  line-height: 1.3;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.85;
+  /* the star's centre sits on its point; the label hangs below inside the button */
+  translate: -50% calc(-1 * var(--core) / 2 - 6px);
+  --core: clamp(64px, 19vw, 88px);
+  width: 44%;
+  max-width: 200px;
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  padding: 6px 0 var(--sp-1);
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cst-star__glow {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: calc(var(--core) * 1.9);
+  height: calc(var(--core) * 1.9);
+  translate: -50% calc(-1 * var(--core) * 0.45);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--realm) 34%, transparent), transparent);
+  opacity: 0.45;
+  transition: opacity 0.8s ease;
   pointer-events: none;
 }
 
-/* Each star is a real button with a ≥44×44 px target. */
-.cst-star {
-  --glow: rgba(168, 223, 255, 0.55);
-  --core: #dff3ff;
-  position: absolute;
-  width: 44px;
-  height: 44px;
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-}
-
-.cst-star.is-visited {
-  --glow: rgba(255, 196, 110, 0.85);
-  --core: #ffe3a6;
-}
-
-.cst-star__halo {
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--realm) 0%, transparent 70%);
-  opacity: 0.32;
-  transition: opacity 0.6s ease, inset 0.6s ease;
-}
-
-.cst-star.is-visited .cst-star__halo {
-  inset: 2px;
-  opacity: 0.55;
-  background: radial-gradient(circle, rgba(255, 200, 120, 0.9) 0%, var(--realm) 35%, transparent 72%);
+.cst-star.is-warm .cst-star__glow {
+  opacity: 1;
+  background: radial-gradient(closest-side, color-mix(in srgb, #ffcf8a 46%, transparent), color-mix(in srgb, var(--realm) 22%, transparent) 60%, transparent);
 }
 
 .cst-star__core {
   position: relative;
-  width: 18px;
-  height: 18px;
-  fill: var(--core);
-  filter: drop-shadow(0 0 6px var(--glow));
-  animation: cst-twinkle 4.5s ease-in-out infinite;
-}
-
-.cst-star:nth-of-type(3n) .cst-star__core {
-  animation-delay: -1.5s;
-}
-
-.cst-star:nth-of-type(3n + 1) .cst-star__core {
-  animation-delay: -3s;
-}
-
-.cst-star--finale {
-  width: 64px;
-  height: 64px;
-  --core: #fff1c9;
-  --glow: rgba(242, 198, 109, 0.95);
-}
-
-.cst-star--finale .cst-star__halo {
-  inset: 0;
-  opacity: 0.6;
-  background: radial-gradient(circle, rgba(242, 198, 109, 0.9) 0%, rgba(242, 198, 109, 0.25) 40%, transparent 72%);
+  width: var(--core);
+  height: var(--core);
+  fill: var(--realm-soft);
+  overflow: visible;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--realm) 70%, transparent));
   animation: cst-breathe 5s ease-in-out infinite;
 }
 
+.cst-star.is-warm .cst-star__core {
+  fill: #fff3dc;
+  filter: drop-shadow(0 0 14px #ffcf8a) drop-shadow(0 0 4px var(--realm));
+}
+
+.cst-star:nth-of-type(2) .cst-star__core {
+  animation-delay: -1.2s;
+}
+
+.cst-star:nth-of-type(4) .cst-star__core {
+  animation-delay: -2.6s;
+}
+
+.cst-star:nth-of-type(5) .cst-star__core {
+  animation-delay: -3.7s;
+}
+
+@keyframes cst-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.cst-star__label {
+  position: relative;
+  max-width: 100%;
+  font-size: clamp(18px, 5.2vw, 22px);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--realm);
+  overflow-wrap: anywhere;
+}
+
+.cst-star__count {
+  position: relative;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+.cst-star--finale {
+  --core: clamp(92px, 27vw, 128px);
+  width: 56%;
+  max-width: 240px;
+}
+
 .cst-star--finale .cst-star__core {
-  width: 30px;
-  height: 30px;
+  fill: #fffaf0;
+  filter: drop-shadow(0 0 18px #fff3c4) drop-shadow(0 0 40px rgba(168, 223, 255, 0.55));
+}
+
+.cst-star--finale .cst-star__label {
+  font-size: clamp(19px, 5.6vw, 24px);
+  letter-spacing: 0.04em;
+  color: #fff3c4;
 }
 
 .cst-star:focus-visible {
@@ -152,161 +189,25 @@
   outline-offset: 2px;
 }
 
-@media (hover: hover) {
-  .cst-star:hover .cst-star__halo {
-    opacity: 0.8;
+@media (prefers-reduced-motion: reduce) {
+  .cst-star__core {
+    animation: none;
   }
-}
-
-.cst-star__dev {
-  position: absolute;
-  top: -2px;
-  left: 70%;
-  font-size: 9px;
-  color: var(--c-gold);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-@keyframes cst-twinkle {
-  0%,
-  100% {
-    opacity: 0.85;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-}
-
-@keyframes cst-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  50% {
-    transform: scale(1.15);
-    opacity: 0.8;
-  }
-}
-
-/* ------------------------------------------------------------ star chart */
-.cst__chart {
-  max-width: 560px;
-  margin: 36px auto 0;
-  text-align: left;
-}
-
-.cst__chart-title {
-  text-align: center;
-  margin: 0 0 8px;
-}
-
-.cst-realm {
-  margin-top: 22px;
-}
-
-.cst-realm__name {
-  margin: 0 0 10px;
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--realm);
-}
-
-.cst-realm__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-
-.cst-card {
-  width: 100%;
-  min-height: 64px;
-  display: grid;
-  grid-template-columns: 36px 1fr 12px;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  text-align: left;
-  border-radius: 16px;
-  background: linear-gradient(160deg, rgba(30, 70, 130, 0.28), rgba(9, 24, 48, 0.45));
-  border: 1px solid var(--glass-border);
-  border-left: 3px solid var(--realm);
-  -webkit-user-select: text;
-  user-select: text;
-  transition: border-color 0.3s ease, background 0.3s ease;
-}
-
-.cst-card:focus-visible {
-  outline: 2px solid var(--c-ice);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) {
-  .cst-card:hover {
-    background: linear-gradient(160deg, rgba(40, 85, 150, 0.36), rgba(12, 30, 58, 0.55));
-  }
-}
-
-.cst-card__num {
-  font-size: 14px;
-  color: var(--realm);
-  text-align: center;
-}
-
-.cst-card__body {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.cst-card__title {
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--text);
-}
-
-.cst-card__tagline {
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--text-dim);
-}
-
-.cst-card__dev {
-  font-size: 10px;
-  color: var(--c-gold);
-}
-
-.cst-card__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1px solid var(--text-faint);
-}
-
-.cst-card__dot.is-on {
-  border-color: transparent;
-  background: #ffd68a;
-  box-shadow: 0 0 10px rgba(255, 196, 110, 0.9);
 }
 
 .cst__relive {
-  margin: 40px 0 8px;
+  margin: var(--sp-6) 0 0;
   text-align: center;
 }
 
 .cst__relive-btn {
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 var(--sp-3);
   font-family: var(--f-mono);
   font-size: 11px;
-  letter-spacing: 0.2em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--text-dim);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -314,6 +215,244 @@
 .cst__relive-btn:focus-visible {
   outline: 2px solid var(--c-ice);
   outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ a realm's page */
+.realm {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--realm-bg, #071426);
+  color: var(--text);
+}
+
+.realm.is-covered {
+  visibility: hidden;
+}
+
+.realm__scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(62svh, 520px);
+  pointer-events: none;
+}
+
+.realm__scene svg {
+  width: 100%;
+  height: 100%;
+}
+
+.realm__panel {
+  position: relative;
+  min-height: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + var(--sp-3)) calc(var(--safe-right) + var(--page-x)) calc(var(--safe-bottom) + var(--sp-6)) calc(var(--safe-left) + var(--page-x));
+  display: grid;
+  align-content: start;
+  gap: var(--sp-4);
+  text-align: center;
+}
+
+.realm__top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.realm__x {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: rgba(7, 20, 38, 0.55);
+  color: var(--text);
+}
+
+.realm__hero {
+  display: grid;
+  gap: var(--sp-2);
+  padding: min(22svh, 170px) 0 var(--sp-3);
+}
+
+.realm__star {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--realm);
+}
+
+.realm__name {
+  margin: 0;
+  font-size: clamp(36px, 11vw, 52px);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--realm-title, #fff6e4);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.realm__line {
+  margin: 0 auto;
+  max-width: 30ch;
+  font-size: 18px;
+  line-height: var(--lh-body);
+  color: var(--realm-text, #dbe6f3);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+}
+
+.realm__cards {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.realm-card {
+  width: 100%;
+  min-height: 88px;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 12px;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--realm) 40%, transparent);
+  background: var(--realm-card, rgba(9, 22, 44, 0.82));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.realm-card:focus-visible,
+.realm__x:focus-visible,
+.realm .btn:focus-visible {
+  outline: 2px solid var(--c-ice);
+  outline-offset: 2px;
+}
+
+.realm-card__icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--realm) 18%, transparent);
+  color: var(--realm);
+}
+
+.realm-card__body {
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.realm-card__title {
+  font-family: var(--f-serif);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: #fff6e4;
+}
+
+.realm-card__tagline {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--realm-text, #c3d3e6);
+}
+
+.realm-card__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--realm);
+}
+
+.realm-card__dot.is-on {
+  background: var(--realm);
+  box-shadow: 0 0 10px var(--realm);
+}
+
+.realm__back {
+  justify-self: center;
+  margin-top: var(--sp-2);
+}
+
+/* moods */
+.realm--kingdom {
+  --realm-bg: linear-gradient(180deg, #1b1438 0%, #0e1530 55%, #071426 100%);
+}
+
+.realm--lounge {
+  --realm-bg: linear-gradient(180deg, #24163d 0%, #160f2c 55%, #0b0a1e 100%);
+}
+
+.realm--dragon {
+  --realm-bg: linear-gradient(180deg, #2a1430 0%, #16122e 50%, #071426 100%);
+}
+
+/* The Heart: warm rose and candlelight */
+.realm--heart {
+  --realm-bg: radial-gradient(120% 70% at 50% 18%, #6a2d3c 0%, #3e1a2a 45%, #1f0e18 100%);
+  --realm-card: rgba(52, 20, 32, 0.84);
+  --realm-text: #f6dfe2;
+  --realm-title: #fff1e6;
+}
+
+.realm-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: realm-flicker 2.4s ease-in-out infinite;
+}
+
+.realm-flame:nth-of-type(2n) {
+  animation-delay: -1.1s;
+}
+
+@keyframes realm-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+    opacity: 0.95;
+  }
+  40% {
+    transform: scale(0.94, 1.06);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.04, 0.96);
+    opacity: 0.85;
+  }
+}
+
+.realm-twinkle {
+  animation: realm-twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes realm-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.realm.is-still .realm-flame,
+.realm.is-still .realm-twinkle {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .realm-flame,
+  .realm-twinkle {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------ gift frame */

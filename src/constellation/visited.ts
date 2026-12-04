@@ -45,3 +45,20 @@ export function markVisited(id: string, storage: VisitedStorage | null = local()
   saveVisited(next, storage);
   return next;
 }
+
+/**
+ * One-time clean-up for the five stars: visited ids of removed gifts are
+ * mapped to the gift that took over their role (e.g. the Royal Portrait →
+ * the Royal Atelier) or dropped, and anything unknown is removed. The key
+ * keeps its name (v1). Returns the cleaned list; writes only if it changed.
+ */
+export function migrateVisited(
+  legacy: Readonly<Record<string, string | null>>,
+  known: readonly string[],
+  storage: VisitedStorage | null = local(),
+): string[] {
+  const before = loadVisited(storage);
+  const after = [...new Set(before.map((id) => (id in legacy ? legacy[id] : id)).filter((id): id is string => !!id && known.includes(id)))];
+  if (after.length !== before.length || after.some((id, i) => id !== before[i])) saveVisited(after, storage);
+  return after;
+}

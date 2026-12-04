@@ -9,6 +9,7 @@ import { LINER, mirrorPoint } from '../../avatar/liner';
 import { OUTFITS } from '../../avatar/outfits';
 import { BLUSHES, GEMS, GOWN_COLOURS, LIPS, SHADOWS } from '../../avatar/palette';
 import { GOLD, sparklePath } from '../../avatar/parts';
+import { SEATED_WAIST, SeatedLower } from '../../avatar/seated';
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
 import './PrincessAvatar.css';
 
@@ -25,6 +26,10 @@ export interface PrincessAvatarProps {
   glow?: boolean;
   /** "happy" (soft open smile, curved eyes); Celebrate always uses it. */
   expression?: 'default' | 'happy';
+  /** "seated": on a sofa – knees forward, shins hanging (the Lounge). */
+  pose?: 'standing' | 'seated';
+  /** Seated only: feet swing and she sways a little (music playing). Off under reduced motion. */
+  swaying?: boolean;
   /** DEVELOPMENT ONLY: live likeness tuning from the preview page. Ignored in production. */
   tuning?: Partial<Likeness>;
   className?: string;
@@ -55,6 +60,8 @@ export function PrincessAvatar({
   expression = 'default',
   tuning,
   className,
+  pose = 'standing',
+  swaying = false,
 }: PrincessAvatarProps) {
   const L: Likeness = TEST_CLOCK_ENABLED && tuning ? { ...LIKENESS, ...tuning } : LIKENESS;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -129,6 +136,9 @@ export function PrincessAvatar({
   const happy = expression === 'happy' || celebrating;
   const Sleeve = outfit.Sleeve;
   const Body = outfit.Body;
+  const seated = pose === 'seated';
+  const swing = seated && swaying && live;
+  const waist = SEATED_WAIST[config.outfit] ?? SEATED_WAIST.casual;
 
   // Glam: a layer on top of her face. 'natural' lips are her own (LIKENESS).
   const lipShade = LIPS[config.lips] ?? LIPS.natural;
@@ -183,6 +193,14 @@ export function PrincessAvatar({
 
       {glow && <circle cx="100" cy="150" r="100" fill={`url(#${uid}glow)`} />}
 
+      {seated && (
+        <defs>
+          <clipPath id={`${uid}waist`}>
+            <rect x="-20" y="-40" width="240" height={waist + 40} />
+          </clipPath>
+        </defs>
+      )}
+      <g className={swing ? 'pa-sway' : undefined} data-pose={pose}>
       <g key={celebrating ? `bounce-${replay}` : 'still'} className={celebrating ? 'pa-bounce' : undefined}>
         <g className={breathe ? 'pa-breathe' : undefined}>
           {/* 1. back hair – shoulder length, softly layered, with a warm rim */}
@@ -200,7 +218,16 @@ export function PrincessAvatar({
           <g transform="translate(69 168) scale(-1 1)">{arm}</g>
 
           {/* 3–4. body + outfit */}
-          <Body gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={config.sparkleHem} moving={breathe} />
+          {seated ? (
+            <>
+              <g clipPath={`url(#${uid}waist)`}>
+                <Body gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={false} moving={false} />
+              </g>
+              <SeatedLower outfit={config.outfit} gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={config.sparkleHem} swinging={swing} />
+            </>
+          ) : (
+            <Body gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={config.sparkleHem} moving={breathe} />
+          )}
 
           {/* 5. neck + ears + head */}
           <path d="M91 134 L91 162 Q100 167 109 162 L109 134 Z" fill={L.skin} />
@@ -341,6 +368,7 @@ export function PrincessAvatar({
             </g>
           </g>
         </g>
+      </g>
       </g>
 
       {celebrating &&

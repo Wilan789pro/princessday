@@ -4,7 +4,7 @@ import { audio } from '../../audio/AudioEngine';
 import { dragonNames as N, eggCopy as T } from '../../content/dragons';
 import type { GiftBodyProps } from '../registry';
 import { SwatchRow } from '../shared/SwatchRow';
-import { EGGS, WARM_READY, chooseEgg, shownLook, warm, type EggId } from './dragon';
+import { EGGS, WARM_READY, chooseEgg, dragonName, shownLook, warm, type EggId } from './dragon';
 import { Dragon, Egg, Nest } from './DragonArt';
 import { useDragon } from './useDragon';
 import '../shared/shared.css';
@@ -68,6 +68,9 @@ export default function DragonEgg({ reduced, onOpenGift }: GiftBodyProps) {
           <Nest />
         </div>
       </div>
+      {d.hatched && (
+        <p className="dr-name serif">{dragonName(d)}</p>
+      )}
 
       {d.egg && !d.hatched && (
         <div className="de-meter">

@@ -62,28 +62,6 @@
   95% { transform: scaleY(0.1); }
 }
 
-/* the flying dragon */
-.dr--live .dr-flap {
-  transform-box: view-box;
-  transform-origin: 0 0;
-  animation: dr-flap 1.5s ease-in-out infinite;
-}
-
-.dr--live .dr-flap--far {
-  animation-delay: -0.08s;
-}
-
-.dr--live .dr-fly-tail {
-  transform-box: view-box;
-  transform-origin: 70px 100px;
-  animation: dr-sway 3s ease-in-out infinite;
-}
-
-@keyframes dr-flap {
-  0%, 100% { transform: rotate(-14deg) scaleY(1); }
-  50% { transform: rotate(16deg) scaleY(0.72); }
-}
-
 .dr-nest {
   display: block;
   width: 100%;
@@ -95,9 +73,7 @@
   .dr--live .dr-head,
   .dr--live .dr-tail,
   .dr--live .dr-wing,
-  .dr--live .dr-blink,
-  .dr--live .dr-flap,
-  .dr--live .dr-fly-tail {
+  .dr--live .dr-blink {
     animation: none;
   }
 }

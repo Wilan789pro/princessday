@@ -45,6 +45,15 @@ jobs:
         env:
           PRISM_PERSONAL_JSON: ${{ secrets.PRISM_PERSONAL_JSON }}
 
+      # Her painting for the Lounge wall: base64 of a small image in a secret (the repo is
+      # public). Without it the Lounge shows an empty frame; from 16 December the run shows a
+      # warning, never a failure. Never echoed.
+      - name: Poster (from the PRISM_POSTER_B64 secret, if set)
+        run: node scripts/poster.mjs --from-env
+        env:
+          PRISM_POSTER_B64: ${{ secrets.PRISM_POSTER_B64 }}
+          PRISM_RELEASE: "1"
+
       - name: Type-check
         run: npm run typecheck
 

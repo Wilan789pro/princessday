@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { CakeSlice, Castle, Feather, Flame, Plane, Sparkles, X } from 'lucide-react';
+import { Crown, Feather, Flame, Heart, Music, Sparkles, X } from 'lucide-react';
 import { Suspense, useEffect, useRef } from 'react';
 import { giftCopy, type Gift, type Realm, type RealmId } from '../../content/gifts';
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
@@ -7,12 +7,12 @@ import { GIFT_BODIES } from '../../gifts/registry';
 import { pauseSky } from '../../utils/skyPause';
 
 
-const REALM_ICON: Record<RealmId, typeof Castle> = {
-  castle: Castle,
-  patisserie: CakeSlice,
-  world: Plane,
-  dragons: Flame,
-  starlight: Sparkles,
+const REALM_ICON: Record<RealmId, typeof Crown> = {
+  kingdom: Crown,
+  lounge: Music,
+  dragon: Flame,
+  heart: Heart,
+  finale: Sparkles,
 };
 
 interface Props {
@@ -134,9 +134,6 @@ export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {}
           </button>
         </div>
 
-        <p className="gift__num mono">
-          {String(gift.number).padStart(2, '0')} <span>{giftCopy.ofTotal}</span>
-        </p>
         <h2 id="gift-title" className="gift__title serif">
           {gift.title}
         </h2>

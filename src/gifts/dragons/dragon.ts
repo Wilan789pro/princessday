@@ -86,6 +86,14 @@ export const DEFAULT_LOOK: DragonLook = { body: 'lilac', belly: 'lavender', wing
 export const DEFAULT_DRAGON: DragonState = { ...DEFAULT_LOOK, egg: null, warmth: 0, hatched: false, name: '' };
 
 /** Names typed by her: trimmed of line breaks and control characters, at most NAME_MAX characters. */
+/** Shown while she has not chosen a name (never saved, so she can still choose). */
+export const DEFAULT_DRAGON_NAME = 'Little Star';
+
+/** The name to show under her dragon. */
+export function dragonName(d: Pick<DragonState, 'name'>): string {
+  return d.name.trim() || DEFAULT_DRAGON_NAME;
+}
+
 export function cleanName(v: unknown): string {
   return str(v, 200).replace(/[\u0000-\u001f\u007f]/g, '').slice(0, NAME_MAX);
 }

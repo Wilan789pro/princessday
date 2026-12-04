@@ -51,5 +51,11 @@ export const TRACKS: readonly Track[] = [
 export const trackById = (id: string): Track | undefined => TRACKS.find((t) => t.id === id);
 
 /** The embed – loaded only after a tap; `autoplay` because that tap is the request to play. */
-export const embedUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0&autoplay=1`;
+/**
+ * The player inside the Lounge's screen. `enablejsapi=1` (+ the page's origin) lets the
+ * player tell the Lounge when a song plays, pauses or ends – plain postMessage, no
+ * extra script is loaded.
+ */
+export const embedUrl = (id: string, origin?: string) =>
+  `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0&autoplay=1&enablejsapi=1${origin ? `&origin=${encodeURIComponent(origin)}` : ''}`;
 export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;

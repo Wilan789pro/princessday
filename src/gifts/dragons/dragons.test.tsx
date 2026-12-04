@@ -1,15 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { giftById, realmById } from '../../content/gifts';
 import { KNOWN_VISITOR_KEYS } from '../../utils/experienceState';
-import { ROYAL_NAME } from '../../content/royal';
 import { GIFT_BODIES, type GiftBodyProps } from '../registry';
 import type { KeyStorage } from '../shared/store';
 import {
   BELLIES,
   BODIES,
   DEFAULT_DRAGON,
+  DEFAULT_DRAGON_NAME,
   EGGS,
   EYES,
   HORNS,
@@ -19,6 +19,7 @@ import {
   WINGS,
   chooseEgg,
   cleanName,
+  dragonName,
   dragonStore,
   hatch,
   lookOf,
@@ -27,15 +28,24 @@ import {
   warm,
   type DragonLook,
 } from './dragon';
-import { Dragon, DragonFlying, Egg } from './DragonArt';
+import { Dragon, Egg } from './DragonArt';
 import DragonEgg from './DragonEgg';
 import DesignDragon from './DesignDragon';
-import Dracarys, { LANTERNS } from './Dracarys';
-import DragonCompanion, { certificateLines } from './DragonCompanion';
-import StarlitFlight, { realmNameOpacity } from './StarlitFlight';
-import DragonPerch from './DragonPerch';
+import Lanterns, { HORIZON, LANTERNS, PER_BREATH, SKY_LANTERNS } from './Lanterns';
 
-const IDS = ['dragon-egg', 'design-dragon', 'dracarys', 'dragon-companion', 'starlit-flight'] as const;
+const IDS = ['dragon-egg', 'design-dragon', 'dracarys'] as const;
+
+/** Render with her dragon saved (the stores read window.localStorage). */
+function withDragon(d: object, fn: () => string): string {
+  const data: Record<string, string> = { 'prism:dragon:v1': JSON.stringify(d) };
+  const storage = { getItem: (k: string) => data[k] ?? null, setItem: (k: string, v: string) => void (data[k] = v), removeItem: (k: string) => void delete data[k] };
+  vi.stubGlobal('window', { localStorage: storage, sessionStorage: storage, location: { search: '' } });
+  try {
+    return fn();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
 
 function mem(init: Record<string, string> = {}): KeyStorage & { data: Record<string, string> } {
   const data = { ...init };
@@ -56,14 +66,15 @@ function seeded(seed: number) {
   };
 }
 
-describe('Realm IV – The Dragon Sanctuary', () => {
-  it('gifts 16–20 are ready, each with its own lazy body', () => {
+describe('Star 3 – Her Dragon', () => {
+  it('the egg, design and the lanterns are ready, each with its own lazy body', () => {
     const reg = readFileSync(new URL('../registry.ts', import.meta.url), 'utf8');
     for (const id of IDS) {
       expect(giftById(id)?.status, id).toBe('ready');
       expect(GIFT_BODIES[id], id).toBeDefined();
     }
-    for (const f of ['DragonEgg', 'DesignDragon', 'Dracarys', 'DragonCompanion', 'StarlitFlight']) expect(reg).toMatch(new RegExp(`lazy\\(\\(\\) => import\\('\\./dragons/${f}'\\)\\)`));
+    expect(giftById('dracarys')?.title).toBe('The Lanterns');
+    for (const f of ['DragonEgg', 'DesignDragon', 'Lanterns']) expect(reg).toMatch(new RegExp(`lazy\\(\\(\\) => import\\('\\./dragons/${f}'\\)\\)`));
   });
 
   it('one dragon key, versioned and registered for the reset', () => {
@@ -107,14 +118,14 @@ describe('Realm IV – The Dragon Sanctuary', () => {
     expect(hatch(DEFAULT_DRAGON)).toMatchObject({ hatched: true, egg: 'amethyst' });
   });
 
-  it('random combinations of every option render cleanly (seated and flying)', () => {
+  it('random combinations of every option render cleanly', () => {
     const rnd = seeded(2026);
     const pick = <T,>(l: readonly T[]) => l[Math.floor(rnd() * l.length)];
     for (let i = 0; i < 60; i++) {
       const look: DragonLook = { body: pick(BODIES), belly: pick(BELLIES), wings: pick(WINGS), horns: pick(HORNS), eyes: pick(EYES), pattern: pick(PATTERNS) };
-      const html = renderToStaticMarkup(<Dragon look={look} live />) + renderToStaticMarkup(<DragonFlying look={look} live />);
+      const html = renderToStaticMarkup(<Dragon look={look} live />);
       expect(html, JSON.stringify(look)).not.toMatch(/undefined|NaN/);
-      expect(html.match(/<svg/g)).toHaveLength(2);
+      expect(html.match(/<svg/g)).toHaveLength(1);
     }
     for (const e of EGGS) expect(renderToStaticMarkup(<Egg id={e} cracks={3} />)).not.toMatch(/undefined|NaN/);
   });
@@ -135,48 +146,73 @@ describe('Realm IV – The Dragon Sanctuary', () => {
     expect(shownLook({ ...DEFAULT_DRAGON, body: 'ember', hatched: true }).body).toBe('ember');
   });
 
-  it('#16 offers five eggs to choose from', () => {
+  it('a name she has not chosen yet shows a gentle default (never saved)', () => {
+    expect(dragonName({ name: '' })).toBe(DEFAULT_DRAGON_NAME);
+    expect(dragonName({ name: '   ' })).toBe(DEFAULT_DRAGON_NAME);
+    expect(dragonName({ name: 'Pip' })).toBe('Pip');
+    expect(DEFAULT_DRAGON.name).toBe('');
+    expect(DEFAULT_DRAGON_NAME.length).toBeLessThanOrEqual(NAME_MAX);
+  });
+
+  it('#5 offers five eggs to choose from', () => {
     const html = renderToStaticMarkup(<DragonEgg {...props('dragon-egg')} />);
     for (const name of ['Ember egg', 'Frost egg', 'Moss egg', 'Amethyst egg', 'Gold egg']) expect(html).toContain(`aria-label="${name}"`);
   });
 
-  it('#17 never blocks: with no egg yet it asks for one', () => {
+  it('#5 shows her dragon\'s name under it once hatched', () => {
+    const html = withDragon({ egg: 'ember', warmth: 5, hatched: true, name: 'Pip' }, () => renderToStaticMarkup(<DragonEgg {...props('dragon-egg')} />));
+    expect(html).toMatch(/class="dr-name serif">Pip</);
+  });
+
+  it('#6 never blocks: with no egg yet it asks for one', () => {
     const html = renderToStaticMarkup(<DesignDragon {...props('design-dragon')} />);
     expect(html).toContain('First, choose the egg');
     expect(html).toContain('aria-label="Gold egg"');
   });
 
-  it('#18 has twelve unlit lanterns, a big named button and a way to design her own dragon', () => {
+  it('#6 once hatched: the name under the dragon, a rename step, and every tab', () => {
+    const html = withDragon({ egg: 'ember', warmth: 5, hatched: true, name: '' }, () => renderToStaticMarkup(<DesignDragon {...props('design-dragon')} />));
+    expect(html).toContain(`>${DEFAULT_DRAGON_NAME}</p>`);
+    expect(html).toContain('Rename');
+    expect(html).toContain('Light the lanterns together');
+    for (const t of ['Colour', 'Belly', 'Wings', 'Horns', 'Eyes', 'Pattern']) expect(html).toContain(`>${t}</button>`);
+    const src = readFileSync(new URL('./DesignDragon.tsx', import.meta.url), 'utf8');
+    expect(src).toMatch(/maxLength=\{NAME_MAX\}/);
+    expect(src).toContain('nameAsk');
+    expect(src).not.toMatch(/dragon-companion/);
+  });
+
+  it('#7 The Lanterns: twelve lanterns on the water, a soft flame button, a boat with her and her named dragon', () => {
     expect(LANTERNS).toHaveLength(12);
-    const html = renderToStaticMarkup(<Dracarys {...props('dracarys')} />);
-    expect(html).toContain('aria-label="Dracarys – breathe fire to light the lanterns"');
-    expect(html).toContain('0 of 12 lanterns lit');
-    expect(html.match(/class="dc-lantern "/g)).toHaveLength(12);
-    expect(html).toContain('Design your own dragon');
-  });
-
-  it('#19 certificate pairs Princess Prism with her dragon, and the name field is limited', () => {
-    const html = renderToStaticMarkup(<DragonCompanion {...props('dragon-companion')} />);
-    expect(html).toContain('maxLength="20"');
-    expect(html).toContain('Certificate of Royal Companionship');
-    expect(certificateLines('Pip').map((l) => l.text)).toEqual(expect.arrayContaining([ROYAL_NAME, 'Pip']));
-    expect(certificateLines('  ').map((l) => l.text)).toContain('her dragon');
-  });
-
-  it('#19 the perch only appears once her dragon has a name', () => {
-    expect(renderToStaticMarkup(<DragonPerch reduced={false} />)).toBe('');
-  });
-
-  it('#20 the flight names every realm in turn, with a still panorama under reduced motion', () => {
-    for (let i = 0; i < 5; i++) {
-      expect(realmNameOpacity(i, i / 4)).toBe(1);
-      expect(realmNameOpacity(i, i / 4 + 0.2)).toBe(0);
+    expect(LANTERNS.length % PER_BREATH).toBe(0);
+    // lanterns rest on the water and float to the sky above the far shore
+    for (const l of LANTERNS) {
+      expect(l.wy).toBeGreaterThan(HORIZON);
+      expect(l.y).toBeLessThan(HORIZON);
     }
-    const live = renderToStaticMarkup(<StarlitFlight {...props('starlit-flight')} />);
-    expect(live).toContain('Pause');
-    const still = renderToStaticMarkup(<StarlitFlight {...props('starlit-flight', true)} />);
-    expect(still).toContain('fl-pano');
-    expect(still).toContain('tabindex="0"');
-    for (const r of ['The Royal Castle', 'The Dragon Sanctuary', 'The Starlight Memories']) expect(still).toContain(r);
+    expect(SKY_LANTERNS.length).toBeGreaterThanOrEqual(100);
+    const html = withDragon({ egg: 'ember', warmth: 5, hatched: true, name: 'Pip' }, () => renderToStaticMarkup(<Lanterns {...props('dracarys')} />));
+    expect(html).toContain('aria-label="Dracarys – a soft flame to light the next lanterns"');
+    expect(html).toContain('DRACARYS!');
+    expect(html).toContain('0 of 12 lanterns lit');
+    expect(html.match(/class="ln-lantern "/g)).toHaveLength(12);
+    expect(html).toContain('data-pose="seated"');
+    expect(html).toMatch(/class="ln-boat__name"[^>]*>Pip</);
+    expect(html).toContain('rowing boat');
+    expect(html).not.toContain('Design your own dragon');
+    // never a film reference
+    expect(html).not.toMatch(/Rapunzel|Tangled|Disney|tower/i);
+  });
+
+  it('#7 without a hatched dragon, a friendly default stands in and invites her to design one', () => {
+    const html = renderToStaticMarkup(<Lanterns {...props('dracarys')} />);
+    expect(html).toContain('Design your own dragon');
+    expect(html).toContain(DEFAULT_DRAGON_NAME);
+  });
+
+  it('the removed dragon gifts are gone for good', () => {
+    for (const id of ['dragon-companion', 'starlit-flight']) expect(giftById(id), id).toBeUndefined();
+    const reg = readFileSync(new URL('../registry.ts', import.meta.url), 'utf8');
+    expect(reg).not.toMatch(/DragonCompanion|StarlitFlight|Dracarys'/);
   });
 });

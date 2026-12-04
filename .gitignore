@@ -13,3 +13,5 @@ src/content/personal.generated.json
 
 # owner-only assets (the 1D poster) – never committed
 private/
+# the poster, written by scripts/poster.mjs from private/ or the PRISM_POSTER_B64 secret
+src/assets/generated/

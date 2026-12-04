@@ -1,0 +1,273 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Flame, RotateCcw, Sparkles } from 'lucide-react';
+import { audio } from '../../audio/AudioEngine';
+import { loadAvatar } from '../../avatar/config';
+import { PrincessAvatar } from '../../components/Avatar/PrincessAvatar';
+import { lanternCopy as T } from '../../content/dragons';
+import type { GiftBodyProps } from '../registry';
+import { dragonName, dragonStore, shownLook } from './dragon';
+import { Dragon } from './DragonArt';
+import '../shared/shared.css';
+import './dragons.css';
+
+/** The scene is 360 × 520; the far shore (and the mirror line of the reflections) is at y = HORIZON. */
+export const HORIZON = 300;
+const W = 360;
+const H = 520;
+
+/** Twelve lanterns: where each rests on the water before it is lit, and where it floats to (above the horizon). */
+export const LANTERNS: { wx: number; wy: number; x: number; y: number; s: number }[] = [
+  { wx: 112, wy: 392, x: 150, y: 236, s: 1 },
+  { wx: 246, wy: 384, x: 238, y: 252, s: 0.95 },
+  { wx: 62, wy: 366, x: 92, y: 206, s: 0.9 },
+  { wx: 316, wy: 372, x: 300, y: 214, s: 0.9 },
+  { wx: 178, wy: 352, x: 196, y: 180, s: 0.8 },
+  { wx: 28, wy: 342, x: 48, y: 152, s: 0.75 },
+  { wx: 276, wy: 340, x: 272, y: 150, s: 0.8 },
+  { wx: 338, wy: 326, x: 330, y: 120, s: 0.7 },
+  { wx: 132, wy: 330, x: 140, y: 112, s: 0.7 },
+  { wx: 92, wy: 318, x: 74, y: 84, s: 0.65 },
+  { wx: 220, wy: 320, x: 226, y: 92, s: 0.7 },
+  { wx: 302, wy: 312, x: 292, y: 58, s: 0.6 },
+];
+export const PER_BREATH = 3;
+
+const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 89 + 13) % W, y: (i * 53 + 7) % (HORIZON - 30), r: 0.5 + ((i * 7) % 5) * 0.22 }));
+/** The finale's sky of tiny lanterns (fixed, so it looks the same each time). */
+export const SKY_LANTERNS = Array.from({ length: 180 }, (_, i) => ({
+  x: (i * 97.3 + 11) % W,
+  y: 20 + ((i * 61.7) % (HORIZON - 40)),
+  r: 0.9 + ((i * 13) % 7) * 0.22,
+  dur: 16 + ((i * 7) % 11),
+  delay: -((i * 3.7) % 26),
+  drift: ((i % 7) - 3) * 3,
+}));
+
+const mirror = (y: number) => 2 * HORIZON - y;
+
+/** #7 THE LANTERNS – her princess in a rowing boat on a still lake, her dragon beside her; each soft flame lights lanterns that float up. */
+export default function Lanterns({ reduced, onOpenGift }: GiftBodyProps) {
+  const [d] = useState(() => dragonStore.load());
+  const [look] = useState(loadAvatar);
+  const dragon = shownLook(d);
+  const name = dragonName(d);
+  const [lit, setLit] = useState(0);
+  const [breath, setBreath] = useState(0);
+  const [finale, setFinale] = useState(false);
+  const timers = useRef<number[]>([]);
+  const all = lit >= LANTERNS.length;
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
+
+  const breathe = () => {
+    audio.init();
+    if (all) {
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+      setLit(0);
+      setFinale(false);
+      return;
+    }
+    const next = Math.min(LANTERNS.length, lit + PER_BREATH);
+    setBreath((n) => n + 1);
+    setLit(next);
+    audio.swell(1.4);
+    for (let i = lit; i < next; i++) later(() => audio.chime(i % 7), (reduced ? 0 : 700) + (i - lit) * 320);
+    if (next >= LANTERNS.length) {
+      // the last lanterns rise, the scene holds, then the sky fills
+      later(() => {
+        setFinale(true);
+        audio.golden();
+      }, reduced ? 300 : 4200);
+    }
+  };
+
+  return (
+    <div className="gx ln">
+      <p className="gx__lead serif">{T.lead}</p>
+
+      <div className={`gx__stage ln-stage ${reduced ? 'is-still' : ''} ${finale ? 'is-finale' : ''}`}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={T.stage(lit, LANTERNS.length, name, finale)}>
+          <defs>
+            <linearGradient id="ln-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#050c22" />
+              <stop offset="0.75" stopColor="#1a2858" />
+              <stop offset="1" stopColor="#36306a" />
+            </linearGradient>
+            <linearGradient id="ln-water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#262a5e" />
+              <stop offset="0.35" stopColor="#141c44" />
+              <stop offset="1" stopColor="#070c22" />
+            </linearGradient>
+            <radialGradient id="ln-paper" cx="0.5" cy="0.65" r="0.65">
+              <stop offset="0" stopColor="#fff3c4" />
+              <stop offset="0.55" stopColor="#ffbf5c" />
+              <stop offset="1" stopColor="#e9783a" />
+            </radialGradient>
+            <radialGradient id="ln-halo">
+              <stop offset="0" stopColor="#ffcf7a" stopOpacity="0.5" />
+              <stop offset="1" stopColor="#ffcf7a" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="ln-warm" cx="0.5" cy="0.7" r="0.7">
+              <stop offset="0" stopColor="#ffb85a" stopOpacity="0.22" />
+              <stop offset="1" stopColor="#ffb85a" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="ln-refl">
+              <stop offset="0" stopColor="#ffd98a" stopOpacity="0.7" />
+              <stop offset="0.45" stopColor="#ffb85a" stopOpacity="0.28" />
+              <stop offset="1" stopColor="#ffb85a" stopOpacity="0" />
+            </radialGradient>
+            {/* she sits inside the boat: nothing of her below the gunwale */}
+            <clipPath id="ln-in-boat">
+              <rect x="0" y="0" width={W} height="452" />
+            </clipPath>
+            <clipPath id="ln-water-clip">
+              <rect x="0" y={HORIZON} width={W} height={H - HORIZON} />
+            </clipPath>
+          </defs>
+
+          {/* sky */}
+          <rect width={W} height={HORIZON} fill="url(#ln-sky)" />
+          {STARS.map((s, i) => (
+            <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#e9f2fc" opacity={0.3 + (i % 3) * 0.2} />
+          ))}
+          <path d="M300 46 a20 20 0 1 0 18 29 a15.5 15.5 0 1 1 -18 -29 Z" fill="#fff3c4" opacity="0.92" />
+
+          {/* the finale: hundreds of tiny lanterns drifting up */}
+          {finale && (
+            <g className="ln-sky-lanterns">
+              {SKY_LANTERNS.map((l, i) => (
+                <g key={i} transform={`translate(${l.x} ${reduced ? l.y : HORIZON - 6})`}>
+                  <circle
+                    className="ln-tiny"
+                    r={l.r}
+                    style={{ ['--dur' as string]: `${l.dur}s`, ['--delay' as string]: `${l.delay}s`, ['--drift' as string]: `${l.drift}px` } as CSSProperties}
+                  />
+                </g>
+              ))}
+            </g>
+          )}
+
+          {/* far shore: soft hills and a line of trees */}
+          <path d={`M0 ${HORIZON - 14} Q50 ${HORIZON - 34} 104 ${HORIZON - 20} Q170 ${HORIZON - 44} 236 ${HORIZON - 22} Q300 ${HORIZON - 36} ${W} ${HORIZON - 18} V${HORIZON} H0 Z`} fill="#141a3e" />
+          <path
+            d={`M0 ${HORIZON} V${HORIZON - 8} ${Array.from({ length: 24 }, (_, i) => `L${i * 15 + 7} ${HORIZON - 8 - ((i * 7) % 5) * 2 - 6} L${i * 15 + 15} ${HORIZON - 7}`).join(' ')} L${W} ${HORIZON - 7} V${HORIZON} Z`}
+            fill="#0d1230"
+          />
+
+          {/* the lake */}
+          <rect y={HORIZON} width={W} height={H - HORIZON} fill="url(#ln-water)" />
+          <g clipPath="url(#ln-water-clip)">
+            {/* the moon's path on the water */}
+            <g className="ln-glints" fill="#fff3c4">
+              {[0, 1, 2, 3, 4, 5].map((k) => (
+                <rect key={k} x={302 - k * 2 - (k % 2) * 6} y={HORIZON + 10 + k * 13} width={10 + (k % 3) * 8} height="1.4" rx="0.7" opacity={0.42 - k * 0.05} style={{ ['--i' as string]: k } as CSSProperties} />
+              ))}
+            </g>
+            {/* reflections of the lit lanterns (mirrored about the shore line, stretched by the water) */}
+            {LANTERNS.map((l, i) => {
+              const on = i < lit;
+              const y = on ? mirror(l.y) : l.wy + 10;
+              return (
+                <g key={i} className={`ln-refl ${on ? 'is-lit' : ''}`} style={{ ['--x' as string]: `${l.x}px`, transform: `translate(${on ? l.x : l.wx}px, ${y}px)` } as CSSProperties}>
+                  <ellipse rx={12 * l.s} ry={24 * l.s} fill="url(#ln-refl)" />
+                  <ellipse rx={1.8 * l.s} ry={8 * l.s} fill="#fff3c4" opacity="0.55" />
+                </g>
+              );
+            })}
+            {finale && <rect className="ln-warm-water" y={HORIZON} width={W} height={H - HORIZON} fill="url(#ln-warm)" />}
+            {/* still-water lines */}
+            {[0, 1, 2, 3, 4].map((k) => (
+              <path key={k} d={`M${20 + k * 50} ${HORIZON + 24 + k * 34} h${60 + (k % 2) * 40}`} stroke="#a8b8ff" strokeOpacity="0.12" strokeWidth="1" strokeLinecap="round" />
+            ))}
+          </g>
+
+          {/* the twelve lanterns: resting on the water, then lit and floating up */}
+          {LANTERNS.map((l, i) => {
+            const on = i < lit;
+            const k = i % PER_BREATH;
+            return (
+              <g
+                key={i}
+                className={`ln-lantern ${on ? 'is-lit' : ''}`}
+                style={{ transform: `translate(${on ? l.x : l.wx}px, ${on ? l.y : l.wy}px)`, ['--d' as string]: `${0.7 + k * 0.32}s`, ['--i' as string]: i } as CSSProperties}
+              >
+                <g className="ln-lantern__bob">
+                  <g transform={`scale(${on ? l.s : l.s * 0.7})`}>
+                    <circle className="ln-lantern__halo" r="30" fill="url(#ln-halo)" />
+                    <path d="M-10 -13 Q0 -18 10 -13 L13 9 Q0 14 -13 9 Z" className="ln-lantern__paper" />
+                    <path d="M-10 -13 Q0 -18 10 -13 M-5 -15 L-6 11 M5 -15 L6 11" fill="none" stroke="#5a3b1c" strokeOpacity="0.4" strokeWidth="1" />
+                    <rect x="-6" y="10" width="12" height="3" rx="1" fill="#5a3b1c" opacity="0.7" />
+                    <ellipse className="ln-lantern__flame" cx="0" cy="7" rx="2.4" ry="3.6" fill="#fff3c4" />
+                  </g>
+                </g>
+              </g>
+            );
+          })}
+
+          {/* her boat: her princess sits inside, her dragon perched on the bow */}
+          <g className="ln-boat">
+            <ellipse cx="190" cy="486" rx="128" ry="10" fill="#03060f" opacity="0.45" />
+            {/* the boat's reflection */}
+            <path d="M88 470 Q190 486 304 468 L292 490 Q190 506 100 490 Z" fill="#3a2418" opacity="0.25" />
+            <g clipPath="url(#ln-in-boat)">
+              <g transform="translate(116 360)">
+                <PrincessAvatar config={look} pose="seated" size={128} />
+              </g>
+            </g>
+            {/* oars */}
+            <path d="M104 436 L54 482 M276 434 L326 478" stroke="#8a5a34" strokeWidth="3.4" strokeLinecap="round" />
+            <ellipse cx="50" cy="486" rx="9" ry="3" fill="#8a5a34" transform="rotate(-40 50 486)" />
+            <ellipse cx="330" cy="482" rx="9" ry="3" fill="#8a5a34" transform="rotate(40 330 482)" />
+            {/* hull */}
+            <path d="M74 440 Q190 456 314 436 L298 470 Q190 488 92 470 Z" fill="#7a4a2a" />
+            <path d="M74 440 Q190 456 314 436" stroke="#c99556" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d="M84 456 Q190 470 306 452" stroke="#5a341c" strokeWidth="1.2" fill="none" opacity="0.7" />
+            <text className="ln-boat__name" x="256" y="466" textAnchor="middle">
+              {name}
+            </text>
+            {/* her dragon on the bow; the flame is a soft breath towards the lanterns */}
+            <Dragon look={dragon} live={!reduced} x={218} y={336} size={104}>
+              {breath > 0 && !all && (
+                <g key={breath} transform="translate(104 100) rotate(-38)">
+                  <g className="ln-flame">
+                    <path d="M0 0 C24 -4 48 -18 92 -14 C76 -6 82 0 102 3 C78 11 58 18 34 10 C20 6 10 3 0 0 Z" fill="#f2843c" opacity="0.85" />
+                    <path d="M4 0 C22 -3 42 -11 74 -8 C62 -3 66 1 82 3 C62 8 46 12 28 6 C18 4 10 2 4 0 Z" fill="#ffbf5c" />
+                    <path d="M8 0 C20 -2 34 -5 52 -4 C44 0 46 2 58 2 C44 6 32 6 20 3 C14 2 10 1 8 0 Z" fill="#fff3c4" />
+                  </g>
+                </g>
+              )}
+            </Dragon>
+          </g>
+        </svg>
+      </div>
+
+      <p className="gx__note" aria-live="polite">
+        {finale ? '' : T.lit(lit, LANTERNS.length)}
+      </p>
+      {finale && <p className="ln-said serif">{T.finale}</p>}
+
+      <div className="gx__actions">
+        {all ? (
+          <button type="button" className="btn btn--ghost" onClick={breathe}>
+            <RotateCcw size={18} aria-hidden="true" /> {T.again}
+          </button>
+        ) : (
+          <button type="button" className="dc-btn" onClick={breathe} aria-label={T.buttonLabel}>
+            <Flame size={22} aria-hidden="true" /> {T.button}
+          </button>
+        )}
+      </div>
+
+      {!d.hatched && (
+        <p className="gx__note">
+          {T.defaultDragon}{' '}
+          <button type="button" className="gx__link" onClick={() => onOpenGift('design-dragon')}>
+            <Sparkles size={16} aria-hidden="true" /> {T.designOwn}
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}

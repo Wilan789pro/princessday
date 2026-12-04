@@ -113,12 +113,14 @@
   cursor: pointer;
 }
 
+/* Tab rows wrap rather than scroll: every tab stays visible at 360 px */
 .gx__tabs {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 4px;
   padding: 4px;
-  overflow-x: auto;
-  border-radius: 999px;
+  border-radius: 26px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--glass-border);
   scrollbar-width: none;
@@ -129,9 +131,10 @@
 }
 
 .gx__tab {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
   min-height: 44px;
-  padding: 0 12px;
+  min-width: 0;
+  padding: 0 var(--sp-3, 12px);
   border: 0;
   border-radius: 999px;
   background: transparent;

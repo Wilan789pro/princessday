@@ -1,0 +1,496 @@
+/* STAR 2 – THE LOUNGE: listening lounge + bracelet studio. Lazy. */
+
+.ll-stage {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+.ll-stage > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ll-screen {
+  position: absolute;
+  /* YouTube needs at least 200 × 200 px to play an embed; the room keeps it there from 300 px wide, this is the safety net */
+  min-height: 200px;
+  min-width: 200px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.ll-screen iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+
+.ll-screen__idle {
+  margin: 0;
+  padding: 0 14px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: rgba(233, 242, 252, 0.75);
+}
+
+.ll-screen__play {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid rgba(242, 198, 109, 0.7);
+  border-radius: 999px;
+  background: rgba(10, 14, 34, 0.7);
+  color: #fff3c4;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ll-dimmer {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+.is-dim .ll-dimmer {
+  opacity: 0.5;
+}
+
+.is-dim .ll-bulb circle:first-child {
+  opacity: 0.45;
+}
+
+.ll-bulb {
+  animation: ll-twinkle 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.5s);
+}
+
+@keyframes ll-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.ll-star {
+  animation: ll-twinkle 3.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.8s);
+}
+
+.ll-disc {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.is-playing .ll-shine {
+  animation: ll-shine 1.6s ease-in-out infinite;
+}
+
+@keyframes ll-shine {
+  0%, 100% { opacity: 0.3; transform: translateX(-3px); }
+  50% { opacity: 1; transform: translateX(10px); }
+}
+
+.ll-arm {
+  transform-box: view-box;
+  transform-origin: 86px 212px;
+  transition: transform 0.8s var(--ease-out, ease-out);
+}
+
+.is-playing .ll-arm {
+  transform: rotate(-24deg);
+}
+
+.ll-notes path {
+  animation: ll-note 3s ease-in-out infinite;
+}
+
+.ll-notes path + path {
+  animation-delay: -1.5s;
+}
+
+@keyframes ll-note {
+  0% { opacity: 0; transform: translateY(6px); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+
+.ll-plant {
+  transform-box: view-box;
+  transform-origin: 44px 350px;
+  animation: ll-sway 7s ease-in-out infinite;
+}
+
+@keyframes ll-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(1.6deg); }
+}
+
+.ll-now {
+  display: grid;
+  gap: 2px;
+}
+
+.ll-now__title {
+  margin: 0;
+  font-size: 20px;
+  color: var(--c-gold);
+}
+
+.ll-yt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--c-ice);
+  text-underline-offset: 3px;
+}
+
+.ll-controls .btn {
+  min-width: 52px;
+}
+
+.ll-shelf {
+  display: grid;
+  gap: 8px;
+}
+
+.ll-shelf h3 {
+  margin: 0;
+}
+
+.ll-records {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-height: min(460px, 60svh);
+  margin: 0;
+  padding: 10px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-radius: 16px;
+  background: linear-gradient(#3a2a2a, #2a1e1e);
+}
+
+.ll-records > li {
+  padding-bottom: 6px;
+  border-bottom: 4px solid rgba(201, 149, 86, 0.55);
+}
+
+.ll-record {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fbf3e2;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ll-record svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.25s ease;
+}
+
+.ll-record:active svg {
+  transform: translateY(-4px);
+}
+
+.ll-record[aria-pressed='true'] {
+  background: rgba(242, 198, 109, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(242, 198, 109, 0.8);
+}
+
+.ll-record__title {
+  font-size: 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.br-stage {
+  position: relative;
+  background: radial-gradient(70% 70% at 50% 50%, #4a2a5e, #1e1236);
+}
+
+.br-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.br-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+.br-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.br-bead {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.br-bead svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.br-bead.is-sel {
+  background: rgba(191, 227, 255, 0.18);
+  box-shadow: inset 0 0 0 2px rgba(191, 227, 255, 0.8);
+}
+
+.br-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.br-word {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.br-word__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.br-word__row .btn {
+  min-height: 46px;
+}
+
+.br-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+}
+
+.br-key {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  background: #fdfbf6;
+  color: #2a2430;
+  font-family: var(--f-sans);
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.br-key:disabled {
+  opacity: 0.4;
+}
+
+.br-key svg {
+  width: 36px;
+  height: 36px;
+}
+
+.br-keys--charms .br-key,
+.br-keys--round .br-key {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.br-key--colour span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.15), inset 3px 3px 0 rgba(255, 255, 255, 0.35);
+}
+
+.br-ask {
+  flex-basis: 100%;
+}
+
+.br-mine {
+  display: grid;
+  gap: 8px;
+}
+
+.br-mine h3 {
+  margin: 0;
+}
+
+.br-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.br-thumb {
+  width: 100%;
+  min-height: 64px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: radial-gradient(70% 70% at 50% 50%, #3a2250, #1a1030);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.br-thumb svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.br-thumb[aria-pressed='true'] {
+  border-color: var(--c-gold);
+  box-shadow: 0 0 14px -6px var(--c-gold);
+}
+
+.br-thumb--new {
+  align-content: center;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.is-still .ll-bulb,
+.is-still .ll-star,
+.is-still .ll-shine,
+.is-still .ll-notes path,
+.is-still .ll-plant {
+  animation: none;
+}
+
+.is-still .ll-arm,
+.is-still .ll-dimmer {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ll-bulb,
+  .ll-star,
+  .ll-shine,
+  .ll-notes path,
+  .ll-plant {
+      animation: none;
+    }
+}
+
+/* her painting: a tap target over the frame, and a soft lightbox */
+.ll-poster-btn {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.ll-poster-btn:disabled {
+  cursor: default;
+}
+
+.ll-poster-btn:focus-visible {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
+.ll-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--safe-top, 0px) + 64px) var(--page-x, 20px) 32px;
+  background: rgba(8, 5, 18, 0.86);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: ll-fade 0.5s ease both;
+}
+
+.ll-lightbox__frame {
+  margin: 0;
+  padding: 10px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #f6d68c, #c99556 50%, #8a6a2a);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 60px rgba(242, 198, 109, 0.18);
+}
+
+.ll-lightbox__frame img {
+  display: block;
+  max-width: min(84vw, 520px);
+  max-height: 72svh;
+  border: 4px solid #6a4a2a;
+}
+
+.ll-lightbox__x {
+  position: absolute;
+  top: calc(var(--safe-top, 0px) + 12px);
+  right: 12px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 243, 196, 0.4);
+  border-radius: 50%;
+  background: rgba(20, 14, 36, 0.8);
+  color: #fff3c4;
+  cursor: pointer;
+}
+
+@keyframes ll-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ll-yt-note {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ll-lightbox {
+    animation: none;
+  }
+}
