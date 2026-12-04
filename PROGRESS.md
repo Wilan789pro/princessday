@@ -4,7 +4,7 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 ## Status
 
-- **Part 0: done. Part A: done (re-confirmed in code 3 Dec: crown tucks the sunglasses, glossy lenses, left earring only, save line below + still glow, one 3-column action row). Part B: done. Part C (Realm I): shipped. Part D (Dragon Sanctuary #16–20): done and shipped. Part E (Patisserie #6–10): done and shipped. Part F (World #11–15): done, shipping.** Next: **Part G** – Starlight (21–24 + the 25th STAR), then ship, then the final report. (Part E–G spec text: search the session transcript for "PART E".)
+- **Part 0: done. Part A: done (re-confirmed in code 3 Dec: crown tucks the sunglasses, glossy lenses, left earring only, save line below + still glow, one 3-column action row). Part B: done. Part C (Realm I): shipped. Part D (Dragon Sanctuary #16–20): done and shipped. Part E (Patisserie #6–10): done and shipped. Part F (World #11–15): done and shipped.** Next: **Part G** – Starlight (21–24 + the 25th STAR), then ship, then the final report. (Part E–G spec text: search the session transcript for "PART E".)
 
 ## Ships
 
@@ -15,6 +15,9 @@ Resume from this file if the session restarts. Nothing personal lives here.
 
 | II – The Little Royal Patisserie | 4 Dec 2026 | typecheck · 243 tests · both builds · reduced-motion pass of #6/#9/#10 (focus moves, poured at once, note shown) · WebKit/iPhone 17 production preview: pre-birthday intro unchanged, dev params ignored, no gift chunks on a fresh visit, owner key → Constellation, gifts 1–10 + 16–20 open from their lazy chunks (≈ 0.27 s) and close cleanly; after a reload all Realm I/IV state plus the Grimoire dessert, the teacup and the opened surprise box are kept; Lock again re-locks; no console errors · owner code absent from dist (hash only) · personal words only in the lazy personal chunk · main chunk 153.80 kB gzip (+0.01 kB) · main 18c95d1, Actions run 47196131085 success · live: same main chunk (index-izMWEPqj.js), clean, pre-birthday intro shows |
 
+| III – The World Awaits | 4 Dec 2026 | typecheck · 257 tests · both builds · reduced-motion pass of #11/#12/#14/#15 (focus to the passport page, no slam/parallax/drop, journal autosave kept) · WebKit/iPhone 17 production preview: pre-birthday intro unchanged, dev params ignored, no gift chunks on a fresh visit, owner key → Constellation, gifts 1–20 open from their lazy chunks (≈ 0.27 s) and close cleanly; after a reload all earlier state plus the Thailand stamp, the collected dream (Dreams · 1) and the journal page are kept; Lock again re-locks; no console errors · owner code absent from dist (hash only) · personal words only in the lazy personal chunk · main chunk 153.80 kB gzip (±0) · main 4e8191e, Actions run 47261618945 success · live: same main chunk (index-Bj_KjLgK.js), clean, pre-birthday intro shows |
+
+Realm III chunks (gzip): FuturePassport 2.78 · ThailandChapter 3.72 · DreamExperiences 0.81 · TravelJournal 4.88 · NextChapter 1.73 · ExperienceArt 3.52 · StampArt 1.83 · passport + countries 2.49 · world copy 1.99 · world.css 2.73 kB.
 Realm II chunks (gzip): PatisserieDoor 2.28 · DessertAtelier 1.81 · Grimoire 1.84 · AfternoonTea 2.87 · SweetestSurprise 1.97 · DessertArt 4.98 · dessert model 2.34 · words 0.55 · patisserie.css 2.11 kB.
 Realm IV chunks (gzip): DragonEgg 1.07 · DesignDragon 2.23 · Dracarys 2.03 · DragonCompanion 2.26 · StarlitFlight 3.47 · shared dragon art + model 6.81 · dragons.css 2.84 · DragonPerch 0.37 (with the Constellation) · useDragon 0.18 kB.
 QA note: headless WebKit on this PC renders at 3–5 fps everywhere (also the Constellation and Realm I), so open/close timings in scripts are slow-motion; measured open time is 0.25–0.3 s for every gift.
