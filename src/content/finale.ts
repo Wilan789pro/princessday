@@ -9,7 +9,6 @@ export const finaleCopy = {
   skyLabel: (n: number) =>
     `Four stars join the brightest one in the middle${n ? `; ${n} of them glow warmer for the realms you visited` : ''}. Beneath it stands ${ROYAL_NAME}`,
   withDragon: (name: string) => (name ? `, with ${name} the dragon beside her` : ', with her dragon beside her'),
-  bracelet: ', wearing her bracelet',
   lanterns: ', and twenty-five lanterns rise softly into the night.',
   poster: ' Your painting rests on a little easel.',
 } as const;

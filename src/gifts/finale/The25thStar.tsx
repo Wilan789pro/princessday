@@ -14,9 +14,10 @@ import { PaperCard } from '../shared/PaperCard';
 import { usePoster } from '../shared/poster';
 import { dragonName, dragonStore, shownLook } from '../dragons/dragon';
 import { GrownDragon } from '../dragons/GrownDragon';
-import { BEAD_HEX, CORD_HEX, braceletStore, type Bead, type Bracelet } from '../lounge/bracelet';
 import '../shared/shared.css';
 import './finale.css';
+import { Glow, GlowGradient } from '../../components/Glow';
+import { ROYAL_NAME } from '../../content/royal';
 
 /** The five-star sky (100 × 120, constellation/layout) drawn small at the top of the 100 × 150 scene. */
 const SKY = { dx: 20, dy: 3, k: 0.6 };
@@ -31,34 +32,13 @@ export const FINALE_LANTERNS = Array.from({ length: 25 }, (_, i) => ({
   y: 20 + ((i * 29) % 90),
 }));
 
-/** The bracelet she has on (the one open in the studio), if it has any beads. */
-export function wornBracelet(): Bracelet | null {
-  const { list, at } = braceletStore.load();
-  const b = list[at] ?? list[0];
-  return b && b.beads.length ? b : null;
-}
-
-const beadHex = (b: Bead) => (b.k === 'colour' ? BEAD_HEX[b.c] : b.k === 'letter' ? '#f6f1ea' : b.id === 'heart' ? '#e8344e' : b.id === 'diamond' ? '#bfe9ff' : '#e1b04f');
-
-/** Her bracelet, tiny, round her wrist (arm frame): the cord and the front half of the beads. */
-export function WristBracelet({ bracelet }: { bracelet: Bracelet }) {
-  const n = Math.min(7, bracelet.beads.length);
-  return (
-    <g className="fs-wrist">
-      <ellipse rx="10" ry="3.2" fill="none" stroke={CORD_HEX[bracelet.cord]} strokeWidth="1.6" />
-      {bracelet.beads.slice(0, n).map((b, i) => {
-        const a = Math.PI * ((i + 0.5) / n);
-        return <circle key={i} cx={-Math.cos(a) * 10} cy={Math.sin(a) * 3.2} r="2.6" fill={beadHex(b)} stroke="#22172f" strokeOpacity="0.35" strokeWidth="0.6" />;
-      })}
-    </g>
-  );
-}
+/** Both names – hers and her dragon's – sit on this baseline. */
+const NAME_BASELINE = 134;
 
 /** #11 THE 25th STAR – the four realm stars join the brightest; her princess and her named dragon beneath it; lanterns rise; the last words. */
 export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
   const [look] = useState(loadAvatar);
   const [dragon] = useState(() => dragonStore.load());
-  const [bracelet] = useState(wornBracelet);
   const poster = usePoster();
   const visited = useMemo(() => new Set(loadVisited(undefined, GIFTS.map((g) => g.id))), []);
   const centre = toScene(starPosition('finale'));
@@ -79,7 +59,7 @@ export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
     onMoment?.();
   }, [onMoment]);
 
-  const label = T.skyLabel(warm) + (bracelet ? T.bracelet : '') + (dragon.hatched ? T.withDragon(dragonName(dragon)) : '') + T.lanterns + (poster ? T.poster : '');
+  const label = T.skyLabel(warm) + (dragon.hatched ? T.withDragon(dragonName(dragon)) : '') + T.lanterns + (poster ? T.poster : '');
   return (
     <div className={`gx fs ${reduced ? 'is-still' : ''}`}>
       <p className="gx__lead serif">{T.lead}</p>
@@ -100,6 +80,7 @@ export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
               <stop offset="0.55" stopColor="#ffb85a" />
               <stop offset="1" stopColor="#e0703a" />
             </radialGradient>
+            <GlowGradient id="fs-lantern-glow" colour="#ffb85a" strength={0.55} />
             <linearGradient id="fs-prism" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#ffd6f0" />
               <stop offset="0.5" stopColor="#fff3c4" />
@@ -134,7 +115,7 @@ export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
           ))}
           {outer.map(({ r, p, warm: w }, i) => (
             <g key={r.id} className={`fs-star ${w ? 'is-seen' : ''}`} style={{ ['--i' as string]: i }}>
-              <circle cx={p.x} cy={p.y} r="4.6" fill={r.colour} opacity={w ? 0.3 : 0.14} />
+              <Glow cx={p.x} cy={p.y} r={7} colour={r.colour} strength={w ? 0.75 : 0.4} />
               <path d={sparklePath(p.x, p.y, w ? 3 : 2.3)} fill={w ? '#fff8e0' : r.colour} />
             </g>
           ))}
@@ -162,7 +143,7 @@ export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
               >
                 <g>
                   <g transform={`scale(${l.s})`}>
-                    <circle r="3" fill="#ffb85a" opacity="0.18" />
+                    <circle r="3.4" fill="url(#fs-lantern-glow)" />
                     <path d="M-1.3 -1.6 H1.3 L1.6 1.4 H-1.6 Z" fill="url(#fs-lantern)" />
                   </g>
                 </g>
@@ -186,12 +167,16 @@ export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
 
           <g className="fs-her">
             <g transform={dragon.hatched ? 'translate(22 88)' : 'translate(37 88)'}>
-              <PrincessAvatar config={look} size={40} wrist={bracelet ? <WristBracelet bracelet={bracelet} /> : undefined} />
+              <PrincessAvatar config={look} size={40} />
             </g>
+            {/* her name under her, matching her dragon's name under the dragon (same style, same baseline) */}
+            <text className="fs-name" x={dragon.hatched ? 35.3 : 50.3} y={NAME_BASELINE} textAnchor="middle">
+              {ROYAL_NAME}
+            </text>
             {dragon.hatched && (
               <>
                 <GrownDragon look={shownLook(dragon)} pose="stand" proud live={!reduced} x={44} y={90} width={52} height={39} />
-                <text className="fs-name" x="70" y="134" textAnchor="middle">
+                <text className="fs-name" x="72" y={NAME_BASELINE} textAnchor="middle">
                   {dragonName(dragon)}
                 </text>
               </>

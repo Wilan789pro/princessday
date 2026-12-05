@@ -183,7 +183,24 @@
   50% { transform: skewY(-2.5deg); }
 }
 
+/* take-off: a crouch before the spring; then two strong, fast flaps */
+.gd--crouch .gd-bob {
+  transform-box: view-box;
+  transform-origin: 200px 282px;
+  animation: gd-crouch 0.45s ease-out forwards;
+}
+
+@keyframes gd-crouch {
+  to { transform: scale(1.03, 0.93); }
+}
+
+.gd--strong.gd--live .gd-flap--up,
+.gd--strong.gd--live .gd-flap--down {
+  animation-duration: 0.6s;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .gd--crouch .gd-bob,
   .gd--live .gd-breathe,
   .gd--live .gd-tail,
   .gd--live .gd-head,

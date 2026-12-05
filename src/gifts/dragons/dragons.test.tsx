@@ -186,7 +186,10 @@ describe('Star 3 – Her Dragon', () => {
     expect(html).toContain(`>${DEFAULT_DRAGON_NAME}</p>`);
     expect(html).toContain('Rename');
     expect(html).toContain(`Feed ${DEFAULT_DRAGON_NAME}`);
-    for (const t of ['Colour', 'Belly', 'Wings', 'Horns', 'Eyes', 'Pattern']) expect(html).toContain(`>${t}</button>`);
+    // two tabs only (Task 08): Look (wings, horns, eyes, pattern, name) and Colours (body, belly, wings, horns)
+    expect((html.match(/role="tab"/g) ?? []).length).toBe(2);
+    for (const t of ['Look', 'Colours']) expect(html).toContain(`>${t}</button>`);
+    for (const t of ['Wings', 'Horns', 'Eyes', 'Pattern', 'Name']) expect(html).toContain(`>${t}</p>`);
     const src = readFileSync(new URL('./DesignDragon.tsx', import.meta.url), 'utf8');
     expect(src).toMatch(/maxLength=\{NAME_MAX\}/);
     expect(src).toContain('nameAsk');

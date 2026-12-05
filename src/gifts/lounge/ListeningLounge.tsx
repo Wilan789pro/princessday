@@ -10,6 +10,7 @@ import type { GiftBodyProps } from '../registry';
 import { usePoster } from '../shared/poster';
 import '../shared/shared.css';
 import './lounge.css';
+import { GlowGradient } from '../../components/Glow';
 
 /** Sleeve colours per album – plain colours and shapes, no artwork. */
 export const SLEEVES: Record<string, { bg: string; ink: string }> = {
@@ -227,6 +228,7 @@ function Room({ look, playing, reduced, poster, label }: { look: ReturnType<type
   return (
     <svg viewBox={`0 0 ${ROOM.w} ${ROOM.h}`} role="img" aria-label={label}>
       <defs>
+        <GlowGradient id="ll-bulb-glow" colour="#ffd98a" strength={0.5} />
         <linearGradient id="ll-wall" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#2a2148" />
           <stop offset="1" stopColor="#3d2c55" />
@@ -353,7 +355,7 @@ function Room({ look, playing, reduced, poster, label }: { look: ReturnType<type
       <path d={`M0 8 ${bulbs.map((b) => `L${b.x} ${b.y}`).join(' ')} L${ROOM.w} 8`} fill="none" stroke="#1a1420" strokeWidth="1" />
       {bulbs.map((b, i) => (
         <g key={i} className="ll-bulb" style={{ ['--i' as string]: i % 5 }}>
-          <circle cx={b.x} cy={b.y + 4} r="7" fill="#ffd98a" opacity="0.18" />
+          <circle cx={b.x} cy={b.y + 4} r="8" fill="url(#ll-bulb-glow)" />
           <circle cx={b.x} cy={b.y + 4} r="2.8" fill={['#ffd98a', '#f4a6c0', '#bfe3ff', '#fff3c4', '#c9a8f4'][i % 5]} />
         </g>
       ))}

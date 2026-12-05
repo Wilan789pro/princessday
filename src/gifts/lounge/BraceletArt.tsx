@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { sparklePath } from '../../avatar/parts';
 import { FONTS } from '../shared/canvas';
 import { BEAD_HEX, CORD_HEX, type Bead, type Bracelet, type CharmId } from './bracelet';
+import { Glow } from '../../components/Glow';
 
 /** Her dragon's colours, for the dragon charm (her saved dragon, if hatched). */
 export interface CharmDragon {
@@ -51,7 +52,7 @@ export function CharmIcon({ id, dragon = LILAC_DRAGON }: { id: CharmId; dragon?:
     case 'lantern':
       return (
         <g {...s} stroke="#8a4a1a">
-          <circle r="9" fill="#ffcf7a" opacity="0.3" stroke="none" />
+          <Glow r={11} colour="#ffcf7a" strength={0.6} />
           <path d="M-5.4 -7 Q0 -9.4 5.4 -7 L7 5 Q0 8 -7 5 Z" fill="#ffb85a" />
           <path d="M-2.6 -8 L-3.2 6.4 M2.6 -8 L3.2 6.4" fill="none" strokeOpacity="0.5" />
           <ellipse cy="3" rx="1.6" ry="2.4" fill="#fff3c4" stroke="none" />

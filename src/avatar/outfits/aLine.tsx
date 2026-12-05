@@ -1,5 +1,5 @@
 import { shade, type OutfitArt } from '../parts';
-import { GownPrint, HemDiamonds, HemSparkles, SkirtStars } from './gownDetails';
+import { GownPrint, HemSparkles, JewelBand, SkirtStars, along } from './gownDetails';
 
 const STARS = [
   [80, 236, 0.9],
@@ -11,12 +11,18 @@ const STARS = [
 ] as const;
 
 const HEM = [
-  [56, 283],
-  [78, 287],
-  [100, 289],
-  [122, 287],
-  [144, 283],
+  [55, 285.5],
+  [70, 288.5],
+  [85, 290.3],
+  [100, 291],
+  [115, 290.3],
+  [130, 288.5],
+  [145, 285.5],
 ] as const;
+
+/** The jewelled band: along the scoop neckline and the sash (clear of the bow). */
+const NECK = along([78, 165.5], [100, 193], [122, 165.5], 9, 0.06, 0.94);
+const WAIST = along([73, 205.5], [100, 211.5], [127, 205.5], 11, 0.04, 0.96).filter(([x]) => x < 109 || x > 127);
 
 /** A-line: a scoop neckline, a sash at the natural waist and a softer, mid-volume skirt. */
 export const aLine: OutfitArt = {
@@ -42,9 +48,8 @@ export const aLine: OutfitArt = {
         <path d="M80 210 L64 284" stroke={light} strokeOpacity="0.35" strokeWidth="1.4" fill="none" />
         <path d="M52 284 Q100 294 148 284 L147 289 Q100 299 53 289 Z" fill={deep} />
         <SkirtStars gown={gown} points={STARS} />
-        <GownPrint on={print} shapes={['M74 204 Q100 210 126 204 L148 284 Q100 294 52 284 Z']} />
+        <GownPrint on={print} bottom={10} shapes={['M74 204 Q100 210 126 204 L148 284 Q100 294 52 284 Z']} />
         <HemSparkles on={sparkleHem} points={HEM} />
-        <HemDiamonds on={diamondHem} points={HEM} />
         {/* bodice with a scoop neckline */}
         <path
           d="M66 172 Q70 166 78 165 Q100 192 122 165 Q130 166 134 172 L127 206 Q100 212 73 206 Z"
@@ -54,13 +59,14 @@ export const aLine: OutfitArt = {
           strokeWidth="1.2"
           strokeLinejoin="round"
         />
-        <GownPrint on={print} shapes={['M66 172 Q70 166 78 165 Q100 192 122 165 Q130 166 134 172 L127 206 Q100 212 73 206 Z']} />
+        <GownPrint on={print} top={5} bottom={4} shapes={['M66 172 Q70 166 78 165 Q100 192 122 165 Q130 166 134 172 L127 206 Q100 212 73 206 Z']} />
         <path d="M78 165 Q100 192 122 165" stroke={gown.trim} strokeOpacity="0.85" strokeWidth="1.4" fill="none" />
         <path d="M84 186 Q90 194 88 204 M116 186 Q110 194 112 204" stroke={deep} strokeOpacity="0.3" strokeWidth="1.1" fill="none" />
         {/* sash with a small bow at her side */}
         <path d="M73 202 Q100 208 127 202 L127 209 Q100 215 73 209 Z" fill={gown.trim} />
         <path d="M118 206 L111 199 L111 213 Z M118 206 L125 199 L125 213 Z" fill={gown.trim} stroke={deep} strokeOpacity="0.4" strokeWidth="0.7" />
         <circle cx="118" cy="206" r="2" fill={shade(gown.trim, -0.15)} />
+        <JewelBand on={diamondHem} neck={NECK} waist={WAIST} />
       </g>
     );
   },

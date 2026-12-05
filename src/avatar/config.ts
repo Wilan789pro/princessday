@@ -44,7 +44,7 @@ export interface AvatarConfig {
   colour: GownColourId;
   /** A few glints along a gown's hem. */
   sparkleHem: boolean;
-  /** Little brilliant-cut diamonds along a gown's hem. */
+  /** "Diamonds": a jewelled band of brilliants along a gown's neckline and waist (the key keeps its first name). */
   diamondHem: boolean;
   /** Hearts & diamonds print (on her own style: the top). */
   print: PrintId;
@@ -65,7 +65,7 @@ export interface AvatarConfig {
   /** A tiny diamond cheek gem or a heart beauty mark. */
   cheek: CheekId;
   // accessories
-  /** Her signature sunglasses, pushed up on her head. */
+  /** Her signature sunglasses: pushed up on her head, or folded and hooked on her neckline when a crown is worn. */
   sunglasses: boolean;
   earrings: EarringId;
   necklace: NecklaceId;

@@ -243,7 +243,7 @@
 /* lanterns move with CSS transforms (user-space px), so lighting one floats it up from the water */
 .ln-lantern,
 .ln-refl {
-  transition: transform 6.5s cubic-bezier(0.32, 0, 0.3, 1) var(--d, 0s);
+  transition: transform 6.5s cubic-bezier(0.32, 0, 0.3, 1) var(--d, 0s), opacity 6.5s ease var(--d, 0s);
 }
 
 .ln-lantern__paper {
@@ -838,27 +838,145 @@
   opacity: 0.55;
 }
 
-.fl-pair {
-  position: absolute;
-  left: 2%;
-  top: 16%;
-  width: 78%;
-  will-change: transform;
+/* the pair lives inside the world svg (scene units), so it stands exactly on the hill and the shore */
+.fl-world {
+  touch-action: manipulation;
 }
 
-.fl-bob svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.is-flying .fl-bob {
+.fl-bob {
+  transform-box: view-box;
   animation: fl-bob 3.2s ease-in-out infinite;
 }
 
 @keyframes fl-bob {
-  0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50% { transform: translateY(-4%) rotate(1.5deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.fl-hill {
+  fill: color-mix(in srgb, #3f6a4a 70%, var(--fl-ground));
+}
+
+.fl-grass {
+  fill: none;
+  stroke: color-mix(in srgb, #7fb27a 70%, var(--fl-rim));
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+/* take-off and landing: a soft dust-and-sparkle puff under the feet */
+.fl-puff circle {
+  fill: #f6e7d2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fl-puff 1.2s ease-out forwards;
+}
+
+.fl-puff__spark {
+  fill: #ffe3a1;
+  opacity: 0;
+  animation: fl-puff-spark 1.2s ease-out forwards;
+}
+
+@keyframes fl-puff {
+  0% { opacity: 0.75; transform: translate(0, 0) scale(0.4); }
+  100% { opacity: 0; transform: translate(var(--dx), -10px) scale(1.5); }
+}
+
+@keyframes fl-puff-spark {
+  0% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 0; transform: translate(var(--dx), -26px); }
+}
+
+/* tap to breathe fire: a warm streak along the arc, then sparkles where it lands */
+.fl-fire path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 70 var(--len);
+  stroke-dashoffset: 70;
+  animation: fl-fire 0.5s ease-in forwards;
+}
+
+.fl-fire__outer {
+  stroke: #ff7a2e;
+  stroke-width: 16;
+  opacity: 0.9;
+}
+
+.fl-fire__inner {
+  stroke: #ffe27a;
+  stroke-width: 7;
+}
+
+@keyframes fl-fire {
+  to { stroke-dashoffset: calc(var(--len) * -1 + 10); }
+}
+
+.fl-fire__land {
+  opacity: 0;
+  animation: fl-land 0.8s ease-out 0.42s forwards;
+}
+
+.fl-fire__glow {
+  fill: #ffb347;
+  opacity: 0.6;
+}
+
+.fl-fire__spark {
+  fill: #ffe9a8;
+  transform: rotate(var(--a)) translateY(-4px);
+  animation: fl-spark 0.8s ease-out 0.42s forwards;
+}
+
+@keyframes fl-land {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes fl-spark {
+  to { transform: rotate(var(--a)) translateY(-18px) scale(0.6); }
+}
+
+.fl-hint {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  font-size: 15px;
+  white-space: nowrap;
+  color: #fff8e8;
+  background: rgba(8, 12, 32, 0.62);
+  pointer-events: none;
+  animation: fl-cap 0.8s ease both;
+}
+
+/* reduced motion: a tap leaves a small warm glow (it simply fades) */
+.fl-warm {
+  pointer-events: none;
+  animation: fl-warm 1.6s ease-out forwards;
+}
+
+@keyframes fl-warm {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* gentle water: soft arcs that drift and shimmer */
+.fx-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fx-ripple 4.5s ease-in-out infinite;
+}
+
+@keyframes fx-ripple {
+  0%, 100% { transform: translateX(-3px) scaleX(0.92); }
+  50% { transform: translateX(3px) scaleX(1.06); }
 }
 
 .fl-caption {
@@ -888,7 +1006,7 @@
 .fl-go {
   position: absolute;
   left: 50%;
-  bottom: 12%;
+  top: 9%;
   transform: translateX(-50%);
   min-height: 48px;
 }
@@ -933,8 +1051,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-flying .fl-bob,
-  .fl-caption {
+  .fl-bob,
+  .fl-caption,
+  .fx-ripple {
     animation: none;
   }
 }

@@ -64,7 +64,11 @@ export const designCopy = {
   hatching: 'Crack… crack…',
   hello: 'Hello, little one!',
   intro: 'Shape your dragon – every change is kept as you go.',
-  tabs: { body: 'Colour', belly: 'Belly', wings: 'Wings', membrane: 'Wing colour', horns: 'Horns', accent: 'Horn colour', eyes: 'Eyes', pattern: 'Pattern' },
+  /** Two tabs (one row each on a phone): her dragon's look, and its colours. */
+  groups: { look: 'Look', colours: 'Colours' },
+  /** Row labels: Look → wings, horns, eyes, pattern, name; Colours → body, belly, wings, horns. */
+  tabs: { body: 'Body', belly: 'Belly', wings: 'Wings', membrane: 'Wings', horns: 'Horns', accent: 'Horns', eyes: 'Eyes', pattern: 'Pattern' },
+  nameRow: 'Name',
   /** What each colour tab colours (for accessible names). */
   colourOf: { body: 'scales', belly: 'belly', membrane: 'wings', accent: 'horns and crown' } as Record<string, string>,
   auto: 'Matches',
@@ -147,7 +151,8 @@ export const flightCopy = {
   skip: 'Skip to landing',
   lake: 'Home – a moonlit lake',
   landed: (n: string) => `Home, by the moonlit lake. ${n} folds its great wings beside you.`,
-  scene: (n: string) => `${ROYAL_NAME} riding ${n} over the world, from dawn to a moonlit night`,
-  panorama: 'Scroll sideways to fly over the world.',
+  scene: (n: string) => `${ROYAL_NAME} riding ${n} over the world, from a grassy hill at dusk to a moonlit night`,
+  fireHint: 'Tap the sky to breathe fire 🔥',
+  panorama: 'Scroll sideways to fly over the world. Tap the sky for a little warm glow.',
   panoramaLabel: (n: string, places: string) => `A panorama of the flight with ${n}: ${places}, then home to a moonlit lake`,
 } as const;

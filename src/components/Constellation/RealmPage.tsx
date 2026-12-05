@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactElement } from 'react';
 import { giftCopy, giftsInRealm, type Gift as GiftT, type Realm, type RealmId } from '../../content/gifts';
 import { NUMERALS, giftDone, giftUnlocked, type Journey } from '../../constellation/journey';
 import { pauseSky } from '../../utils/skyPause';
+import { Glow } from '../Glow';
 
 const GIFT_ICON: Record<string, LucideIcon> = {
   'royal-cake': Cake,
@@ -187,7 +188,7 @@ function RealmScene({ id }: { id: RealmId }): ReactElement {
             return <circle key={i} className="realm-twinkle" style={{ animationDelay: `${-i * 0.5}s` }} cx={x} cy={y + 6} r="4" fill={['#fff3c4', '#f4a6c0', '#a8dfff', '#c9a8f4'][i % 4]} />;
           })}
           {/* a record, a lamp's glow */}
-          <circle cx="300" cy="190" r="70" fill="#c9a8f4" opacity="0.08" />
+          <Glow cx={300} cy={190} r={80} colour="#c9a8f4" strength={0.2} />
           <circle cx="110" cy="200" r="46" fill="#0d0a18" stroke="#3b2f55" strokeWidth="2" />
           <circle cx="110" cy="200" r="30" fill="none" stroke="#2a2340" strokeWidth="1" />
           <circle cx="110" cy="200" r="10" fill="#c9a8f4" />

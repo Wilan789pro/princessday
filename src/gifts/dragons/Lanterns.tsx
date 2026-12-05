@@ -7,6 +7,7 @@ import { lanternCopy as T } from '../../content/dragons';
 import type { GiftBodyProps } from '../registry';
 import { dragonName, dragonStore, shownLook } from './dragon';
 import { GrownDragon, MOUTH } from './GrownDragon';
+import { Ripples } from './Ripples';
 import '../shared/shared.css';
 import './dragons.css';
 
@@ -157,11 +158,7 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
           <rect y={HORIZON} width={W} height={H - HORIZON} fill="url(#ln-water)" />
           <g clipPath="url(#ln-water-clip)">
             {/* the moon's path on the water */}
-            <g className="ln-glints" fill="#fff3c4">
-              {[0, 1, 2, 3, 4, 5].map((k) => (
-                <rect key={k} x={302 - k * 2 - (k % 2) * 6} y={HORIZON + 10 + k * 13} width={10 + (k % 3) * 8} height="1.4" rx="0.7" opacity={0.42 - k * 0.05} style={{ ['--i' as string]: k } as CSSProperties} />
-              ))}
-            </g>
+            <Ripples at={[300, HORIZON + 14]} spread={0.8} />
             {/* reflections of the lit lanterns (mirrored about the shore line, stretched by the water) */}
             {LANTERNS.map((l, i) => {
               const on = i < lit;
@@ -174,25 +171,9 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
               );
             })}
             {finale && <rect className="ln-warm-water" y={HORIZON} width={W} height={H - HORIZON} fill="url(#ln-warm)" />}
-            {/* still-water lines */}
-            {[0, 1, 2, 3, 4].map((k) => (
-              <path key={k} d={`M${20 + k * 50} ${HORIZON + 24 + k * 34} h${60 + (k % 2) * 40}`} stroke="#a8b8ff" strokeOpacity="0.12" strokeWidth="1" strokeLinecap="round" />
-            ))}
-          </g>
-
-          {/* her grown dragon, circling above the lake; each breath is a soft flame towards the water */}
-          <g className="ln-dragon">
-            <GrownDragon look={dragon} pose="fly" proud live={!reduced} x={-14} y={96} width={230} height={142}>
-              {breath > 0 && !all && (
-                <g key={breath} transform={`translate(${MOUTH.flyProud[0]} ${MOUTH.flyProud[1]}) rotate(30)`}>
-                  <g className="ln-flame">
-                    <path d="M0 0 C24 -4 48 -18 92 -14 C76 -6 82 0 102 3 C78 11 58 18 34 10 C20 6 10 3 0 0 Z" fill="#f2843c" opacity="0.85" />
-                    <path d="M4 0 C22 -3 42 -11 74 -8 C62 -3 66 1 82 3 C62 8 46 12 28 6 C18 4 10 2 4 0 Z" fill="#ffbf5c" />
-                    <path d="M8 0 C20 -2 34 -5 52 -4 C44 0 46 2 58 2 C44 6 32 6 20 3 C14 2 10 1 8 0 Z" fill="#fff3c4" />
-                  </g>
-                </g>
-              )}
-            </GrownDragon>
+            {/* the lake's own soft ripples */}
+            <Ripples at={[80, HORIZON + 60]} spread={1.3} colour="#a8b8ff" />
+            <Ripples at={[200, HORIZON + 130]} spread={1.6} colour="#a8b8ff" />
           </g>
 
           {/* the 25 lanterns: resting on the water, then lit and floating up */}
@@ -203,7 +184,7 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
               <g
                 key={i}
                 className={`ln-lantern ${on ? 'is-lit' : ''}`}
-                style={{ transform: `translate(${on ? l.x : l.wx}px, ${on ? l.y : l.wy}px)`, ['--d' as string]: `${0.7 + k * 0.32}s`, ['--i' as string]: i } as CSSProperties}
+                style={{ transform: `translate(${on ? l.x : l.wx}px, ${on ? l.y : l.wy}px)`, opacity: on ? Math.round((0.5 + (l.y / HORIZON) * 0.5) * 100) / 100 : 1, ['--d' as string]: `${0.7 + k * 0.32}s`, ['--i' as string]: i } as CSSProperties}
               >
                 <g className="ln-lantern__bob">
                   <g transform={`scale(${on ? l.s : l.s * 0.7})`}>
@@ -217,6 +198,21 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
               </g>
             );
           })}
+
+          {/* her grown dragon, always in front of the lanterns (they rise behind it); no saddle – she is in her boat */}
+          <g className="ln-dragon">
+            <GrownDragon look={dragon} pose="fly" proud saddle={false} live={!reduced} x={-14} y={96} width={230} height={142}>
+              {breath > 0 && !all && (
+                <g key={breath} transform={`translate(${MOUTH.flyProud[0]} ${MOUTH.flyProud[1]}) rotate(30)`}>
+                  <g className="ln-flame">
+                    <path d="M0 0 C24 -4 48 -18 92 -14 C76 -6 82 0 102 3 C78 11 58 18 34 10 C20 6 10 3 0 0 Z" fill="#f2843c" opacity="0.85" />
+                    <path d="M4 0 C22 -3 42 -11 74 -8 C62 -3 66 1 82 3 C62 8 46 12 28 6 C18 4 10 2 4 0 Z" fill="#ffbf5c" />
+                    <path d="M8 0 C20 -2 34 -5 52 -4 C44 0 46 2 58 2 C44 6 32 6 20 3 C14 2 10 1 8 0 Z" fill="#fff3c4" />
+                  </g>
+                </g>
+              )}
+            </GrownDragon>
+          </g>
 
           {/* her boat: her princess sits inside, her dragon perched on the bow */}
           <g className="ln-boat">

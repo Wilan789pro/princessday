@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { Glow } from '../../components/Glow';
 
 /*
  * THE FLIGHT – eight landmarks, drawn here as original silhouettes (no photos,
@@ -160,7 +161,7 @@ function Liberty(): ReactElement {
       <path className="fl-sil" d="M5 -172 L15 -222 L22 -220 L13 -170 Z" />
       <rect className="fl-sil" x="-20" y="-150" width="9" height="15" rx="1" transform="rotate(-12 -15 -142)" />
       <path d="M18 -224 C12 -232 16 -240 19 -246 C22 -240 27 -233 20 -224 Z" fill="#ffbf5c" />
-      <circle cx="19" cy="-234" r="12" fill="#ffcf7a" opacity="0.25" />
+      <Glow cx={19} cy={-234} r={16} colour="#ffcf7a" strength={0.6} />
       <path {...rim} d="M-22 -60 H22 M-22 -40 H22" opacity="0.4" />
     </g>
   );

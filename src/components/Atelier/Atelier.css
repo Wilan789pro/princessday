@@ -208,15 +208,20 @@
   border-radius: 10px;
 }
 
+/* captions read in full: a two-word name wraps onto a second line instead of being cut ("Sparkle hem" at 360 px) */
 .atl-opt__caption {
   max-width: 100%;
   font-size: 11px;
   line-height: 1.2;
   color: var(--text-dim);
   text-align: center;
-  white-space: nowrap;
+  overflow-wrap: normal;
+  hyphens: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .atl-opt[aria-pressed='true'] .atl-opt__caption {

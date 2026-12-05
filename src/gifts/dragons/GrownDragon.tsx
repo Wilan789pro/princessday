@@ -268,6 +268,8 @@ interface Skeleton {
 }
 
 const SK = {
+  /** folded along her back, at rest (a rider can sit in front of it) */
+  fold: { e: [-42, -8], w: [-8, -58], tips: [[-60, -68], [-108, -54], [-140, -30], [-130, -4]], root: [-92, 8] },
   stand: { e: [-34, -52], w: [-6, -124], tips: [[-66, -142], [-120, -106], [-142, -48], [-124, 6]], root: [-74, 26] },
   proud: { e: [-46, -42], w: [-40, -116], tips: [[-110, -142], [-166, -94], [-182, -32], [-150, 20]], root: [-80, 26] },
   up: { e: [-22, -52], w: [6, -120], tips: [[-46, -152], [-104, -144], [-148, -104], [-160, -52]], root: [-92, 4] },
@@ -275,7 +277,7 @@ const SK = {
 } satisfies Record<string, Skeleton>;
 type WingPos = keyof typeof SK;
 
-const FAIRY_AT: Record<WingPos, string> = { stand: '', proud: 'rotate(-16) scale(1.06)', up: 'rotate(10)', down: 'scale(1 -0.8) rotate(14)' };
+const FAIRY_AT: Record<WingPos, string> = { fold: 'rotate(34) scale(0.72 0.6)', stand: '', proud: 'rotate(-16) scale(1.06)', up: 'rotate(10)', down: '' };
 
 const lerp = (a: Pt, b: Pt, t: number): [number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -309,14 +311,39 @@ function ClassicWing({ sk, p, far, gid }: { sk: Skeleton; p: DragonPalette; far:
           <path d={`M${pt(w)} L${pt(lerp(w, t, 0.96))}`} stroke={bone} strokeWidth="2.2" strokeLinecap="round" />
         </g>
       ))}
-      {/* the arm: shoulder → elbow → wrist */}
-      <path d={`M0 0 L${pt(e)} L${pt(w)}`} fill="none" stroke={p.body.shade} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-      <path d={`M0 0 L${pt(e)} L${pt(w)}`} fill="none" stroke={bone} strokeWidth="8.6" strokeLinecap="round" strokeLinejoin="round" />
-      {!far && <path d={`M${pt(lerp([0, 0], e, 0.2))} L${pt(e)} L${pt(lerp(e, w, 0.8))}`} fill="none" stroke={p.body.light} strokeWidth="2" strokeLinecap="round" opacity="0.6" />}
-      <circle cx={e[0]} cy={e[1]} r="5.4" fill={bone} stroke={p.body.shade} strokeWidth="1.6" />
-      <circle cx={w[0]} cy={w[1]} r="5" fill={bone} stroke={p.body.shade} strokeWidth="1.6" />
+      {/* the arm: one slim bone, thick at the shoulder, thinner to the wrist, with a joint at the elbow */}
+      <ArmBone sk={sk} p={p} far={far} />
       {/* the thumb claw at the wrist */}
       <path d="M0 0 C4 -6 10 -8 14 -6 C10 -4 6 0 4 4 Z" transform={`translate(${pt(w)}) rotate(${r1(angle(e, w) + 90)})`} fill={p.horn.base} stroke={p.horn.shade} strokeWidth="1" />
+    </g>
+  );
+}
+
+/** The wing's arm: a slim, tapering bone (shoulder → elbow → wrist) with a joint bump at the elbow. */
+function ArmBone({ sk, p, far }: { sk: Skeleton; p: DragonPalette; far: boolean }): ReactElement {
+  const { e, w } = sk;
+  const O: Pt = [0, 0];
+  // a gentle bow on each bone, so it reads as an arm, not a plank
+  const bow = (a: Pt, b: Pt, k: number): [Pt, Pt] => {
+    const n: Pt = [-(b[1] - a[1]) * k, (b[0] - a[0]) * k];
+    const c1 = lerp(a, b, 0.33);
+    const c2 = lerp(a, b, 0.66);
+    return [[c1[0] + n[0], c1[1] + n[1]], [c2[0] + n[0], c2[1] + n[1]]];
+  };
+  const [a1, a2] = bow(O, e, 0.06);
+  const [b1, b2] = bow(e, w, -0.05);
+  const segs: Seg[] = [
+    [O, a1, a2, e],
+    [e, b1, b2, w],
+  ];
+  const width: Width = (t) => (t < 0.5 ? 10.5 - t * 2 * 3.5 : 7 - (t - 0.5) * 2 * 2.8);
+  const bone = far ? p.body.deep : p.body.base;
+  return (
+    <g>
+      <path d={tube(segs, width)} fill={bone} stroke={p.body.shade} strokeWidth="1.8" strokeLinejoin="round" />
+      {!far && <path d={`M${pt(lerp(O, e, 0.15))} C${pt(a1)} ${pt(a2)} ${pt(lerp(O, e, 0.92))}`} fill="none" stroke={p.body.light} strokeWidth="1.6" strokeLinecap="round" opacity="0.55" />}
+      <circle cx={e[0]} cy={e[1]} r="4.6" fill={bone} stroke={p.body.shade} strokeWidth="1.5" />
+      <circle cx={w[0]} cy={w[1]} r="3.2" fill={bone} stroke={p.body.shade} strokeWidth="1.4" />
     </g>
   );
 }
@@ -356,28 +383,28 @@ function FeatheredWing({ sk, p, far }: { sk: Skeleton; p: DragonPalette; far: bo
   const m = p.membrane;
   const line = m.shade;
   const along = (k: number): [number, number] => (k < 0.5 ? lerp([0, 0], e, k * 2) : lerp(e, w, (k - 0.5) * 2));
-  // primaries: bases along the hand (from the wrist out a little), aiming at the leading tip … tips[1]
-  const primaries = Array.from({ length: 6 }, (_, i) => {
-    const k = i / 5;
-    const at = lerp(w, tips[0], 0.18 * (1 - k));
+  // row 1 – five long primaries from the hand to the wingtip
+  const primaries = Array.from({ length: 4 }, (_, i) => {
+    const k = i / 3;
+    const at = lerp(w, tips[0], 0.1 * (1 - k));
     const target = lerp(tips[0], tips[1], k);
-    return { at, a: angle(at, target), L: dist(at, target), w: 24 };
+    return { at, a: angle(at, target), L: dist(at, target) + 10, w: 24 };
   });
-  // secondaries: from the wrist back along the arm to the shoulder, aiming at the trailing edge
-  const secondaries = Array.from({ length: 9 }, (_, i) => {
-    const k = (i + 0.5) / 9;
-    const at = along(1 - k * 0.92);
+  // row 2 – six secondaries from the forearm to a gently scalloped trailing edge
+  const secondaries = Array.from({ length: 5 }, (_, i) => {
+    const k = (i + 0.5) / 5;
+    const at = along(1 - k * 0.9);
     const target = trailing(sk, k);
-    return { at, a: angle(at, target), L: dist(at, target) + 4, w: 26 };
+    return { at, a: angle(at, target), L: dist(at, target) + 8, w: 28 };
   });
-  const coverts = (n: number, frac: number, wd: number) =>
-    Array.from({ length: n }, (_, i) => {
-      const k = (i + 0.5) / n;
-      const at = along(1 - k * 0.92);
-      const target = trailing(sk, Math.min(1, k * 1.05));
-      return { at, a: angle(at, target), L: dist(at, target) * frac, w: wd };
-    });
-  const fills = far ? [m.deep, m.deep, m.base, p.body.deep] : [m.deep, m.base, m.light, p.body.light];
+  // row 3 – one row of soft coverts that hides the arm bone
+  const coverts = Array.from({ length: 5 }, (_, i) => {
+    const k = (i + 0.5) / 5;
+    const at = along(1 - k * 0.94);
+    const target = trailing(sk, Math.min(1, k * 1.05));
+    return { at, a: angle(at, target), L: dist(at, target) * 0.36, w: 26 };
+  });
+  const fills = far ? [m.deep, m.deep, p.body.deep] : [m.deep, m.base, p.body.light];
   return (
     <g>
       {primaries.reverse().map((f, i) => (
@@ -386,21 +413,28 @@ function FeatheredWing({ sk, p, far }: { sk: Skeleton; p: DragonPalette; far: bo
       {secondaries.map((f, i) => (
         <Feather key={`s${i}`} {...f} fill={fills[1]} line={line} />
       ))}
-      {coverts(8, 0.55, 24).map((f, i) => (
+      <ArmBone sk={sk} p={p} far={far} />
+      {coverts.map((f, i) => (
         <Feather key={`c${i}`} {...f} fill={fills[2]} line={line} />
       ))}
-      {coverts(7, 0.3, 20).map((f, i) => (
-        <Feather key={`d${i}`} {...f} fill={fills[3]} line={line} />
-      ))}
-      {/* the leading edge of the arm, in her body colour */}
-      <path d={`M0 0 L${pt(e)} L${pt(w)}`} fill="none" stroke={p.body.shade} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-      <path d={`M0 0 L${pt(e)} L${pt(w)}`} fill="none" stroke={far ? p.body.deep : p.body.base} strokeWidth="7.6" strokeLinecap="round" strokeLinejoin="round" />
     </g>
   );
 }
 
-function FairyWing({ p, far }: { p: DragonPalette; far: boolean }): ReactElement {
+function FairyWing({ p, far, down = false }: { p: DragonPalette; far: boolean; down?: boolean }): ReactElement {
   const m = p.membrane;
+  if (down)
+    // the down-stroke: both petals swept down and back, the upper one foreshortened, the lower one hanging
+    return (
+      <g opacity={far ? 0.8 : 0.92}>
+        <path d="M0 0 C-36 -16 -112 -12 -142 16 C-162 40 -78 42 0 0 Z" fill={far ? m.base : m.light} stroke={m.shade} strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M0 6 C-18 34 -54 96 -86 112 C-112 122 -98 60 0 6 Z" fill={far ? m.deep : m.base} fillOpacity="0.85" stroke={m.shade} strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M-8 2 C-48 -4 -104 0 -134 16 M-6 10 C-30 44 -56 84 -82 104" fill="none" stroke={m.shade} strokeWidth="1.4" opacity="0.6" />
+        <circle cx="-110" cy="14" r="6" fill={p.body.base} opacity="0.6" />
+        <circle cx="-76" cy="92" r="5" fill={p.body.base} opacity="0.55" />
+        <path d={sparklePath(-70, 6, 6)} fill="#fff" opacity="0.8" />
+      </g>
+    );
   return (
     <g opacity={far ? 0.8 : 0.92}>
       <path d="M0 0 C-10 -70 -70 -140 -124 -112 C-160 -92 -100 -30 0 0 Z" fill={far ? m.base : m.light} stroke={m.shade} strokeWidth="2.2" strokeLinejoin="round" />
@@ -416,8 +450,8 @@ function FairyWing({ p, far }: { p: DragonPalette; far: boolean }): ReactElement
 function Wing({ look, p, pos, far = false, gid }: { look: DragonLook; p: DragonPalette; pos: WingPos; far?: boolean; gid: string }): ReactElement {
   if (look.wings === 'fairy')
     return (
-      <g transform={FAIRY_AT[pos]}>
-        <FairyWing p={p} far={far} />
+      <g transform={FAIRY_AT[pos] || undefined}>
+        <FairyWing p={p} far={far} down={pos === 'down'} />
       </g>
     );
   if (look.wings === 'feathered') return <FeatheredWing sk={SK[pos]} p={p} far={far} />;
@@ -475,7 +509,7 @@ const STAND = {
   plates: 'M278 176 L262 180 M284 198 L265 198 M280 218 L260 214 M266 236 L250 228 M244 248 L234 238 M218 252 L212 241 M190 253 L188 243 M164 251 L166 242',
   neck: [[[252, 182], [278, 146], [224, 114], [250, 78]]] as Seg[],
   neckProud: [[[252, 182], [282, 142], [222, 100], [246, 58]]] as Seg[],
-  neckW: taper(50, 30),
+  neckW: taper(70, 30, 1.7),
   head: { at: [250, 78] as Pt, r: -6, k: 0.96 },
   headProud: { at: [246, 58] as Pt, r: -18, k: 0.96 },
   tail: [
@@ -506,7 +540,7 @@ const FLY = {
   plates: 'M312 150 L304 142 M294 162 L288 152 M272 170 L268 159 M248 175 L246 164 M222 177 L222 166 M196 176 L198 166 M174 171 L178 162',
   neck: [[[300, 126], [328, 110], [322, 86], [348, 74]]] as Seg[],
   neckProud: [[[300, 126], [330, 106], [320, 76], [344, 60]]] as Seg[],
-  neckW: taper(46, 28),
+  neckW: taper(62, 28, 1.7),
   head: { at: [348, 74] as Pt, r: 4, k: 0.9 },
   headProud: { at: [344, 60] as Pt, r: -10, k: 0.9 },
   tail: [
@@ -541,10 +575,44 @@ function mouthAt(g: { head: { at: Pt; r: number; k: number } }, proud: boolean, 
 
 /** Where the mouth is, per pose (for flames); the proud flying head is raised. */
 export const MOUTH = { stand: mouthAt(STAND, false, STAND), fly: mouthAt(FLY, false, FLY), flyProud: mouthAt(FLY, true, FLY), standProud: mouthAt(STAND, true, STAND) };
-/** Where a rider's hips sit when flying (on the saddle at the base of the neck). */
-export const SEAT = [272, 104] as const;
-/** The saddle's front handle, where her hand rests. */
-export const POMMEL = [287, 97] as const;
+/** Where a rider's hips sit (on the saddle at the base of the neck): flying, and standing on the ground. */
+export const SEAT = [268, 102] as const;
+export const STAND_SEAT = [206, 146] as const;
+/** How the saddle sits on the back (degrees). */
+const SADDLE_TILT = { fly: -4, stand: -8 } as const;
+/** ❤️💎 Princess Prism 💎❤️™ in the saddle: her size (avatar units → dragon units), a slight forward lean and her front arm reaching to the handle. */
+export const RIDER = { scale: 0.46, lean: 9, reach: 54 } as const;
+
+/** Where her front hand ends up (avatar shoulder 131,168, hand 135,227; hips 100,245), in dragon units from the seat. */
+export function riderHand(): [number, number] {
+  const rr = (-RIDER.reach * Math.PI) / 180;
+  const hx = 131 + 4 * Math.cos(rr) - 59 * Math.sin(rr);
+  const hy = 168 + 4 * Math.sin(rr) + 59 * Math.cos(rr);
+  const l = (RIDER.lean * Math.PI) / 180;
+  const [dx, dy] = [hx - 100, hy - 245];
+  return [r1((dx * Math.cos(l) - dy * Math.sin(l)) * RIDER.scale), r1((dx * Math.sin(l) + dy * Math.cos(l)) * RIDER.scale)];
+}
+
+/** The saddle, drawn round the seat: the back part (behind her) and the front lip over her lap, with a handle under her hand. */
+function Saddle({ at, tilt, p, part }: { at: Pt; tilt: number; p: DragonPalette; part: 'back' | 'front' }): ReactElement {
+  const [hx, hy] = riderHand();
+  return (
+    <g transform={`translate(${pt(at)}) rotate(${tilt})`}>
+      {part === 'back' ? (
+        <>
+          <path d="M-38 -2 C-20 -17 18 -17 40 -5 L42 16 C16 27 -16 27 -40 18 Z" fill="#7b2d4a" stroke={p.crown.base} strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M-36 13 C-14 21 16 21 40 11" fill="none" stroke={p.crown.base} strokeWidth="1.5" strokeDasharray="2 4" />
+          {/* the handle she holds, right under her hand */}
+          <g transform={`translate(${hx} ${hy + 3})`}>
+            <path d="M-4 10 C-6 0 -2 -6 4 -5 C8 -3 7 4 4 10 Z" fill={p.crown.base} stroke={p.crown.shade} strokeWidth="1.2" />
+          </g>
+        </>
+      ) : (
+        <path d="M-26 9 C-8 16 22 16 40 7 L41 17 C18 26 -12 26 -28 18 Z" fill="#7b2d4a" stroke={p.crown.base} strokeWidth="1.8" strokeLinejoin="round" />
+      )}
+    </g>
+  );
+}
 
 /* ------------------------------------------------------------ the grown dragon */
 
@@ -553,6 +621,13 @@ export interface GrownDragonProps {
   pose?: 'stand' | 'fly';
   /** Head raised (and, standing, the wings half-spread) – the finale and the Lanterns. */
   proud?: boolean;
+  /**
+   * Standing only: the wings folded along the back (at rest, with a rider), spread wide, or
+   * beating (take-off / landing; `live` needed). Default: the pose's own (half-spread when proud).
+   */
+  wings?: 'fold' | 'spread' | 'flap';
+  /** Draw the saddle (default: when flying). Children drawn at SEAT / STAND_SEAT sit in it. */
+  saddle?: boolean;
   live?: boolean;
   className?: string;
   label?: string;
@@ -565,7 +640,7 @@ export interface GrownDragonProps {
   y?: number;
 }
 
-export function GrownDragon({ look, pose = 'stand', proud = false, live = false, className, label, children, width, height, x, y }: GrownDragonProps) {
+export function GrownDragon({ look, pose = 'stand', proud = false, wings, saddle, live = false, className, label, children, width, height, x, y }: GrownDragonProps) {
   const uid = useUid();
   const p = paletteOf(look);
   const fly = pose === 'fly';
@@ -579,7 +654,11 @@ export function GrownDragon({ look, pose = 'stand', proud = false, live = false,
   const tipAngle = angle(tailEnd[0].p, tailEnd[1].p);
   const body = `url(#${uid}g)`;
   const bellyFill = `url(#${uid}p)`;
-  const wingPos: WingPos = fly ? 'up' : proud ? 'proud' : 'stand';
+  const wingPos: WingPos = fly ? 'up' : wings === 'fold' ? 'fold' : wings === 'spread' || proud ? 'proud' : 'stand';
+  const flapping = live && (fly || wings === 'flap');
+  const withSaddle = saddle ?? fly;
+  const seat: Pt = fly ? SEAT : STAND_SEAT;
+  const tilt = fly ? SADDLE_TILT.fly : SADDLE_TILT.stand;
   const backSpikes = spikesAlong(neck, g.neckW, -1, [0.3, 0.5, 0.7, 0.86], 7);
   const tailSpikes = spikesAlong(g.tail, g.tailW, fly ? -1 : -1, [0.12, 0.3, 0.48, 0.64], 7);
 
@@ -596,7 +675,7 @@ export function GrownDragon({ look, pose = 'stand', proud = false, live = false,
   return (
     <svg
       viewBox={fly ? '0 0 420 260' : '0 0 400 300'}
-      className={`gd gd--${pose} ${proud ? 'gd--proud' : ''} ${live ? 'gd--live' : ''} ${className ?? ''}`}
+      className={`gd gd--${pose} ${proud ? 'gd--proud' : ''} ${live ? 'gd--live' : ''} ${flapping ? 'gd--flapping' : ''} ${className ?? ''}`}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
@@ -639,7 +718,7 @@ export function GrownDragon({ look, pose = 'stand', proud = false, live = false,
         {/* the far wing: darker, partly hidden behind the body */}
         <g transform={`translate(${pt(g.wingFar)}) scale(0.9)`}>
           <g className="gd-wing gd-wing--far">
-            {fly && live ? (
+            {flapping ? (
               <>
                 <g className="gd-flap gd-flap--up">
                   <Wing look={look} p={p} pos="up" far gid={`${uid}wf`} />
@@ -698,20 +777,13 @@ export function GrownDragon({ look, pose = 'stand', proud = false, live = false,
           </g>
         </g>
 
-        {fly && (
-          <g>
-            {/* the saddle at the base of the neck, with a handle for her hand */}
-            <path d="M244 102 C258 90 286 90 302 100 L304 118 C284 127 260 127 242 119 Z" fill="#7b2d4a" stroke={p.crown.base} strokeWidth="2.4" strokeLinejoin="round" />
-            <path d="M246 115 C262 121 284 121 302 113" fill="none" stroke={p.crown.base} strokeWidth="1.5" strokeDasharray="2 4" />
-            {/* the handle she holds */}
-            <path d="M282 104 C280 96 284 90 290 91 C294 93 292 99 288 104 Z" fill={p.crown.base} stroke={p.crown.shade} strokeWidth="1.2" />
-          </g>
-        )}
+        {/* the saddle at the base of the neck, with a handle for her hand */}
+        {withSaddle && <Saddle at={seat} tilt={tilt} p={p} part="back" />}
 
         {/* the near wing */}
         <g transform={`translate(${pt(g.wingNear)})`}>
           <g className="gd-wing gd-wing--near">
-            {fly && live ? (
+            {flapping ? (
               <>
                 <g className="gd-flap gd-flap--up">
                   <Wing look={look} p={p} pos="up" gid={`${uid}wn`} />
@@ -727,7 +799,7 @@ export function GrownDragon({ look, pose = 'stand', proud = false, live = false,
         </g>
         {children}
         {/* the front of the saddle over her lap, so she sits in it */}
-        {fly && <path d="M252 112 C266 118 290 118 304 110 L304 119 C286 127 262 127 250 120 Z" fill="#7b2d4a" stroke={p.crown.base} strokeWidth="1.8" strokeLinejoin="round" />}
+        {withSaddle && <Saddle at={seat} tilt={tilt} p={p} part="front" />}
       </g>
     </svg>
   );

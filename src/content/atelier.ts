@@ -33,7 +33,7 @@ export const atelierCopy = {
   casualNote: 'Her own style: the jacket, the sunglasses, all her.',
   gemNote: 'Gems also colour gem earrings.',
   sparkleHem: 'Sparkle hem',
-  diamondHem: 'Diamond hem',
+  diamondHem: 'Diamonds along the neckline and waist',
   print: 'Hearts & diamonds print',
   cheek: { none: 'Nothing on her cheek', 'diamond-gem': 'Diamond cheek gem', 'heart-mark': 'Heart beauty mark' },
   sparkleOff: 'No sparkle',
@@ -58,6 +58,8 @@ export const atelierCopy = {
     'heart-mark': 'Heart',
   },
   sunglassesOn: 'On her head',
+  /** With a crown on, they are folded and hooked on her neckline instead. */
+  sunglassesNeckline: 'Hooked on her neckline',
   sunglassesOff: 'Tucked away',
   none: 'None',
   surprise: 'Surprise me',

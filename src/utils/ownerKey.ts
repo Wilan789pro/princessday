@@ -8,6 +8,7 @@
  * Three wrong codes disable the mark until the page is reloaded.
  */
 import { VISITED_KEY } from '../constellation/visited';
+import { wipePostBirthday } from './epoch';
 
 export const OWNER_KEY = 'prism:owner-key:v1';
 
@@ -90,7 +91,7 @@ export function setOwnerKey(storage: Pick<Storage, 'setItem'> | null = local()):
 /** The journey's key (constellation/journey.ts) – a literal here so the main bundle never loads the gift registry. */
 export const JOURNEY_KEY_LITERAL = 'prism:journey:v1';
 
-/** "Lock again": forget the key, the stars visited and the journey, so testing starts from the first star. */
+/** "Lock again": forget the key and every post-birthday key (journey, gifts, avatar, dragon…), so testing starts from a true fresh start. */
 export function clearOwnerKey(storage: Pick<Storage, 'removeItem'> | null = local()): void {
   try {
     storage?.removeItem(OWNER_KEY);
@@ -99,6 +100,14 @@ export function clearOwnerKey(storage: Pick<Storage, 'removeItem'> | null = loca
   } catch {
     /* ignore */
   }
+  // every post-birthday key (local and session), so the owner retests from a true fresh start
+  const areas: Pick<Storage, 'getItem' | 'removeItem'>[] = storage && 'getItem' in storage ? [storage as Pick<Storage, 'getItem' | 'removeItem'>] : [];
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage && (window.sessionStorage as unknown) !== storage) areas.push(window.sessionStorage);
+  } catch {
+    /* blocked */
+  }
+  wipePostBirthday(areas);
   try {
     window.dispatchEvent(new Event('prism-journey-change'));
   } catch {

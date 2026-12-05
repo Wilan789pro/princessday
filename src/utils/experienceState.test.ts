@@ -118,6 +118,6 @@ describe('RESET ENTIRE EXPERIENCE (this browser/device only)', () => {
 
   it('works without any backend, database or network request', () => {
     const src = readFileSync(new URL('./experienceState.ts', import.meta.url), 'utf8');
-    expect(src).not.toMatch(/fetch\(|epoch|\/api\//i);
+    expect(src).not.toMatch(/fetch\(|(?<![:_])epoch|\/api\//i); // prism:epoch is the local release marker, not server time
   });
 });

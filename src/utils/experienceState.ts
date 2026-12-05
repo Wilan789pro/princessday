@@ -17,6 +17,7 @@ export const PRISM_KEY_PREFIX = 'prism:';
 /** Inventory of every persisted visitor key (kept in sync by a test that scans the source). */
 export const KNOWN_VISITOR_KEYS = {
   'prism:sound': 'sound on/off preference',
+  'prism:epoch': 'the release marker this browser last saw (a newer release wipes post-birthday data before the birthday; see JOURNEY_EPOCH)',
   'prism:reached25': 'has reached THE 25th STAR (enables "Skip to THE 25th STAR")',
   'prism:bouquet': 'the bouquet she created in the Garden',
   'prism:star-wish': 'her wish from "A Wish Upon a Star", for the Royal Seal certificate (session)',

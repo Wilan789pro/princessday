@@ -7,7 +7,7 @@ import { cakeCopy as T } from '../../content/kingdom';
 import type { GiftBodyProps } from '../registry';
 import { sparklePath } from '../../avatar/parts';
 import { createBlowDetector, listenToBreath, type MicSession } from './blow';
-import { Balloons, Confetti, Fireworks } from './Celebration';
+import { Balloons, Confetti, Fireworks, SHOW_MS } from './Celebration';
 import { cakeStore } from './stores';
 import '../shared/shared.css';
 import './kingdom.css';
@@ -29,6 +29,11 @@ export const LIGHT_MS = 10_000;
 /** When candle i (0-based) catches: the middle of its slot, so the last one lights just before 10 s. */
 export const candleAt = (i: number) => Math.round((LIGHT_MS / CANDLES.length) * (i + 0.5));
 const SONG_FADE_MS = 2000;
+/** The background ambience: out over ~0.5 s when her song starts, back over ~2 s once it is over. */
+const AMBIENT_OUT_S = 0.5;
+const AMBIENT_BACK_S = 2;
+/** After the candles are blown: the celebration starts, then the fireworks settle. */
+const CELEBRATE_MS = 1100;
 const HOLD_MS = 1000;
 /** Stop listening after this long without a blow (the hold button is always there too). */
 const MIC_TIMEOUT_MS = 30_000;
@@ -83,7 +88,7 @@ export default function RoyalCake({ reduced, onMoment }: GiftBodyProps) {
       a = new Audio();
       a.preload = 'auto';
       a.src = SONG_URL;
-      a.addEventListener('ended', () => audio.setAmbient(1));
+      a.addEventListener('ended', () => audio.setAmbient(1, AMBIENT_BACK_S));
       song.current = a;
     } catch {
       /* no audio element (tests): the cake works without its song */
@@ -98,9 +103,14 @@ export default function RoyalCake({ reduced, onMoment }: GiftBodyProps) {
         a.removeAttribute('src');
       }
       song.current = null;
-      audio.setAmbient(1);
+      audio.setAmbient(1, AMBIENT_BACK_S);
     };
   }, []);
+
+  // The mute toggle is respected throughout: her song (a media element, outside the synth) follows it too.
+  useEffect(() => {
+    if (song.current) song.current.muted = !enabled;
+  }, [enabled]);
 
   const playSong = () => {
     const a = song.current;
@@ -112,8 +122,9 @@ export default function RoyalCake({ reduced, onMoment }: GiftBodyProps) {
     } catch {
       /* not loaded yet: play() starts from the top anyway */
     }
-    audio.setAmbient(0.1);
-    void a.play().catch(() => audio.setAmbient(1));
+    a.muted = false;
+    audio.setAmbient(0, AMBIENT_OUT_S);
+    void a.play().catch(() => audio.setAmbient(1, AMBIENT_BACK_S));
   };
 
   /** The song fades out over ~2 s (iOS ignores volume: there it stops at the end of the fade). */
@@ -131,7 +142,6 @@ export default function RoyalCake({ reduced, onMoment }: GiftBodyProps) {
         } catch {
           /* ignore */
         }
-        audio.setAmbient(1, 3);
         return;
       }
       try {
@@ -181,7 +191,10 @@ export default function RoyalCake({ reduced, onMoment }: GiftBodyProps) {
     audio.chime(6);
     fadeSong();
     onMoment?.();
-    later(() => setCelebrate(true), reduced ? 150 : 1100);
+    const celebrateAt = reduced ? 150 : CELEBRATE_MS;
+    later(() => setCelebrate(true), celebrateAt);
+    // the ambience comes back gently only once the fireworks have settled
+    later(() => audio.setAmbient(1, AMBIENT_BACK_S), Math.max(SONG_FADE_MS, celebrateAt + SHOW_MS));
   };
 
   /** "🎤 Blow into your phone": the microphone opens only now, only to listen for her breath. */

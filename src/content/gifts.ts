@@ -157,6 +157,8 @@ export const giftCopy = {
   someVisited: (n: number, of: number) => `${n} of ${of} opened`,
   close: 'Back to the stars',
   closeLabel: 'Close this gift and return to the stars',
+  /** The finale's eyebrow (its title already says THE 25th STAR). */
+  finaleEyebrow: 'Star V',
   realmClose: 'Back to the stars',
   realmCloseLabel: (name: string) => `Close ${name} and return to the stars`,
   open: (title: string) => `Open ${title}`,

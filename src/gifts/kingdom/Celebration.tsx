@@ -21,7 +21,8 @@ export const BURSTS = [
   { x: 0.5, y: 0.34, t: 3600, c: 2 },
 ] as const;
 
-const SHOW_MS = 6200;
+/** How long the fireworks show lasts (the ambient music returns once it settles). */
+export const SHOW_MS = 6200;
 const SPARKS_PER_BURST = 38;
 
 type Shape = 'dot' | 'heart' | 'diamond';

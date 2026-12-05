@@ -1,3 +1,43 @@
+# Task 08 – Polish from the owner's phone test: progress
+
+Branch `feature/polish` (from main 178d9cc). Ship once, at the end. New check profile: Playwright "Pixel 7" (Chromium), normal and force-dark, next to iPhone 17 (WebKit).
+
+- [x] 1 Data reset – `src/utils/epoch.ts`, applied first thing in `main.tsx` (`utils/epochBoot.ts`), before any store is read.
+  - `JOURNEY_EPOCH = '2026-12-05a'` (bumped in this task); stored in `prism:epoch`. A different (or missing) stored epoch wipes every post-birthday key from local and session storage, then records the new epoch.
+  - Wiped (`POST_BIRTHDAY_KEYS`): journey, visited, constellation-seen, avatar v2 (+ legacy v1), Atelier portrait, cake wish, love letter, Star Jar, Open When, bracelets, dragon, and every legacy gift key (surprise, legend, dessert, grimoire, tea, passport, dreams, journal, mixtape, capsule).
+  - Kept (`KEPT_KEYS`): sound, reached25, star entrance, bouquet, star wish, garden secrets, owner key, the epoch itself. `epoch.test.ts` lists both exactly and fails if a new key is in neither list.
+  - "Lock again" now also wipes every post-birthday key (owner retests from a true fresh start).
+  - **Bump `JOURNEY_EPOCH` on every release up to and including the 17 December final deploy. Never bump it after 18 Dec 00:00 (Mauritius) – it would erase her progress.**
+  - Freeze guards: (1) at runtime nothing is ever wiped once `now ≥ BIRTHDAY_MS` (the new epoch is only recorded); (2) `epoch.test.ts` – run by CI before every deploy – requires the epoch to be a pre-birthday date (`2026-12-01a` … `2026-12-17z`), and from the birthday on requires `FROZEN_EPOCH` to be set and equal to `JOURNEY_EPOCH`. **In the 17 December release set `FROZEN_EPOCH = JOURNEY_EPOCH`**; any later change of either fails the build.
+  - Fresh-start check (production preview, Pixel 7 + iPhone 17): stale bracelet / hatched dragon / avatar / journey from an "older release" wiped, earlier gifts kept, the egg unhatched.
+- [x] 2 Cake music – her song fades the ambience out over 0.5 s and keeps it silent; it comes back over 2 s when the song ends, or after the candles are blown once the fireworks have settled (celebration 1.1 s + 6.2 s show); leaving the cake also restores it. The mute toggle now also mutes the song itself (a media element outside the synth).
+- [x] 3 Royal Atelier
+  - Sunglasses + crown: folded and hooked on the neckline by one temple, lenses hanging just below the edge with a soft shadow (every gown neckline and the jacket); without a crown they stay pushed up on her head. Accessible name: "Sunglasses: hooked on her neckline".
+  - Details in their own zones: Print on the bodice and skirt fabric only, lighter (17 px repeat) and inset from the neckline / waist / hem; Diamonds = a jewelled band of small brilliants along the neckline and the waist (light SVG); Sparkle only along the hem edge (glints + tiny dots). Render test with all three on, every silhouette × colour.
+  - Captions wrap to two lines instead of being cut ("Sparkle hem" in full at 360 px).
+  - Fringe: one smooth closed curve of tapered cubic strands, parted, one soft wisp – the scribble lines are gone.
+  - Arms: a gentle curve and taper (slimmer at the wrist), softer hands with a thumb.
+- [x] 4 The Flight – the dragon now lives inside the world svg, so it stands exactly on the ground.
+  - Before take-off: standing on a grassy hill at dusk (the sky now runs dusk → night), wings folded, Princess Prism in the saddle.
+  - Take-off: crouch (0–0.45 s), wings spread, two strong flaps (0.6 s each), a dust-and-sparkle puff, lift-off; then the flight.
+  - Landing: a glide down to the lake shore, a landing puff, wings open, then folded; it ends standing, never hovering.
+  - Tap to breathe fire: a playful flame arcs from the mouth to the tapped point with warm sparkles where it lands; at most one per 0.6 s; never pauses the flight; one-time hint "Tap the sky to breathe fire 🔥". Reduced motion (the panorama): a small warm glow at the tap point.
+  - Rider ×1.53 (0.3 → 0.46), leaning 9° forward, her front arm reaching to the saddle handle (computed from the pose), hair streaming back.
+  - Moon: the crescent only (no disc). Ripples: soft irregular arcs, gently drifting (`Ripples.tsx`, shared with the Lanterns). Clouds drift behind the pair.
+- [x] 5 The 25 Lanterns – the dragon is drawn after every lantern (always in front); lanterns rise behind it, the distant (higher) ones smaller and dimmer; no saddle in this scene; the same ripples.
+- [x] 6 Grown dragon art – see the iteration log below.
+- [x] 7 Grey discs – root cause and fix below.
+- [x] 8 THE 25th STAR – her name ❤️💎 Princess Prism 💎❤️™ under her, same style and baseline as her dragon's name; eyebrow "Star V"; the tiny wrist bracelet removed.
+- [x] 9 Design Your Dragon – two tabs: Look (wings, horns, eyes, pattern, name) and Colours (body, belly, wings, horns).
+- [x] 10 Ship. Typecheck, 340 tests, both builds (main chunk 154.55 kB gzip). Journey QA on iPhone 17 WebKit from a fresh profile: 90/90. Epoch wipe on Pixel 7 Chromium and iPhone 17 WebKit. Flight (take-off, tap-fire, landing) on WebKit and Pixel 7 normal, force-dark and reduced motion. Lanterns, glows and the Atelier at 360 px force-dark. No console errors. The Flight clock now takes steps of up to 250 ms per frame (was 100), so take-off keeps real time on slow devices.
+
+### Grey discs (Android): root cause and fix
+Every "glow" that showed as a grey circle was a flat, semi-transparent solid circle (the realm stars' r=4.6 at 30 %, the finale lanterns' r=3 at 18 %, the Flight moon's r=34 at 18 %, plus the torch, the Lounge bulbs, the bracelet charm, the realm page lamp and the gift-frame halo) – not a glow at all, but a hard-edged disc. Reproduced in Chromium (Pixel 7, normal and force-dark) as visible discs; our page declares `color-scheme: only dark`, so Chrome's own auto-dark leaves it alone, but a browser dark mode that recolours anyway (Samsung Internet) turns those discs grey and opaque. Fix: a shared `components/Glow.tsx` – a radial gradient that fades to a fully transparent edge (colour set through style, so CSS variables work) – used for every such site; repeated glows share one gradient. The moon disc is simply gone. A test walks every component and fails on any large, faint, flat-filled circle.
+
+### Grown dragon – iteration log (Task 08)
+1. Iteration 1 (`private/dragon-stages.png` with a new "ready to fly" cell): the wing arm became one slim tapering bone (shoulder 10.5 → elbow 7 → wrist 4.2, with a gentle bow and a joint bump); feathered wings cut to 5 primaries / 6 secondaries / one covert row over the arm; the neck thickened to 70 (stand) / 62 (fly) at the chest with a slower taper; a real fairy down-stroke pose; a folded wing pose; the rider ×1.53. Review: the neck now flows into the chest and the classic arm reads as a bone – but standing, she sat on the neck and covered the dragon's head, and the feathered wing still read as a fan.
+2. Iteration 2: the standing seat moved back onto the shoulders (236,140 → 206,146); feathers cut again to 4 long primaries, 5 secondaries and 5 coverts, narrower and longer. Review: clear rows of long feathers; she sits on the back with the head free. Kept.
+
 # Task 07 – Skin tone, grown dragon redesign, any dragon colour: progress
 
 Branch `feature/dragon-art` (from main 4529711). Ship once, at the end.

@@ -9,9 +9,8 @@ import PortraitPanel from './kingdom/PortraitPanel';
 import { BACKDROPS, FRAMES, portraitStore } from './kingdom/stores';
 import RoyalCake from './kingdom/RoyalCake';
 import RoyalLetter from './heart/RoyalLetter';
-import The25thStar, { FINALE_LANTERNS, WristBracelet } from './finale/The25thStar';
+import The25thStar, { FINALE_LANTERNS } from './finale/The25thStar';
 import { ROYAL_NAME } from '../content/royal';
-import { PrincessAvatar } from '../components/Avatar/PrincessAvatar';
 import { KNOWN_VISITOR_KEYS } from '../utils/experienceState';
 
 function props(id: string, reduced = false): GiftBodyProps {
@@ -95,12 +94,11 @@ describe('Star 5 – THE 25th STAR', () => {
     expect(src).toMatch(/onMoment?.()/);
   });
 
-  it('her bracelet goes round her wrist (only when she has made one)', () => {
-    const b = { id: 'a', cord: 'pink' as const, beads: [{ k: 'charm' as const, id: 'heart' as const }, { k: 'charm' as const, id: 'diamond' as const }, { k: 'letter' as const, v: 'P' }] };
-    const html = renderToStaticMarkup(<PrincessAvatar size={120} wrist={<WristBracelet bracelet={b} />} />);
-    expect(html).toContain('fs-wrist');
-    expect((html.match(/<circle[^>]*fill="#e8344e"/g) ?? []).length).toBe(1);
-    expect(renderToStaticMarkup(<PrincessAvatar size={120} />)).not.toContain('fs-wrist');
+  it("Task 08: no tiny bracelet on her wrist; her name under her on the same baseline as her dragon's", () => {
+    const src = read('./finale/The25thStar.tsx');
+    expect(src).not.toMatch(/wrist=|WristBracelet|braceletStore/);
+    expect(src).toContain('{ROYAL_NAME}');
+    expect((src.match(/className="fs-name"[^>]*y={NAME_BASELINE}/g) ?? []).length).toBe(2);
   });
 
   it('"Happy 25th Birthday" is a solid colour (forced dark modes darken gradient-clipped text)', () => {

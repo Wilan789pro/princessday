@@ -13,10 +13,12 @@ import { useDragon } from './useDragon';
 import '../shared/shared.css';
 import './dragons.css';
 
-const TABS = ['body', 'belly', 'wings', 'membrane', 'horns', 'accent', 'eyes', 'pattern'] as const;
+/** Two tabs: Look (wings, horns, eyes, pattern, name) and Colours (body, belly, wings, horns). */
+const TABS = ['look', 'colours'] as const;
 type Tab = (typeof TABS)[number];
 type ColourTab = keyof ColourChoice;
-type StyleTab = Exclude<Tab, ColourTab>;
+type StyleTab = 'wings' | 'horns' | 'eyes' | 'pattern';
+const ROWS: { look: readonly StyleTab[]; colours: readonly ColourTab[] } = { look: ['wings', 'horns', 'eyes', 'pattern'], colours: ['body', 'belly', 'membrane', 'accent'] };
 
 /** Colour tabs: their swatches (and whether "Matches" is offered). */
 const COLOURS: Record<ColourTab, { list: readonly ColourSwatch[]; auto: boolean }> = {
@@ -25,7 +27,6 @@ const COLOURS: Record<ColourTab, { list: readonly ColourSwatch[]; auto: boolean 
   membrane: { list: MEMBRANE_SWATCHES, auto: true },
   accent: { list: ACCENT_SWATCHES, auto: true },
 };
-const isColour = (t: Tab): t is ColourTab => t in COLOURS;
 
 const OPTIONS: { [K in StyleTab]: { list: readonly string[]; names: Record<string, string> } } = {
   wings: { list: WINGS, names: N.wings },
@@ -40,7 +41,7 @@ const HATCH_MS = 1900;
 /** #6 DESIGN YOUR DRAGON – the egg hatches, she names the dragon, then colours and shapes it. Autosaved, like the Atelier. */
 export default function DesignDragon({ reduced, onOpenGift, onMoment }: GiftBodyProps) {
   const [d, update] = useDragon();
-  const [tab, setTab] = useState<Tab>('body');
+  const [tab, setTab] = useState<Tab>('look');
   const [prev, setPrev] = useState<DragonLook | null>(null);
   const [saved, setSaved] = useState(0);
   const [cracks, setCracks] = useState(-1); // -1: not hatching
@@ -169,13 +170,12 @@ export default function DesignDragon({ reduced, onOpenGift, onMoment }: GiftBody
   /* ---------------------------------------------------------------- the designer */
   const look = lookOf(d);
   const pal = paletteOf(look);
-  const panel = (() => {
-    if (isColour(tab)) {
-      const c = COLOURS[tab];
-      const shown = { body: pal.body.base, belly: pal.belly.base, membrane: pal.membrane.base, accent: look.horns === 'crown' ? pal.crown.base : pal.horn.base }[tab];
-      return <ColourRow id={`dd-${tab}`} label={T.tabs[tab]} what={T.colourOf[tab]} value={look[tab]} shown={shown} list={c.list} auto={c.auto} onPick={(hex) => change({ ...look, [tab]: tab === 'body' ? hex ?? look.body : hex })} />;
-    }
-    const st = tab;
+  const colourRow = (ct: ColourTab) => {
+    const c = COLOURS[ct];
+    const shown = { body: pal.body.base, belly: pal.belly.base, membrane: pal.membrane.base, accent: look.horns === 'crown' ? pal.crown.base : pal.horn.base }[ct];
+    return <ColourRow key={ct} id={`dd-${ct}`} label={T.tabs[ct]} what={T.colourOf[ct]} value={look[ct]} shown={shown} list={c.list} auto={c.auto} onPick={(hex) => change({ ...look, [ct]: ct === 'body' ? hex ?? look.body : hex })} />;
+  };
+  const styleRow = (st: StyleTab) => {
     const o = OPTIONS[st];
     const options = o.list.map((k) => {
       const next = { ...look, [st]: k } as DragonLook;
@@ -188,8 +188,24 @@ export default function DesignDragon({ reduced, onOpenGift, onMoment }: GiftBody
         thumb: <Dragon look={next} viewBox="22 26 156 156" />,
       };
     });
-    return <SwatchRow id={`dd-${st}`} label={T.tabs[st]} options={options} onPick={(k) => change({ ...look, [st]: k } as DragonLook)} />;
-  })();
+    return <SwatchRow key={st} id={`dd-${st}`} label={T.tabs[st]} options={options} onPick={(k) => change({ ...look, [st]: k } as DragonLook)} />;
+  };
+  const panel =
+    tab === 'look' ? (
+      <>
+        {ROWS.look.map(styleRow)}
+        {!naming && (
+          <div className="atl__row dd-name-row">
+            <p className="atl__row-label mono">{T.nameRow}</p>
+            <button type="button" className="gx__link" onClick={openNaming}>
+              <PenLine size={16} aria-hidden="true" /> {T.rename}
+            </button>
+          </div>
+        )}
+      </>
+    ) : (
+      <>{ROWS.colours.map(colourRow)}</>
+    );
 
   return (
     <div className="gx dd">
@@ -252,7 +268,7 @@ export default function DesignDragon({ reduced, onOpenGift, onMoment }: GiftBody
             className="gx__tab"
             onClick={() => setTab(id)}
           >
-            {T.tabs[id]}
+            {T.groups[id]}
           </button>
         ))}
       </div>
@@ -271,11 +287,6 @@ export default function DesignDragon({ reduced, onOpenGift, onMoment }: GiftBody
       <SavedToast signal={saved} text={T.saved} />
 
       <div className="dd-links">
-        {!naming && (
-          <button type="button" className="gx__link" onClick={openNaming}>
-            <PenLine size={16} aria-hidden="true" /> {T.rename}
-          </button>
-        )}
         <button type="button" className="gx__link" onClick={() => onOpenGift('feed-grow')}>
           <Cookie size={16} aria-hidden="true" /> {T.toFeed(dragonName(d))}
         </button>

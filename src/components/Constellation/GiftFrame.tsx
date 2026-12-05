@@ -5,6 +5,7 @@ import { giftCopy, type Gift, type Realm, type RealmId } from '../../content/gif
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
 import { GIFT_BODIES } from '../../gifts/registry';
 import { pauseSky } from '../../utils/skyPause';
+import { Glow } from '../Glow';
 
 
 const REALM_ICON: Record<RealmId, typeof Crown> = {
@@ -145,7 +146,7 @@ export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {}
       >
         <div className="gift__top">
           <p className="gift__realm eyebrow">
-            <Icon size={14} aria-hidden="true" /> {realm.name}
+            <Icon size={14} aria-hidden="true" /> {finale ? giftCopy.finaleEyebrow : realm.name}
           </p>
           {/* the finale keeps one back control only (below) */}
           {!finale && (
@@ -193,7 +194,7 @@ function WorkshopArt({ reduced }: { reduced: boolean }) {
     <svg className="gift__workshop" viewBox="-60 -60 120 120" aria-hidden="true">
       {/* CSS rotation: Framer 11 drops transforms on unmeasured SVG elements */}
       <circle className={reduced ? undefined : 'gift__ring'} r="50" fill="none" stroke="var(--realm)" strokeOpacity="0.45" strokeWidth="1.2" strokeDasharray="2 6" />
-      <circle r="38" fill="var(--realm)" fillOpacity="0.07" />
+      <Glow r={44} colour="var(--realm)" strength={0.18} />
       {/* cushion */}
       <path d="M-30 20 Q0 34 30 20 Q34 12 28 8 Q0 18 -28 8 Q-34 12 -30 20 Z" fill="var(--realm-soft)" fillOpacity="0.55" />
       {/* crown */}

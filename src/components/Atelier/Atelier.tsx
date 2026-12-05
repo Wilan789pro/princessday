@@ -268,7 +268,7 @@ export function rowsFor(tab: TabId, c: AvatarConfig): Row[] {
           label: T.rows.sunglasses,
           options: [true, false].map((on) => ({
             key: String(on),
-            name: `Sunglasses: ${lower(on ? T.sunglassesOn : T.sunglassesOff)}`,
+            name: `Sunglasses: ${lower(on ? (c.crown === 'none' ? T.sunglassesOn : T.sunglassesNeckline) : T.sunglassesOff)}`,
             caption: on ? T.captions.on : T.captions.off,
             selected: c.sunglasses === on,
             thumb: <SunglassesThumb on={on} />,

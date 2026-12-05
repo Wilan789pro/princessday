@@ -365,3 +365,51 @@ describe('expressions', () => {
     expect(DEFAULT_AVATAR.outfit).toBe('casual');
   });
 });
+
+describe('Task 08: details in their own zones; sunglasses with a crown', () => {
+  const GOWNS = OUTFIT_IDS.filter((o) => o !== 'casual');
+  const allOn = (outfit: (typeof OUTFIT_IDS)[number], colour: (typeof GOWN_COLOUR_IDS)[number]) =>
+    look({ outfit, colour, sparkleHem: true, diamondHem: true, print: 'hearts-diamonds', crown: 'heart-diamond', sunglasses: true });
+  const ys = (svg: string, detail: string) => {
+    const g = svg.split(`data-detail="${detail}"`)[1]?.split('</g>')[0] ?? '';
+    return [...g.matchAll(/\s(?:cy|y)="([\d.]+)"|d="M([\d.]+) ([\d.]+)/g)].map((m) => +(m[1] ?? m[3]));
+  };
+
+  it('all details on: every silhouette × colour renders print, a jewelled band and a hem sparkle – each in its own zone', () => {
+    for (const outfit of GOWNS)
+      for (const colour of GOWN_COLOUR_IDS) {
+        const svg = render(allOn(outfit, colour));
+        const tag = `${outfit}/${colour}`;
+        expect(svg, tag).toContain('data-detail="hearts-diamonds-print"');
+        expect(svg, tag).toContain('data-detail="diamond-band"');
+        expect(svg, tag).toContain('data-detail="sparkle-hem"');
+        expect(svg, tag).not.toContain('diamond-hem');
+        // the jewels sit on the neckline and the waist (above y 222); the sparkle only on the hem (below y 280)
+        const band = ys(svg, 'diamond-band');
+        const hem = ys(svg, 'sparkle-hem');
+        expect(band.length, tag).toBeGreaterThan(8);
+        expect(Math.max(...band), tag).toBeLessThan(222);
+        expect(Math.min(...hem), tag).toBeGreaterThan(280);
+        // the print is inset: clipped away from the hem
+        expect(svg, tag).toMatch(/<clipPath[^>]*><path[^>]*transform="translate\(0 -1\d\)"/);
+      }
+  });
+
+  it('with a crown, the sunglasses are folded on her neckline – never on her head; without one, pushed up on her head', () => {
+    for (const outfit of OUTFIT_IDS)
+      for (const crown of CROWN_IDS) {
+        const svg = render(look({ outfit, crown, sunglasses: true }));
+        const onNeck = svg.includes('data-sunglasses="neckline"');
+        expect(onNeck, `${outfit}/${crown}`).toBe(crown !== 'none');
+      }
+    expect(render(look({ crown: 'heart-diamond', sunglasses: false }))).not.toContain('data-sunglasses');
+  });
+
+  it('the fringe is smooth: one closed curve of cubic strands, no zig-zag of straight quadratic points', () => {
+    const svg = render(DEFAULT_AVATAR);
+    const fringe = svg.match(/<path d="(M54 100 C52 60 [^"]+)"/)?.[1] ?? '';
+    expect(fringe).not.toBe('');
+    expect(fringe).not.toMatch(/Q/);
+    expect((fringe.match(/C/g) ?? []).length).toBeGreaterThanOrEqual(15);
+  });
+});

@@ -31,6 +31,8 @@ export interface PrincessAvatarProps {
   pose?: 'standing' | 'seated';
   /** Seated only: feet swing and she sways a little (music playing). Off under reduced motion. */
   swaying?: boolean;
+  /** Her front arm reaching forward by this many degrees (e.g. to a saddle's handle on her dragon). */
+  reach?: number;
   /** Something she wears on her front wrist (drawn in the arm's own frame, so it moves with it) – e.g. her bracelet in the finale. */
   wrist?: ReactNode;
   /** DEVELOPMENT ONLY: live likeness tuning from the preview page. Ignored in production. */
@@ -66,6 +68,7 @@ export function PrincessAvatar({
   pose = 'standing',
   swaying = false,
   wrist,
+  reach = 0,
 }: PrincessAvatarProps) {
   const L: Likeness = TEST_CLOCK_ENABLED && tuning ? { ...LIKENESS, ...tuning } : LIKENESS;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -155,9 +158,12 @@ export function PrincessAvatar({
 
   const arm = (
     <>
-      <path d="M-7 0 Q-9 28 -3 54 L11 54 Q12 26 7 0 Z" fill={L.skin} />
-      <circle cx="4" cy="59" r="6.6" fill={L.skin} />
-      <path d="M-1 61 Q4 65 9 61" stroke={L.skinShade} strokeOpacity="0.6" strokeWidth="1" fill="none" />
+      {/* a gently curved, tapering arm (soft at the elbow, slimmer at the wrist) and a soft hand */}
+      <path d="M-7.6 0 C-10 13 -9.2 27 -5.6 38 C-4 43.5 -2.4 49 -1.6 54.5 L8.6 54.5 C9 49 9.6 44 10.4 39 C12.2 27 11 12 7.6 0 Z" fill={L.skin} />
+      <path d="M-7.2 4 C-9 15 -8.2 27 -4.8 37.5" stroke={L.skinShade} strokeOpacity="0.32" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+      <path d="M-1.6 54 C-3 57.5 -2.6 62.6 0.6 65 C2.6 66.4 5.4 66.4 7.2 64.6 C9.6 62.2 10 57.6 8.6 54 Z" fill={L.skin} />
+      <ellipse cx="9.2" cy="57.6" rx="1.9" ry="3.2" transform="rotate(-18 9.2 57.6)" fill={L.skin} />
+      <path d="M1 62.6 Q3.8 64.4 6.6 62.4" stroke={L.skinShade} strokeOpacity="0.45" strokeWidth="0.8" strokeLinecap="round" fill="none" />
       <Sleeve gown={gown} rim={RIM_LIGHT} />
     </>
   );
@@ -225,7 +231,7 @@ export function PrincessAvatar({
           {seated ? (
             <>
               <g clipPath={`url(#${uid}waist)`}>
-                <Body gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={false} print={config.print === 'hearts-diamonds'} moving={false} />
+                <Body gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={false} diamondHem={config.diamondHem} print={config.print === 'hearts-diamonds'} moving={false} />
               </g>
               <SeatedLower outfit={config.outfit} gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={config.sparkleHem} swinging={swing} />
             </>
@@ -242,6 +248,8 @@ export function PrincessAvatar({
           <path d="M143 103 Q145 107 142.5 111" stroke={L.skinShade} strokeWidth="1.1" fill="none" />
           <path d="M58 98 C58 66 78 50 100 50 C122 50 142 66 142 98 C142 124 124 144 100 146 C76 144 58 124 58 98 Z" fill={L.skin} />
           {necklace && <necklace.Art gem={gem} />}
+          {/* with a crown on, her sunglasses are folded and hooked on her neckline – a classic look */}
+          {config.sunglasses && crown && <FoldedSunglasses at={NECKLINE_HOOK[config.outfit] ?? NECKLINE_HOOK.casual} />}
 
           {/* 6. face – her features first, then glam on top in this order:
                  eyeshadow → eyes → eyeliner → brows → blush → lips → sparkle */}
@@ -337,35 +345,34 @@ export function PrincessAvatar({
           {config.cheek === 'heart-mark' && <path data-glam="heart-mark" d={heartPath(127.5, 112.5, 1.5)} fill="#7A2238" />}
 
           {/* 7. front hair: wispy curtain fringe, slightly parted, and face-framing strands */}
-          {/* sunglasses pushed further back when a crown is worn: they sit behind the fringe, peeking over the top of her head */}
-          {config.sunglasses && crown && <Sunglasses lens={`url(#${uid}lens)`} back />}
           <path
-            d="M54 100 C52 60 74 38 100 38 C126 38 148 60 146 100 C144 96 142 93 140 92 Q138 82 134 90 Q132 78 127 86 Q124 76 120 85 Q117 74 113 81 Q110 72 106 80 Q104 70 101 68 Q99 72 96 79 Q93 71 89 83 Q86 74 82 80 Q79 75 75 87 Q71 78 68 85 Q65 82 62 92 C59 95 56 98 54 100 Z"
+            d="M54 100 C52 60 74 38 100 38 C126 38 148 60 146 100 C145 101.2 143.1 102 142.5 104 C141.8 96.9 139.8 91.3 137 91 C134.5 91.3 132.5 94 131.5 97 C130.8 90.1 128.5 84.8 125.5 84.5 C122.8 84.8 120.6 87.8 119.5 91 C118.8 85 116.8 80.2 114 80 C112 80.4 110.3 83.8 109.5 87.5 C108.5 75.7 102.3 76.8 101.5 66 C101.1 75.5 94.1 76.5 92.5 87 C91.9 82.9 90 79.7 87.5 79.5 C84.6 80.1 82.2 85.3 81 91 C80.3 87.2 78.3 84.1 75.5 84 C72.6 84.6 70.2 90.3 69 96.5 C68.4 92.7 66.5 89.6 64 89.5 C61.3 90.2 59.1 96.8 58 104 C57.5 101.8 55.2 101.2 54 100 Z"
             fill={L.hair}
             stroke={RIM_LIGHT}
             strokeOpacity="0.3"
             strokeWidth="1.2"
             strokeLinejoin="round"
           />
-          {/* wisps falling across the forehead */}
-          <path d="M101 69 Q99 78 97 86 M106 79 Q108 85 111 89 M89 82 Q87 87 85 90 M120 84 Q122 88 125 91" stroke={L.hair} strokeWidth="1.1" strokeLinecap="round" fill="none" />
+          {/* one soft, tapered wisp from the parting – fine at the tip, never a scribble */}
+          <path d="M101.2 67 C101.4 74 100 80 97.2 85.6 C98.4 80 99 74 99.2 68.4 Z" fill={L.hair} />
+          {/* a soft sheen along the fringe */}
+          <path d="M86 58 Q81 68 80.5 80 M115 58 Q120 67 121.5 78" stroke={L.hairSheen} strokeOpacity="0.35" strokeWidth="1.6" strokeLinecap="round" fill="none" />
           <path d="M141 84 C148 108 148 136 139 158 C137 140 137 116 134 92 Z" fill={L.hair} stroke={RIM_LIGHT} strokeOpacity="0.35" strokeWidth="1" />
           <path d="M62 84 C57 100 58 114 61 124 C62 112 62 100 65 90 Z" fill={L.hair} />
-          <path d="M92 79 Q90 86 88 92 M108 79 Q110 86 113 91" stroke={L.hair} strokeWidth="1.3" strokeLinecap="round" fill="none" />
           <path d="M70 56 Q100 40 130 56" stroke={L.hairSheen} strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" fill="none" />
 
           {/* earring at her visible (left) lobe, over the strand */}
           {/* her right ear is always behind the face-framing strand, so only the left earring shows */}
           {earring && <earring.Art x={LOBES[0][0]} y={LOBES[0][1]} gem={gem} />}
 
-          {/* 8. sunglasses pushed up – a little further back when a crown is worn */}
+          {/* 8. sunglasses pushed up on her head (no crown) */}
           {config.sunglasses && !crown && <Sunglasses lens={`url(#${uid}lens)`} />}
 
           {/* 9. crown */}
           {crown && <crown.Art gem={gem} />}
 
           {/* 10. front arm + sleeve – waves from the shoulder */}
-          <g transform="translate(131 168)">
+          <g transform={reach ? `translate(131 168) rotate(${-reach})` : 'translate(131 168)'}>
             <g
               key={waving ? `wave-${replay}` : 'rest'}
               className={`pa-arm${waving ? ' pa-wave' : ''}`}
@@ -399,26 +406,8 @@ export function PrincessAvatar({
 
 export default PrincessAvatar;
 
-/**
- * Her signature sunglasses, pushed up on her head. `back`: pushed further
- * back (higher, a touch smaller) so a crown can sit in front of them.
- */
-function Sunglasses({ lens, back = false }: { lens: string; back?: boolean }) {
-  if (back) {
-    // Pushed further back: higher on her head and wider apart, tilted with the curve of her head,
-    // so the crown sits in front of the bridge and the lenses show on either side of it.
-    return (
-      <g>
-        <path d="M61 37 L53 54 M139 37 L147 54" stroke="#26252E" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M86 32 Q100 28 114 32" stroke="#2E2D38" strokeWidth="2" fill="none" strokeLinecap="round" />
-        <ellipse cx="73" cy="36" rx="13.5" ry="7" fill={lens} stroke="#4A4660" strokeWidth="1.6" transform="rotate(-16 73 36)" />
-        <ellipse cx="127" cy="36" rx="13.5" ry="7" fill={lens} stroke="#4A4660" strokeWidth="1.6" transform="rotate(16 127 36)" />
-        <path d="M64 35 Q69 30 76 30 M124 30 Q131 30 136 35" stroke="#fff" strokeOpacity="0.85" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-        <circle cx="80" cy="38" r="1.3" fill="#fff" fillOpacity="0.85" />
-        <circle cx="134" cy="38" r="1.3" fill="#fff" fillOpacity="0.85" />
-      </g>
-    );
-  }
+/** Her signature sunglasses, pushed up on her head. */
+function Sunglasses({ lens }: { lens: string }) {
   return (
     <g>
       <path d="M66 47 L57 60 M134 47 L143 60" stroke="#26252E" strokeWidth="2.2" strokeLinecap="round" />
@@ -428,6 +417,46 @@ function Sunglasses({ lens, back = false }: { lens: string; back?: boolean }) {
       <path d="M72 44.5 Q78 41.5 85 42.5 M110 42.5 Q117 41.5 123 44" stroke="#fff" strokeOpacity="0.85" strokeWidth="1.5" fill="none" strokeLinecap="round" />
       <circle cx="89" cy="50" r="1.4" fill="#fff" fillOpacity="0.85" />
       <circle cx="127" cy="50" r="1.4" fill="#fff" fillOpacity="0.85" />
+    </g>
+  );
+}
+
+/** Where the folded sunglasses hook on each neckline (x, y on the neckline edge, tilt). */
+export const NECKLINE_HOOK: Record<string, readonly [number, number, number]> = {
+  'ball-gown': [101, 172, -7],
+  'a-line': [101, 178, -7],
+  flowing: [98.5, 181.5, -9],
+  casual: [101, 163, -6],
+};
+
+/**
+ * Her sunglasses folded and hooked on her neckline by one temple (worn with a
+ * crown, so nothing sticks out around her head): two glossy lenses hanging just
+ * below the edge, a little tilted, with a soft shadow on the fabric.
+ */
+function FoldedSunglasses({ at: [x, y, tilt] }: { at: readonly [number, number, number] }) {
+  const id = `fg${x}${y}`.replace(/./g, '_');
+  return (
+    <g data-sunglasses="neckline" transform={`translate(${x} ${y}) rotate(${tilt})`}>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#C9D6F2" />
+          <stop offset="0.4" stopColor="#6F6A96" />
+          <stop offset="0.65" stopColor="#3E3A5A" />
+          <stop offset="1" stopColor="#B59FCF" />
+        </linearGradient>
+      </defs>
+      {/* soft shadow on the fabric */}
+      <ellipse cx="1.4" cy="11.4" rx="13" ry="4.8" fill="#000" fillOpacity="0.15" />
+      {/* one temple hooked over the neckline, the other folded flat behind the lenses */}
+      <path d="M-0.6 -1.6 Q-6 1 -11.6 6.6" stroke="#26252E" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+      <path d="M-11.4 7.4 L12 8.6" stroke="#26252E" strokeWidth="1.1" strokeLinecap="round" />
+      <ellipse cx="-5.9" cy="9.6" rx="5.7" ry="4.1" fill={`url(#${id})`} stroke="#4A4660" strokeWidth="1.1" />
+      <ellipse cx="6.3" cy="10" rx="5.7" ry="4.1" fill={`url(#${id})`} stroke="#4A4660" strokeWidth="1.1" />
+      <path d="M-0.9 8.4 Q0.2 7.2 1.3 8.4" stroke="#2E2D38" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+      <path d="M-9.4 8.2 Q-7 6.4 -4.2 6.8 M3 7 Q5.6 6.4 7.8 7.6" stroke="#fff" strokeOpacity="0.85" strokeWidth="0.9" fill="none" strokeLinecap="round" />
+      <circle cx="-3" cy="11.6" r="0.7" fill="#fff" fillOpacity="0.8" />
+      <circle cx="9" cy="11.8" r="0.7" fill="#fff" fillOpacity="0.8" />
     </g>
   );
 }
