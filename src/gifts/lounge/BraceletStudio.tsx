@@ -28,7 +28,7 @@ function charmDragon(): CharmDragon | undefined {
 }
 
 /** #4 THE BRACELET STUDIO – letter beads, colours and themed charms, or a preset to start from; reorder by dragging or with buttons; several bracelets, each a PNG. */
-export default function BraceletStudio({ reduced }: GiftBodyProps) {
+export default function BraceletStudio({ reduced, onMoment }: GiftBodyProps) {
   const [state, setState] = useState<BraceletState>(() => braceletStore.load());
   const [dragon] = useState(charmDragon);
   const [tab, setTab] = useState<Tab>('letters');
@@ -50,9 +50,11 @@ export default function BraceletStudio({ reduced }: GiftBodyProps) {
     const id = setTimeout(() => {
       braceletStore.save(state);
       setToast((n) => n + 1);
+      // its moment: a bracelet with beads on it is saved
+      if (state.list.some((x) => x.beads.length)) onMoment?.();
     }, 400);
     return () => clearTimeout(id);
-  }, [state]);
+  }, [state, onMoment]);
 
   const at = Math.min(state.at, state.list.length - 1);
   const b = state.list[at];

@@ -1,5 +1,5 @@
 import { useReducedMotion } from 'framer-motion';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { EARRINGS, LOBES } from '../../avatar/accessories/earrings';
 import { NECKLACES } from '../../avatar/accessories/necklaces';
 import { CROWNS } from '../../avatar/crowns';
@@ -31,6 +31,8 @@ export interface PrincessAvatarProps {
   pose?: 'standing' | 'seated';
   /** Seated only: feet swing and she sways a little (music playing). Off under reduced motion. */
   swaying?: boolean;
+  /** Something she wears on her front wrist (drawn in the arm's own frame, so it moves with it) – e.g. her bracelet in the finale. */
+  wrist?: ReactNode;
   /** DEVELOPMENT ONLY: live likeness tuning from the preview page. Ignored in production. */
   tuning?: Partial<Likeness>;
   className?: string;
@@ -63,6 +65,7 @@ export function PrincessAvatar({
   className,
   pose = 'standing',
   swaying = false,
+  wrist,
 }: PrincessAvatarProps) {
   const L: Likeness = TEST_CLOCK_ENABLED && tuning ? { ...LIKENESS, ...tuning } : LIKENESS;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -373,6 +376,7 @@ export function PrincessAvatar({
               {/* invisible box centred on the shoulder, so the arm rotates around it */}
               <rect x="-80" y="-80" width="160" height="160" fill="none" />
               {arm}
+              {wrist && <g transform="translate(2.5 50)">{wrist}</g>}
             </g>
           </g>
         </g>

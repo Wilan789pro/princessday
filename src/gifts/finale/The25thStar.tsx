@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
 import { audio } from '../../audio/AudioEngine';
 import { loadAvatar } from '../../avatar/config';
 import { sparklePath } from '../../avatar/parts';
 import { PrincessAvatar } from '../../components/Avatar/PrincessAvatar';
+import { RoyalName } from '../../components/RoyalName/RoyalName';
 import { GIFTS, OUTER_REALMS, giftsInRealm } from '../../content/gifts';
 import { personal } from '../../content/personal';
 import { finaleCopy as T } from '../../content/finale';
@@ -13,7 +13,8 @@ import type { GiftBodyProps } from '../registry';
 import { PaperCard } from '../shared/PaperCard';
 import { usePoster } from '../shared/poster';
 import { dragonName, dragonStore, shownLook } from '../dragons/dragon';
-import { Dragon } from '../dragons/DragonArt';
+import { GrownDragon } from '../dragons/GrownDragon';
+import { BEAD_HEX, CORD_HEX, braceletStore, type Bead, type Bracelet } from '../lounge/bracelet';
 import '../shared/shared.css';
 import './finale.css';
 
@@ -22,19 +23,42 @@ const SKY = { dx: 20, dy: 3, k: 0.6 };
 const toScene = (p: { x: number; y: number }) => ({ x: SKY.dx + p.x * SKY.k, y: SKY.dy + p.y * SKY.k });
 
 /** Lanterns rising from the hill: x, size, delay (s), drift. Fixed, so the scene is the same every time. */
-export const FINALE_LANTERNS = Array.from({ length: 16 }, (_, i) => ({
-  x: 6 + ((i * 41) % 88),
-  s: 0.8 + ((i * 7) % 5) * 0.12,
-  d: (i * 0.85) % 9,
+export const FINALE_LANTERNS = Array.from({ length: 25 }, (_, i) => ({
+  x: 5 + ((i * 37) % 90),
+  s: 0.75 + ((i * 7) % 5) * 0.12,
+  d: (i * 0.53) % 12,
   drift: ((i % 5) - 2) * 1.6,
   y: 20 + ((i * 29) % 90),
 }));
 
+/** The bracelet she has on (the one open in the studio), if it has any beads. */
+export function wornBracelet(): Bracelet | null {
+  const { list, at } = braceletStore.load();
+  const b = list[at] ?? list[0];
+  return b && b.beads.length ? b : null;
+}
+
+const beadHex = (b: Bead) => (b.k === 'colour' ? BEAD_HEX[b.c] : b.k === 'letter' ? '#f6f1ea' : b.id === 'heart' ? '#e8344e' : b.id === 'diamond' ? '#bfe9ff' : '#e1b04f');
+
+/** Her bracelet, tiny, round her wrist (arm frame): the cord and the front half of the beads. */
+export function WristBracelet({ bracelet }: { bracelet: Bracelet }) {
+  const n = Math.min(7, bracelet.beads.length);
+  return (
+    <g className="fs-wrist">
+      <ellipse rx="10" ry="3.2" fill="none" stroke={CORD_HEX[bracelet.cord]} strokeWidth="1.6" />
+      {bracelet.beads.slice(0, n).map((b, i) => {
+        const a = Math.PI * ((i + 0.5) / n);
+        return <circle key={i} cx={-Math.cos(a) * 10} cy={Math.sin(a) * 3.2} r="2.6" fill={beadHex(b)} stroke="#22172f" strokeOpacity="0.35" strokeWidth="0.6" />;
+      })}
+    </g>
+  );
+}
+
 /** #11 THE 25th STAR – the four realm stars join the brightest; her princess and her named dragon beneath it; lanterns rise; the last words. */
-export default function The25thStar({ reduced }: GiftBodyProps) {
-  const [run, setRun] = useState(0);
+export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
   const [look] = useState(loadAvatar);
   const [dragon] = useState(() => dragonStore.load());
+  const [bracelet] = useState(wornBracelet);
   const poster = usePoster();
   const visited = useMemo(() => new Set(loadVisited(undefined, GIFTS.map((g) => g.id))), []);
   const centre = toScene(starPosition('finale'));
@@ -48,13 +72,18 @@ export default function The25thStar({ reduced }: GiftBodyProps) {
     audio.init();
     const ids = [0, 2, 4, 7].map((n, i) => window.setTimeout(() => audio.chime(n), (reduced ? 200 : 2200) + i * 220));
     return () => ids.forEach(clearTimeout);
-  }, [run, reduced]);
+  }, [reduced]);
 
-  const label = T.skyLabel(warm) + (dragon.hatched ? T.withDragon(dragonName(dragon)) : '') + T.lanterns + (poster ? T.poster : '');
+  // Its moment: she has reached it (the journey ends here; every star stays open).
+  useEffect(() => {
+    onMoment?.();
+  }, [onMoment]);
+
+  const label = T.skyLabel(warm) + (bracelet ? T.bracelet : '') + (dragon.hatched ? T.withDragon(dragonName(dragon)) : '') + T.lanterns + (poster ? T.poster : '');
   return (
     <div className={`gx fs ${reduced ? 'is-still' : ''}`}>
       <p className="gx__lead serif">{T.lead}</p>
-      <div className="gx__stage fs-stage" key={run}>
+      <div className="gx__stage fs-stage">
         <svg viewBox="0 0 100 150" role="img" aria-label={label}>
           <defs>
             <radialGradient id="fs-sky" cx="0.5" cy="0.3" r="0.85">
@@ -156,13 +185,13 @@ export default function The25thStar({ reduced }: GiftBodyProps) {
           )}
 
           <g className="fs-her">
-            <g transform={dragon.hatched ? 'translate(27 88)' : 'translate(37 88)'}>
-              <PrincessAvatar config={look} size={40} />
+            <g transform={dragon.hatched ? 'translate(22 88)' : 'translate(37 88)'}>
+              <PrincessAvatar config={look} size={40} wrist={bracelet ? <WristBracelet bracelet={bracelet} /> : undefined} />
             </g>
             {dragon.hatched && (
               <>
-                <Dragon look={shownLook(dragon)} live={!reduced} x={54} y={104} size={24} />
-                <text className="fs-name" x="66" y="133" textAnchor="middle">
+                <GrownDragon look={shownLook(dragon)} pose="stand" live={!reduced} x={44} y={90} width={52} height={39} />
+                <text className="fs-name" x="70" y="134" textAnchor="middle">
                   {dragonName(dragon)}
                 </text>
               </>
@@ -181,13 +210,9 @@ export default function The25thStar({ reduced }: GiftBodyProps) {
           ))}
         </PaperCard>
       </div>
-      <h3 className="fs-happy serif">{T.happy}</h3>
-
-      <div className="gx__actions">
-        <button type="button" className="btn btn--ghost btn--small" onClick={() => setRun((n) => n + 1)}>
-          <RotateCcw size={16} aria-hidden="true" /> {T.again}
-        </button>
-      </div>
+      <h3 className="fs-happy serif">
+        {T.happy} <RoyalName />
+      </h3>
     </div>
   );
 }

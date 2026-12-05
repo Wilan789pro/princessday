@@ -4,7 +4,7 @@ import { createStore, isObj, num, oneOf, str } from '../shared/store';
 export const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', '♥', '★'] as const;
 export const BEAD_COLOURS = ['rose', 'coral', 'butter', 'mint', 'sky', 'lilac', 'pearl', 'midnight', 'gold', 'silver'] as const;
 /** Original-art charms (no logos): plain "1D" lettering, her dragon, and her birthday things. Old ids (moon, butterfly, plane) are dropped on load. */
-export const CHARMS = ['1d', 'dragon', 'crown', 'lantern', 'sunglasses', 'note', 'mic', 'heart', 'star', 'cake', '25'] as const;
+export const CHARMS = ['heart', 'diamond', '1d', 'dragon', 'crown', 'lantern', 'sunglasses', 'note', 'mic', 'star', 'cake', '25'] as const;
 export const CORDS = ['white', 'black', 'gold', 'pink'] as const;
 export type BeadColour = (typeof BEAD_COLOURS)[number];
 export type CharmId = (typeof CHARMS)[number];
@@ -78,6 +78,8 @@ const H = (...ids: CharmId[]): Bead[] => ids.map((id) => ({ k: 'charm', id }) as
 
 /** Bracelets she can start from (each becomes her own new bracelet to change). */
 export const PRESETS: readonly Preset[] = [
+  // her name, with ❤️💎 at each end – like ❤️💎 Princess Prism 💎❤️
+  { id: 'prism', cord: 'white', beads: [...H('heart', 'diamond'), ...L('PRISM'), ...H('diamond', 'heart')] },
   { id: 'midnight', cord: 'black', beads: [...C('midnight', 'silver'), ...H('star'), ...L('MIDNIGHT'), ...H('star'), ...C('silver', 'midnight')] },
   { id: 'lanterns', cord: 'gold', beads: [...C('butter', 'coral'), ...H('lantern', 'dragon', 'lantern'), ...C('coral', 'butter'), ...H('lantern', 'dragon', 'lantern'), ...C('butter')] },
   { id: 'birthday', cord: 'pink', beads: [...C('rose', 'gold'), ...H('crown'), ...L('PRISM'), ...H('25', 'cake'), ...C('gold', 'rose')] },

@@ -23,9 +23,9 @@ Resume from the first unchecked box. Ship points: after Part A + Star I, after S
 - [x] D4 The Flight (8 landmarks, ~70 s, pause/replay/skip, reduced-motion panorama)
 - [x] D5 Lanterns: exactly 25, grown dragon, 1–3 per press, "17 of 25"
 - [x] SHIP 2 — QA (WebKit iPhone 17, production build, 66 checks ×2): Star II (jar 5 of 25 → moment, 1–10 envelopes, one opened → moment), Star III (egg warm → moment, hatch + name, 14 treats → grown + stage persisted, flight Eiffel first / pause / skip → landed, lanterns 1–3 per breath to 25 of 25 → moment), Lounge wakes and is named, hidden names at every step, reload persistence, unlock all, Lock again; no console errors. Main chunk 154.12 kB gzip (+0.01). New lazy chunks: StarJar 2.2, OpenWhen 1.8, FeedGrow 3.1, Flight 6.2, Lanterns 3.2 kB gzip.
-- [ ] E Lounge: "The Lounge" → "1D Lounge" / "A girl’s first love"; heart + diamond charms; PRISM preset
-- [ ] F Finale: grown dragon by name, saved look, lanterns, words, "Happy 25th Birthday, ❤️💎 Princess Prism 💎❤️™", one back control
-- [ ] G final ship + report
+- [x] E Lounge: "The Lounge" → "1D Lounge" / "A girl’s first love" (Part A); ❤️ red heart + 💎 diamond charms (first in the tray); PRISM preset first (❤️💎 P R I S M 💎❤️ on white); moments: a song started (Listening Lounge), a bracelet with beads saved (Bracelet Studio). Everything from Task 05 kept.
+- [x] F Finale: unlocks after Star IV; her saved look beside her grown dragon (GrownDragon, standing) with its name; exactly 25 lanterns rising (still under reduced motion); her bracelet (the one open in the studio) round her wrist when she has made one; the finale words, then "Happy 25th Birthday, <RoyalName/>"; the replay button removed – the frame's "Back to the stars" is the only control; reaching it completes the journey and every star stays open.
+- [x] G final ship — QA (WebKit iPhone 17, production build, 84 checks): the whole journey Star I → THE 25th STAR – hidden names at every step, every moment + Continue, Lounge (song started → moment; PRISM preset ❤️💎 P R I S M 💎❤️ saved → moment; heart + diamond charms), THE 25th STAR wakes and is named, finale (25 lanterns, Nova standing, bracelet on her wrist, "Happy 25th Birthday, ❤️💎 Princess Prism 💎❤️™", one back control), afterwards all five stars open; reload persistence, unlock all, Lock again; no console errors. Finale also checked at 360 / 412 px, reduced motion and force-dark. Main chunk 154.12 kB gzip (unchanged); The25thStar 2.85 kB gzip.
 
 ## Notes
 

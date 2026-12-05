@@ -206,7 +206,7 @@ describe('"Continue ✨" – generous, never a trap', () => {
     expect(src('../gifts/kingdom/RoyalCake.tsx')).toContain('onMoment?.()');
     expect(src('../components/Atelier/Atelier.tsx')).toContain('onMoment?.()');
     expect(src('../gifts/heart/RoyalLetter.tsx')).toContain('onMoment?.()');
-    for (const f of ['heart/StarJar', 'heart/OpenWhen', 'dragons/DragonEgg', 'dragons/DesignDragon', 'dragons/FeedGrow', 'dragons/Flight', 'dragons/Lanterns']) expect(src(`../gifts/${f}.tsx`), f).toContain('onMoment?.()');
+    for (const f of ['heart/StarJar', 'heart/OpenWhen', 'dragons/DragonEgg', 'dragons/DesignDragon', 'dragons/FeedGrow', 'dragons/Flight', 'dragons/Lanterns', 'lounge/ListeningLounge', 'lounge/BraceletStudio', 'finale/The25thStar']) expect(src(`../gifts/${f}.tsx`), f).toContain('onMoment?.()');
   });
 
   it('leaving Design & Name by any way leaves a named, hatched dragon behind', () => {

@@ -9,7 +9,9 @@ import PortraitPanel from './kingdom/PortraitPanel';
 import { BACKDROPS, FRAMES, portraitStore } from './kingdom/stores';
 import RoyalCake from './kingdom/RoyalCake';
 import RoyalLetter from './heart/RoyalLetter';
-import The25thStar, { FINALE_LANTERNS } from './finale/The25thStar';
+import The25thStar, { FINALE_LANTERNS, WristBracelet } from './finale/The25thStar';
+import { ROYAL_NAME } from '../content/royal';
+import { PrincessAvatar } from '../components/Avatar/PrincessAvatar';
 import { KNOWN_VISITOR_KEYS } from '../utils/experienceState';
 
 function props(id: string, reduced = false): GiftBodyProps {
@@ -75,10 +77,30 @@ describe('Star 5 – THE 25th STAR', () => {
       expect(html).toContain('fs-final');
       expect(html).toContain('class="paper');
       expect(html).toContain('Happy 25th Birthday');
+      expect(html).toContain(ROYAL_NAME);
       expect(html).not.toContain('Return to the stars');
+      expect(html).not.toContain('<button');
+      expect(html).toContain('twenty-five lanterns');
       expect(html).not.toMatch(/NaN|undefined/);
       if (reduced) expect(html).toContain('is-still');
     }
+  });
+
+  it('exactly 25 lanterns, rising inside one 12 s cycle; the grown dragon stands with her by name', () => {
+    expect(FINALE_LANTERNS).toHaveLength(25);
+    for (const l of FINALE_LANTERNS) expect(l.d).toBeLessThan(12);
+    const src = read('./finale/The25thStar.tsx');
+    expect(src).toMatch(/<GrownDragon [^>]*pose="stand"/);
+    expect(src).toContain('dragonName(dragon)');
+    expect(src).toMatch(/onMoment?.()/);
+  });
+
+  it('her bracelet goes round her wrist (only when she has made one)', () => {
+    const b = { id: 'a', cord: 'pink' as const, beads: [{ k: 'charm' as const, id: 'heart' as const }, { k: 'charm' as const, id: 'diamond' as const }, { k: 'letter' as const, v: 'P' }] };
+    const html = renderToStaticMarkup(<PrincessAvatar size={120} wrist={<WristBracelet bracelet={b} />} />);
+    expect(html).toContain('fs-wrist');
+    expect((html.match(/<circle[^>]*fill="#e8344e"/g) ?? []).length).toBe(1);
+    expect(renderToStaticMarkup(<PrincessAvatar size={120} />)).not.toContain('fs-wrist');
   });
 
   it('"Happy 25th Birthday" is a solid colour (forced dark modes darken gradient-clipped text)', () => {

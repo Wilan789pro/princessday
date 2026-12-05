@@ -18,6 +18,15 @@ export function CharmIcon({ id, dragon = LILAC_DRAGON }: { id: CharmId; dragon?:
   switch (id) {
     case 'heart':
       return <path d="M0 8 C-11 0 -8 -9 -2.4 -6.4 Q-1 -5.6 0 -3 Q1 -5.6 2.4 -6.4 C8 -9 11 0 0 8 Z" fill="#e0475b" {...s} />;
+    case 'diamond':
+      // a brilliant-cut diamond: table, crown facets and a pavilion point
+      return (
+        <g>
+          <path d="M-9 -2.5 L-5 -7.5 L5 -7.5 L9 -2.5 L0 9 Z" fill="#e3f2ff" stroke="#6f8fbf" strokeWidth="1" strokeLinejoin="round" />
+          <path d="M-9 -2.5 L9 -2.5 M-5 -7.5 L-2.5 -2.5 L0 9 M5 -7.5 L2.5 -2.5 L0 9 M-2.5 -2.5 L0 -7.5 L2.5 -2.5" fill="none" stroke="#8fb0de" strokeWidth="0.7" strokeLinejoin="round" />
+          <path d="M-7 -2.5 L-4.2 -6.4 L-2.6 -2.5 Z" fill="#ffffff" opacity="0.9" />
+        </g>
+      );
     case 'star':
       return <path d="M0 -9 L2.6 -2.9 L9 -2.7 L4 1.3 L5.8 7.7 L0 4.1 L-5.8 7.7 L-4 1.3 L-9 -2.7 L-2.6 -2.9 Z" fill={gold} {...s} />;
     case '1d':

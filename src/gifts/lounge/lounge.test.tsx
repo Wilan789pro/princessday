@@ -108,11 +108,18 @@ describe('Star 2 – The Lounge: the Listening Lounge', () => {
 
 describe('Star 2 – The Lounge: the Bracelet Studio', () => {
   it('the themed charms, in order; retired charms are dropped on load', () => {
-    expect(CHARMS).toEqual(['1d', 'dragon', 'crown', 'lantern', 'sunglasses', 'note', 'mic', 'heart', 'star', 'cake', '25']);
+    expect(CHARMS).toEqual(['heart', 'diamond', '1d', 'dragon', 'crown', 'lantern', 'sunglasses', 'note', 'mic', 'star', 'cake', '25']);
     for (const id of CHARMS) expect(braceletCopy.charms[id], id).toBeTruthy();
     for (const old of ['moon', 'butterfly', 'plane']) expect(cleanBead({ k: 'charm', id: old }), old).toBeNull();
     const loaded = sanitizeBracelets({ list: [{ id: 'a', cord: 'white', beads: [{ k: 'charm', id: 'moon' }, { k: 'charm', id: 'heart' }] }], at: 0 });
     expect(loaded.list[0].beads).toEqual([{ k: 'charm', id: 'heart' }]);
+  });
+
+  it('the diamond charm is a cut gem; heart and diamond carry their emoji', () => {
+    const gem = renderToStaticMarkup(<svg><CharmIcon id="diamond" /></svg>);
+    expect(gem).toContain('<path');
+    expect(braceletCopy.charms.diamond).toContain('💎');
+    expect(braceletCopy.charms.heart).toContain('❤️');
   });
 
   it('the 1D bead is plain lettering and the dragon charm wears her dragon\'s colours', () => {
@@ -123,16 +130,19 @@ describe('Star 2 – The Lounge: the Bracelet Studio', () => {
     expect(dragon).toContain('#345678');
   });
 
-  it('presets are valid bracelets she can start from (MIDNIGHT; dragons and lanterns)', () => {
-    expect(PRESETS.map((p) => p.id)).toEqual(['midnight', 'lanterns', 'birthday', 'music']);
+  it('presets are valid bracelets she can start from (PRISM first; MIDNIGHT; dragons and lanterns)', () => {
+    expect(PRESETS.map((p) => p.id)).toEqual(['prism', 'midnight', 'lanterns', 'birthday', 'music']);
     for (const p of PRESETS) {
       expect(p.beads.length, p.id).toBeLessThanOrEqual(BEADS_MAX);
       for (const b of p.beads) expect(cleanBead(b), JSON.stringify(b)).toEqual(b);
       expect(braceletCopy.presets[p.id as keyof typeof braceletCopy.presets]).toBeTruthy();
     }
     const word = (b: Bracelet) => b.beads.filter((x) => x.k === 'letter').map((x) => (x as { v: string }).v).join('');
-    expect(word(fromPreset(PRESETS[0]))).toBe('MIDNIGHT');
-    const lanterns = fromPreset(PRESETS[1]).beads.filter((x) => x.k === 'charm').map((x) => (x as { id: string }).id);
+    const ids = (b: Bracelet) => b.beads.map((x) => (x.k === 'letter' ? x.v : x.k === 'charm' ? x.id : '?'));
+    expect(ids(fromPreset(PRESETS[0]))).toEqual(['heart', 'diamond', 'P', 'R', 'I', 'S', 'M', 'diamond', 'heart']);
+    expect(braceletCopy.presets.prism).toBe('❤️💎 PRISM 💎❤️');
+    expect(word(fromPreset(PRESETS[1]))).toBe('MIDNIGHT');
+    const lanterns = fromPreset(PRESETS[2]).beads.filter((x) => x.k === 'charm').map((x) => (x as { id: string }).id);
     expect(lanterns).toEqual(expect.arrayContaining(['dragon', 'lantern']));
     // a copy, never the preset itself
     const a = fromPreset(PRESETS[0]);

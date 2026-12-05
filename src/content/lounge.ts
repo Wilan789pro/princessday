@@ -28,7 +28,7 @@ export const loungeCopy = {
 export const braceletCopy = {
   lead: 'Thread letter beads, colours and charms – or start from a design – and keep as many bracelets as you like.',
   presetsTitle: 'Start from a design',
-  presets: { midnight: 'Midnight', lanterns: 'Dragons & lanterns', birthday: 'Birthday girl', music: 'Music' },
+  presets: { prism: '❤️💎 PRISM 💎❤️', midnight: 'Midnight', lanterns: 'Dragons & lanterns', birthday: 'Birthday girl', music: 'Music' },
   presetUse: (name: string) => `Start a new bracelet from the ${name} design`,
   tabs: { letters: 'Letters', colours: 'Colours', charms: 'Charms' },
   wordLabel: 'Spell a word',
@@ -65,7 +65,8 @@ export const braceletCopy = {
     sunglasses: 'Sunglasses charm',
     note: 'Music note charm',
     mic: 'Microphone charm',
-    heart: 'Heart charm',
+    heart: 'Red heart charm ❤️',
+    diamond: 'Diamond charm 💎',
     star: 'Star charm',
     cake: 'Birthday cake charm',
     '25': '25 bead',

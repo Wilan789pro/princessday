@@ -49,7 +49,7 @@ const PLAYING = 1;
 const ENDED = 0;
 
 /** #3 THE LISTENING LOUNGE – her princess on the sofa, her painting on the wall, records on a shelf; nothing loads until she taps. */
-export default function ListeningLounge({ reduced }: GiftBodyProps) {
+export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
   const [look] = useState(loadAvatar);
   const poster = usePoster();
   const [at, setAt] = useState<number | null>(null);
@@ -61,12 +61,16 @@ export default function ListeningLounge({ reduced }: GiftBodyProps) {
   const current = at === null ? null : TRACKS[at] ?? null;
   const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
 
-  const play = useCallback((i: number) => {
-    setAt(i);
-    setState(null);
-    audio.init();
-    audio.tick(0);
-  }, []);
+  const play = useCallback(
+    (i: number) => {
+      setAt(i);
+      setState(null);
+      audio.init();
+      audio.tick(0);
+      onMoment?.(); // its moment: a song started
+    },
+    [onMoment],
+  );
   const step = useCallback((by: 1 | -1) => play(((at ?? -1) + by + TRACKS.length) % TRACKS.length), [at, play]);
 
   // Listen to the player: playing → she sways, paused → she sits still, ended → the next song.
