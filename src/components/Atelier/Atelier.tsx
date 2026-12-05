@@ -5,6 +5,7 @@ import { EARRINGS } from '../../avatar/accessories/earrings';
 import { NECKLACES } from '../../avatar/accessories/necklaces';
 import {
   BLUSH_IDS,
+  CHEEK_IDS,
   CROWN_IDS,
   DEFAULT_AVATAR,
   EARRING_IDS,
@@ -32,10 +33,13 @@ import { atelierCopy as T } from '../../content/atelier';
 import { portraitCopy } from '../../content/kingdom';
 import { SwatchRow } from '../../gifts/shared/SwatchRow';
 import { PrincessAvatar } from '../Avatar/PrincessAvatar';
+import { WithRoyalName } from '../RoyalName/RoyalName';
 import {
   BlushThumb,
+  CheekThumb,
   ColourThumb,
   CrownThumb,
+  DiamondHemThumb,
   EarringThumb,
   GemThumb,
   LinerThumb,
@@ -43,10 +47,12 @@ import {
   NecklaceThumb,
   NoneThumb,
   OutfitThumb,
+  PrintThumb,
   ShadowThumb,
   SparkleThumb,
   SunglassesThumb,
 } from './Thumbs';
+import type { GiftBodyProps } from '../../gifts/registry';
 import './Atelier.css';
 
 /** "Save portrait": its own lazy chunk, loaded only when she opens it. */
@@ -97,7 +103,15 @@ export function rowsFor(tab: TabId, c: AvatarConfig): Row[] {
           })),
         },
       ];
-      if (c.outfit === 'casual') return [{ ...rows[0], note: T.casualNote }];
+      const print: Option = {
+        key: 'print',
+        name: T.print,
+        caption: T.captions.print,
+        selected: c.print === 'hearts-diamonds',
+        thumb: <PrintThumb base={c.outfit === 'casual' ? '#2A2730' : gown.base} />,
+        next: (x) => ({ ...x, print: x.print === 'hearts-diamonds' ? 'none' : 'hearts-diamonds' }),
+      };
+      if (c.outfit === 'casual') return [{ ...rows[0], note: T.casualNote }, { id: 'details', label: T.rows.details, options: [print] }];
       const outfitName = lower(OUTFITS[c.outfit].name);
       rows.push(
         {
@@ -124,6 +138,15 @@ export function rowsFor(tab: TabId, c: AvatarConfig): Row[] {
               thumb: <SparkleThumb on />,
               next: (x) => ({ ...x, sparkleHem: !x.sparkleHem }),
             },
+            {
+              key: 'diamond-hem',
+              name: T.diamondHem,
+              caption: T.captions.diamondHem,
+              selected: c.diamondHem,
+              thumb: <DiamondHemThumb />,
+              next: (x) => ({ ...x, diamondHem: !x.diamondHem }),
+            },
+            print,
           ],
         },
       );
@@ -225,6 +248,18 @@ export function rowsFor(tab: TabId, c: AvatarConfig): Row[] {
             next: (x) => ({ ...x, sparkle: on }),
           })),
         },
+        {
+          id: 'cheek',
+          label: T.rows.cheek,
+          options: CHEEK_IDS.map((id) => ({
+            key: id,
+            name: T.cheek[id],
+            caption: id === 'none' ? T.none : T.captions[id],
+            selected: c.cheek === id,
+            thumb: id === 'none' ? <NoneThumb /> : <CheekThumb id={id} />,
+            next: (x) => ({ ...x, cheek: id }),
+          })),
+        },
       ];
     case 'accessories':
       return [
@@ -269,12 +304,12 @@ export function rowsFor(tab: TabId, c: AvatarConfig): Row[] {
 }
 
 /**
- * THE ROYAL ATELIER (gift 3): she dresses her princess across four tabs.
+ * THE ROYAL ATELIER (gift 2): she dresses ❤️💎 Princess Prism 💎❤️™ across four tabs.
  * Every change shows at once and is kept on her device as she goes; "This is
- * my look" is the celebratory moment, not a required step. Her likeness is
+ * my look" is the celebratory moment, and the journey's next step. Her likeness is
  * never an option here. Loaded lazily from GiftFrame.
  */
-export default function Atelier() {
+export default function Atelier({ onMoment }: Partial<Pick<GiftBodyProps, 'onMoment'>> = {}) {
   const reduced = !!useReducedMotion();
   const [look, setLook] = useState<AvatarConfig>(() => loadAvatar());
   const [prev, setPrev] = useState<AvatarConfig | null>(null);
@@ -345,6 +380,7 @@ export default function Atelier() {
     setMessage(T.saved[Math.floor(Math.random() * T.saved.length)]);
     audio.init();
     audio.chime(4);
+    onMoment?.();
   };
 
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -379,7 +415,9 @@ export default function Atelier() {
       </div>
 
       <div className="atl__controls">
-        <p className="atl__intro">{T.intro}</p>
+        <p className="atl__intro">
+          <WithRoyalName text={T.intro} /> <span className="atl__intro-note">{T.introNote}</span>
+        </p>
 
         <div className="atl__tabs" role="tablist" aria-label="Royal Atelier" onKeyDown={onTabKey}>
           {ATELIER_TABS.map((id) => (

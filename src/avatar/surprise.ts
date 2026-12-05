@@ -42,6 +42,8 @@ export function surpriseLook(current: AvatarConfig, rand: Rand = Math.random): A
       outfit: chance(0.88, rand) ? pick(GOWNS, rand) : 'casual',
       colour: pick(GOWN_COLOUR_IDS, rand),
       sparkleHem: chance(0.35, rand),
+      diamondHem: chance(0.2, rand),
+      print: chance(0.25, rand) ? 'hearts-diamonds' : 'none',
       crown,
       gem: crown !== 'none' && chance(0.5, rand) ? CROWNS[crown].defaultGem : pick(GEM_IDS, rand),
       lips,
@@ -49,6 +51,7 @@ export function surpriseLook(current: AvatarConfig, rand: Rand = Math.random): A
       shadow: bold ? pick(QUIET_SHADOWS, rand) : pick(SHADOW_IDS, rand),
       liner: pick(LINERS, rand),
       sparkle: chance(0.4, rand),
+      cheek: chance(0.2, rand) ? (chance(0.5, rand) ? 'diamond-gem' : 'heart-mark') : 'none',
       // with a crown, her sunglasses are tucked away (as when she picks a crown herself)
       sunglasses: crown === 'none' ? current.sunglasses : false,
       earrings: pick(EARRING_IDS, rand),

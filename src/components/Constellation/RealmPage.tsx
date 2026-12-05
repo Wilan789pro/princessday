@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
-import { Cake, Disc3, Egg, Flame, Gem, Gift, Mail, MapPin, Palette, Shirt, X, type LucideIcon } from 'lucide-react';
+import { Cake, Check, Disc3, Egg, Flame, Gem, Gift, Mail, Mails, Palette, Plane, Shirt, Sparkles, Utensils, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, type ReactElement } from 'react';
-import { giftCopy, giftsInRealm, type Realm, type RealmId } from '../../content/gifts';
+import { giftCopy, giftsInRealm, type Gift as GiftT, type Realm, type RealmId } from '../../content/gifts';
+import { NUMERALS, giftDone, giftUnlocked, type Journey } from '../../constellation/journey';
 import { pauseSky } from '../../utils/skyPause';
 
 const GIFT_ICON: Record<string, LucideIcon> = {
@@ -13,13 +14,15 @@ const GIFT_ICON: Record<string, LucideIcon> = {
   'design-dragon': Palette,
   dracarys: Flame,
   'royal-letter': Mail,
-  'sweetest-surprise': Gift,
-  'next-chapter': MapPin,
+  'star-jar': Sparkles,
+  'open-when': Mails,
+  'feed-grow': Utensils,
+  'dragon-flight': Plane,
 };
 
 interface Props {
   realm: Realm;
-  visited: readonly string[];
+  journey: Journey;
   reduced: boolean;
   /** A gift is open on top: hide this page from the accessibility tree and focus order. */
   covered: boolean;
@@ -31,7 +34,7 @@ interface Props {
  * One realm's page: a full-screen scene with its name, a short line and its
  * gifts as cards. Escape, the close buttons and the back gesture close it.
  */
-export function RealmPage({ realm, visited, reduced, covered, onOpenGift, onClose }: Props) {
+export function RealmPage({ realm, journey, reduced, covered, onOpenGift, onClose }: Props) {
   const page = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const gifts = giftsInRealm(realm.id);
@@ -56,7 +59,7 @@ export function RealmPage({ realm, visited, reduced, covered, onOpenGift, onClos
         return;
       }
       if (e.key !== 'Tab' || !page.current) return;
-      const items = page.current.querySelectorAll<HTMLElement>('button, [href]');
+      const items = page.current.querySelectorAll<HTMLElement>('button:not([disabled]), [href]');
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];
@@ -102,36 +105,23 @@ export function RealmPage({ realm, visited, reduced, covered, onOpenGift, onClos
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
         >
-          <p className="realm__star">Star {realm.star}</p>
+          <p className="realm__star">Star {NUMERALS[realm.star - 1]}</p>
           <h2 id="realm-title" className="realm__name serif">
-            {realm.name}
+            {realm.openName ?? realm.name}
           </h2>
-          <p className="realm__line serif">{realm.line}</p>
+          <p className="realm__line serif">{realm.openLine ?? realm.line}</p>
         </motion.div>
         <ul className="realm__cards" role="list">
-          {gifts.map((g, i) => {
-            const Icon = GIFT_ICON[g.id] ?? Gift;
-            const seen = visited.includes(g.id);
-            return (
-              <motion.li
-                key={g.id}
-                initial={reduced ? false : { opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.25 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <button type="button" className="realm-card" onClick={(e) => onOpenGift(g.id, e.currentTarget)} aria-label={`${giftCopy.open(g.title)}. ${g.tagline} ${seen ? giftCopy.visited : giftCopy.notVisited}.`}>
-                  <span className="realm-card__icon" aria-hidden="true">
-                    <Icon size={26} />
-                  </span>
-                  <span className="realm-card__body" aria-hidden="true">
-                    <span className="realm-card__title">{g.title}</span>
-                    <span className="realm-card__tagline">{g.tagline}</span>
-                  </span>
-                  <span className={`realm-card__dot ${seen ? 'is-on' : ''}`} aria-hidden="true" />
-                </button>
-              </motion.li>
-            );
-          })}
+          {gifts.map((g, i) => (
+            <motion.li
+              key={g.id}
+              initial={reduced ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.25 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <GiftCard gift={g} n={i + 1} journey={journey} onOpen={onOpenGift} />
+            </motion.li>
+          ))}
         </ul>
         <button type="button" className="btn btn--ghost realm__back" onClick={onClose}>
           {giftCopy.realmClose}
@@ -252,4 +242,46 @@ function RealmScene({ id }: { id: RealmId }): ReactElement {
     default:
       return <svg viewBox="0 0 400 300" />;
   }
+}
+
+/**
+ * One gift's card. Done: its name and a tick. Next: its name, glowing. Still
+ * sealed: a "?" and nothing else – its name is not in the markup.
+ */
+export function GiftCard({ gift: g, n, journey, onOpen }: { gift: GiftT; n: number; journey: Journey; onOpen: (id: string, el: HTMLElement) => void }) {
+  if (!giftUnlocked(journey, g.id)) {
+    return (
+      <div className="realm-card is-sealed" role="img" aria-label={giftCopy.sealedGift(n)}>
+        <span className="realm-card__icon" aria-hidden="true">
+          ?
+        </span>
+        <span className="realm-card__body" aria-hidden="true">
+          <span className="realm-card__title">?</span>
+          <span className="realm-card__tagline">{giftCopy.notYet}</span>
+        </span>
+      </div>
+    );
+  }
+  const Icon = GIFT_ICON[g.id] ?? Gift;
+  const done = giftDone(journey, g.id);
+  const title = g.title;
+  return (
+    <button
+      type="button"
+      className={`realm-card ${done ? 'is-done' : 'is-next'}`}
+      onClick={(e) => onOpen(g.id, e.currentTarget)}
+      aria-label={`${giftCopy.open(title)}. ${g.tagline} ${done ? giftCopy.visited : giftCopy.next}.`}
+    >
+      <span className="realm-card__icon" aria-hidden="true">
+        <Icon size={26} />
+      </span>
+      <span className="realm-card__body" aria-hidden="true">
+        <span className="realm-card__title">{title}</span>
+        <span className="realm-card__tagline">{g.tagline}</span>
+      </span>
+      <span className={`realm-card__dot ${done ? 'is-on' : ''}`} aria-hidden="true">
+        {done && <Check size={12} />}
+      </span>
+    </button>
+  );
 }

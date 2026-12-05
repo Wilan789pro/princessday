@@ -48,7 +48,7 @@ describe('THE ROYAL ATELIER (gift 3)', () => {
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1); // her own style, selected
     expect(html).toMatch(/aria-pressed="true" aria-label="Her own style"/);
     const thumbs = html.match(/class="atl-opt__thumb"><svg/g) ?? [];
-    expect(thumbs.length).toBe(4);
+    expect(thumbs.length).toBe(5); // four styles + the hearts & diamonds print
   });
 
   it('putting on a crown tucks the sunglasses away; she can switch them back on', () => {

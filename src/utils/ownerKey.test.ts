@@ -8,15 +8,18 @@ import { CONSTELLATION_SEEN_KEY, REACHED_KEY, currentLanding, landingStage } fro
 import {
   MAX_OWNER_ATTEMPTS,
   OWNER_CODE_HASH,
+  JOURNEY_KEY_LITERAL,
   OWNER_KEY,
   checkOwnerCode,
   clearOwnerKey,
   normaliseCode,
   ownerKeyActive,
   ownerMarkDisabled,
+  ownerUnlockAll,
   recordWrongCode,
   resetOwnerStrikes,
   setOwnerKey,
+  setOwnerUnlockAll,
   sha256Hex,
 } from './ownerKey';
 
@@ -136,9 +139,11 @@ describe('the owner flag (localStorage["prism:owner-key:v1"])', () => {
     s.setItem(VISITED_KEY, '["royal-cake"]');
     s.setItem(REACHED_KEY, '1');
     expect(constellationOpen(BEFORE, ownerKeyActive(s))).toBe(true);
+    s.setItem('prism:journey:v1', JSON.stringify({ done: ['royal-cake'], seen: ['kingdom'], all: true }));
     clearOwnerKey(s);
     expect(s.getItem(OWNER_KEY)).toBeNull();
     expect(s.getItem(VISITED_KEY)).toBeNull();
+    expect(s.getItem('prism:journey:v1')).toBeNull(); // the journey restarts from the first star
     expect(s.getItem(REACHED_KEY)).toBe('1'); // the journey's own progress stays
     expect(constellationOpen(BEFORE, ownerKeyActive(s))).toBe(false);
     expect(currentLanding(BEFORE, s)).toBe('intro');
@@ -152,12 +157,37 @@ describe('the owner flag (localStorage["prism:owner-key:v1"])', () => {
 
   it('"Lock again" exists only while the key is active', () => {
     const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
-    expect(app).toMatch(/\{owner && \(\s*<p className="owner-lock-row">\s*<button type="button" className="owner-lock mono" onClick=\{lockAgain\}>/);
+    expect(app).toMatch(/\{owner && \(\s*<p className="owner-lock-row">/);
+    expect(app).toMatch(/<button type="button" className="owner-lock mono" onClick=\{lockAgain\}>\s*Lock again/);
+    // the owner's "unlock all" sits beside it, on the stars only
+    expect(app).toMatch(/\{stage === 'constellation' && \(\s*<button\s+type="button"\s+className="owner-lock mono"\s+aria-pressed=\{unlockAll\}/);
     // in normal flow at the bottom of the page (never fixed over content)
     const css = readFileSync(new URL('../styles/theme.css', import.meta.url), 'utf8');
     const rule = css.match(/\.owner-lock-row \{[^}]*\}/)?.[0] ?? '';
     expect(rule).toContain('text-align: center');
     expect(rule).not.toMatch(/position:\s*(fixed|absolute)/);
     expect(app).toMatch(/const \[owner, setOwner\] = useState\(ownerKeyActive\);/);
+  });
+});
+
+describe('owner "unlock all" (stored in the journey, prism:journey:v1)', () => {
+  it('switches on and off without touching the rest of the journey; corrupt data counts as off', () => {
+    const s = memoryStorage();
+    expect(ownerUnlockAll(s)).toBe(false);
+    s.setItem(JOURNEY_KEY_LITERAL, JSON.stringify({ done: ['royal-cake'], seen: ['kingdom'] }));
+    setOwnerUnlockAll(true, s);
+    expect(ownerUnlockAll(s)).toBe(true);
+    expect(JSON.parse(s.getItem(JOURNEY_KEY_LITERAL)!)).toEqual({ done: ['royal-cake'], seen: ['kingdom'], all: true });
+    setOwnerUnlockAll(false, s);
+    expect(ownerUnlockAll(s)).toBe(false);
+    s.setItem(JOURNEY_KEY_LITERAL, '{oops');
+    expect(ownerUnlockAll(s)).toBe(false);
+    setOwnerUnlockAll(true, s);
+    expect(JSON.parse(s.getItem(JOURNEY_KEY_LITERAL)!)).toEqual({ all: true });
+  });
+
+  it('uses the same key as the journey module', async () => {
+    const { JOURNEY_KEY } = await import('../constellation/journey');
+    expect(JOURNEY_KEY_LITERAL).toBe(JOURNEY_KEY);
   });
 });

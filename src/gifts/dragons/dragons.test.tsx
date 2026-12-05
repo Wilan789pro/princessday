@@ -73,7 +73,7 @@ describe('Star 3 – Her Dragon', () => {
       expect(giftById(id)?.status, id).toBe('ready');
       expect(GIFT_BODIES[id], id).toBeDefined();
     }
-    expect(giftById('dracarys')?.title).toBe('The Lanterns');
+    expect(giftById('dracarys')?.title).toBe('The 25 Lanterns');
     for (const f of ['DragonEgg', 'DesignDragon', 'Lanterns']) expect(reg).toMatch(new RegExp(`lazy\\(\\(\\) => import\\('\\./dragons/${f}'\\)\\)`));
   });
 

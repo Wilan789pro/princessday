@@ -1,4 +1,5 @@
 import { SILVER, type OutfitArt } from '../parts';
+import { GownPrint } from './gownDetails';
 
 const JACKET = '#141317';
 const JACKET_FOLD = '#25232B';
@@ -10,7 +11,7 @@ const SHOES = '#121216';
 export const casual: OutfitArt = {
   id: 'casual',
   name: 'Her own style',
-  Body: ({ rim }) => (
+  Body: ({ rim, print = false }) => (
     <g>
       {/* trousers + shoes */}
       <path d="M76 220 L98 220 L97 279 L81 279 Z" fill={TROUSERS} />
@@ -19,6 +20,7 @@ export const casual: OutfitArt = {
       <ellipse cx="112" cy="282" rx="13" ry="6" fill={SHOES} stroke={rim} strokeOpacity="0.3" strokeWidth="1" />
       {/* dark top inside the open jacket */}
       <path d="M84 162 L116 162 L112 224 L88 224 Z" fill={TOP} />
+      <GownPrint on={print} shapes={['M84 162 L116 162 L112 224 L88 224 Z']} />
       {/* collar / hood behind the neck */}
       <path d="M78 162 Q100 148 122 162 Q120 170 112 167 L100 160 L88 167 Q80 170 78 162 Z" fill={JACKET_FOLD} />
       {/* jacket halves, with a warm rim so near-black reads on dark backgrounds */}

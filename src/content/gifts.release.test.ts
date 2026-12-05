@@ -44,8 +44,8 @@ describe('release guard', () => {
   it('from the deadline: every placeholder blocks the release', () => {
     expect(RELEASE_DEADLINE_MS).toBe(Date.parse('2026-12-16T00:00:00+04:00'));
     const gifts = GIFTS.map((g, i): Gift => (i === 6 ? { ...g, status: 'placeholder' } : ready(g)));
-    expect(releaseCheck(gifts, RELEASE_DEADLINE_MS).blocking).toEqual(['7 dracarys']);
-    expect(releaseCheck(gifts, RELEASE_DEADLINE_MS + 86_400_000).blocking).toEqual(['7 dracarys']);
+    expect(releaseCheck(gifts, RELEASE_DEADLINE_MS).blocking).toEqual(['7 design-dragon']);
+    expect(releaseCheck(gifts, RELEASE_DEADLINE_MS + 86_400_000).blocking).toEqual(['7 design-dragon']);
   });
 
   it('with every gift ready, nothing blocks – before or after the deadline', () => {

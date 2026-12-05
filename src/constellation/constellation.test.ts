@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FINALE_ID, GIFTS, LEGACY_GIFT_IDS, OUTER_REALMS, REALMS, effortSummary, giftById, giftCopy, giftsInRealm, type RealmId } from '../content/gifts';
+import { FINALE_ID, GIFTS, LEGACY_GIFT_IDS, OUTER_REALMS, REALMS, giftById, giftCopy, giftsInRealm, realmById, type RealmId } from '../content/gifts';
 import { KNOWN_VISITOR_KEYS, clearVisitorProgress } from '../utils/experienceState';
 import { constellationUnlocked } from '../utils/constellationGate';
 import { BIRTHDAY_MS } from '../utils/dates';
@@ -23,52 +23,55 @@ function memoryStorage() {
   };
 }
 
-describe('the gift registry (five stars)', () => {
-  it('has 11 gifts numbered 1–11 with unique, stable kebab-case ids', () => {
-    expect(GIFTS).toHaveLength(11);
-    expect(GIFTS.map((g) => g.number)).toEqual(Array.from({ length: 11 }, (_, i) => i + 1));
+describe('the gift registry (the journey)', () => {
+  it('has 13 gifts numbered 1–13 in journey order, with unique, stable kebab-case ids', () => {
+    expect(GIFTS).toHaveLength(13);
+    expect(GIFTS.map((g) => g.number)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
     const ids = GIFTS.map((g) => g.id);
-    expect(new Set(ids).size).toBe(11);
+    expect(new Set(ids).size).toBe(13);
     for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });
 
-  it('has the five stars in order, with the agreed gifts in each', () => {
+  it('has the five stars in journey order, with the agreed gifts in each', () => {
     expect(REALMS.map((r) => [r.star, r.id, r.name])).toEqual([
       [1, 'kingdom', 'Her Kingdom'],
-      [2, 'lounge', 'The Lounge'],
+      [2, 'heart', 'Her Heart'],
       [3, 'dragon', 'Her Dragon'],
-      [4, 'heart', 'The Heart'],
+      [4, 'lounge', 'The Lounge'],
       [5, 'finale', 'THE 25th STAR'],
     ]);
     const titles = (r: RealmId) => giftsInRealm(r).map((g) => g.title);
-    expect(titles('kingdom')).toEqual(['The Royal Birthday Cake', 'The Royal Atelier']);
-    expect(titles('lounge')).toEqual(['The Listening Lounge', 'The Bracelet Studio']);
-    expect(titles('dragon')).toEqual(['The Dragon Egg', 'Design Your Dragon', 'The Lanterns']);
-    expect(titles('heart')).toEqual(['The Royal Love Letter', 'The Sweetest Surprise', 'The Next Chapter']);
+    expect(titles('kingdom')).toEqual(['The Royal Birthday Cake', 'The Royal Atelier', 'The Royal Love Letter']);
+    expect(titles('heart')).toEqual(['The Star Jar', 'Open When…']);
+    expect(titles('dragon')).toEqual(['The Dragon Egg', 'Design & Name', 'Feed & Grow', 'The Flight', 'The 25 Lanterns']);
+    expect(titles('lounge')).toEqual(['The Lounge', 'The Bracelet Studio']);
     expect(titles('finale')).toEqual(['THE 25th STAR']);
-    expect(OUTER_REALMS.map((r) => r.id)).toEqual(['kingdom', 'lounge', 'dragon', 'heart']);
+    expect(OUTER_REALMS.map((r) => r.id)).toEqual(['kingdom', 'heart', 'dragon', 'lounge']);
     for (const r of REALMS) expect(r.line.length, r.id).toBeLessThanOrEqual(80);
   });
 
-  it('has exactly one finale, THE 25th STAR, as the last gift', () => {
-    expect(GIFTS.filter((g) => g.kind === 'finale').map((g) => [g.id, g.number])).toEqual([[FINALE_ID, 11]]);
+  it('The Lounge opens as "1D Lounge – A girl’s first love"', () => {
+    expect(realmById('lounge')).toMatchObject({ name: 'The Lounge', openName: '1D Lounge', openLine: 'A girl’s first love' });
+    expect(giftById('listening-lounge')).toMatchObject({ title: 'The Lounge', openTitle: '1D Lounge', openTagline: 'A girl’s first love' });
   });
 
-  it('every gift is ready, has a lazy body, and the personal-content gifts are marked', () => {
-    expect(effortSummary()).toBe('11 gifts · 3 L / 4 M / 4 S');
-    expect(GIFTS.filter((g) => g.needsPersonalContent).map((g) => g.id)).toEqual(['royal-letter', 'sweetest-surprise', 'next-chapter', 'the-25th-star']);
+  it('has exactly one finale, THE 25th STAR, as the last gift', () => {
+    expect(GIFTS.filter((g) => g.kind === 'finale').map((g) => [g.id, g.number])).toEqual([[FINALE_ID, 13]]);
+  });
+
+  it('every ready gift has a lazy body, and the personal-content gifts are marked', () => {
+    expect(GIFTS.filter((g) => g.needsPersonalContent).map((g) => g.id)).toEqual(['royal-letter', 'star-jar', 'open-when', 'the-25th-star']);
     for (const g of GIFTS) {
-      expect(g.status, g.id).toBe('ready');
-      expect(GIFT_BODIES[g.id], g.id).toBeDefined();
+      if (g.status === 'ready') expect(GIFT_BODIES[g.id], g.id).toBeDefined();
       expect(g.title.length).toBeGreaterThan(3);
       expect(g.tagline.length, g.id).toBeLessThanOrEqual(80);
     }
-    expect(Object.keys(GIFT_BODIES).sort()).toEqual(GIFTS.map((g) => g.id).sort());
+    expect(Object.keys(GIFT_BODIES).sort()).toEqual(GIFTS.filter((g) => g.status === 'ready').map((g) => g.id).sort());
   });
 
   it('every body is its own lazy chunk (a dynamic import), never a static one', () => {
     const reg = readFileSync(new URL('../gifts/registry.ts', import.meta.url), 'utf8');
-    expect(reg.match(/lazy\(\(\) => import\(/g)).toHaveLength(11);
+    expect(reg.match(/lazy\(\(\) => import\(/g)).toHaveLength(Object.keys(GIFT_BODIES).length);
     expect(reg).not.toMatch(/^import .* from '\.\/(kingdom|lounge|dragons|heart|finale)\//m);
   });
 
@@ -78,7 +81,7 @@ describe('the gift registry (five stars)', () => {
   });
 
   it('the copy no longer promises 25 gifts', () => {
-    expect(giftCopy.intro).toMatch(/Five stars/);
+    expect(giftCopy.intro).toMatch(/Five stars, one journey/);
     expect(JSON.stringify(giftCopy)).not.toMatch(/25 gifts|of 25/);
   });
 });

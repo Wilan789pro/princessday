@@ -1,3 +1,4 @@
+import { Gem } from '../gems';
 import { GOLD, GOLD_DEEP, shade, sparklePath, type CrownArt } from '../parts';
 
 /** A grand coronet: gold arches over a velvet cap in the gem's colour, topped with a star-lit orb. */
@@ -29,9 +30,9 @@ export const royalCoronet: CrownArt = {
       <path d={sparklePath(100, 1, 3.6)} fill={GOLD} />
       {/* band */}
       <path d="M72 51 L72 41 Q100 34 128 41 L128 51 Q100 44 72 51 Z" fill={GOLD} stroke={GOLD_DEEP} strokeWidth="1" strokeLinejoin="round" />
-      <circle cx="86" cy="45.2" r="2.4" fill={gem} />
+      <Gem cx={86} cy={45.2} r={2.4} gem={gem} />
       <path d="M100 39 L103 43 L100 47 L97 43 Z" fill={gem} stroke={GOLD_DEEP} strokeWidth="0.6" />
-      <circle cx="114" cy="45.2" r="2.4" fill={gem} />
+      <Gem cx={114} cy={45.2} r={2.4} gem={gem} />
       <circle cx="77" cy="47" r="1.2" fill="#FFF7E8" />
       <circle cx="123" cy="47" r="1.2" fill="#FFF7E8" />
     </g>

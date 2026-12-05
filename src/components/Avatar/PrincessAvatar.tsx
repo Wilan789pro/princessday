@@ -8,6 +8,7 @@ import { LIKENESS, RIM_LIGHT, type Likeness } from '../../avatar/likeness';
 import { LINER, mirrorPoint } from '../../avatar/liner';
 import { OUTFITS } from '../../avatar/outfits';
 import { BLUSHES, GEMS, GOWN_COLOURS, LIPS, SHADOWS } from '../../avatar/palette';
+import { Brilliant, heartPath } from '../../avatar/gems';
 import { GOLD, sparklePath } from '../../avatar/parts';
 import { SEATED_WAIST, SeatedLower } from '../../avatar/seated';
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
@@ -221,12 +222,12 @@ export function PrincessAvatar({
           {seated ? (
             <>
               <g clipPath={`url(#${uid}waist)`}>
-                <Body gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={false} moving={false} />
+                <Body gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={false} print={config.print === 'hearts-diamonds'} moving={false} />
               </g>
               <SeatedLower outfit={config.outfit} gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={config.sparkleHem} swinging={swing} />
             </>
           ) : (
-            <Body gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={config.sparkleHem} moving={breathe} />
+            <Body gown={gown} skin={L.skin} rim={RIM_LIGHT} sparkleHem={config.sparkleHem} diamondHem={config.diamondHem} print={config.print === 'hearts-diamonds'} moving={breathe} />
           )}
 
           {/* 5. neck + ears + head */}
@@ -324,6 +325,13 @@ export function PrincessAvatar({
               <path d={sparklePath(131.5, 113, 2.6)} />
             </g>
           )}
+          {/* a tiny diamond cheek gem, or a heart beauty mark, high on her right cheek */}
+          {config.cheek === 'diamond-gem' && (
+            <g data-glam="cheek-gem">
+              <Brilliant x={128.5} y={111.5} r={1.9} />
+            </g>
+          )}
+          {config.cheek === 'heart-mark' && <path data-glam="heart-mark" d={heartPath(127.5, 112.5, 1.5)} fill="#7A2238" />}
 
           {/* 7. front hair: wispy curtain fringe, slightly parted, and face-framing strands */}
           {/* sunglasses pushed further back when a crown is worn: they sit behind the fringe, peeking over the top of her head */}

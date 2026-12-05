@@ -1,9 +1,10 @@
 /**
- * FIVE STARS – the gift registry.
+ * THE JOURNEY – the gift registry.
  *
- * Four realm stars around a brighter central star, THE 25th STAR. Every star
- * and every gift is open from the first moment on her birthday (no locks, no
- * order). This file is only imported by the lazily loaded Constellation chunk.
+ * Five stars, opened in order: Her Kingdom, Her Heart, Her Dragon, The Lounge,
+ * then THE 25th STAR. Inside each star the gifts open in order too. A star's
+ * name and its gifts' names stay hidden until it is reached (see
+ * constellation/journey.ts). This file is only imported by the lazily loaded Constellation chunk.
  *
  * Rules for editing:
  * - `id` is stable and used as a localStorage value: never rename one.
@@ -21,7 +22,7 @@ export type GiftStatus = 'placeholder' | 'ready';
 export interface Gift {
   /** kebab-case, stable; used as a localStorage value – never rename. */
   id: string;
-  /** Order across the whole sky, 1–11. */
+  /** Order along the whole journey, 1–13. */
   number: number;
   realm: RealmId;
   title: string;
@@ -32,6 +33,9 @@ export interface Gift {
   status: GiftStatus;
   /** The owner must supply the words; never invent them. */
   needsPersonalContent?: boolean;
+  /** Title and line shown inside the opened gift, if different from its card. */
+  openTitle?: string;
+  openTagline?: string;
 }
 
 export interface Realm {
@@ -44,13 +48,16 @@ export interface Realm {
   /** Main colour and a soft companion (matched to theme.css). */
   colour: string;
   soft: string;
+  /** Shown once the realm is opened, if different from the star's name. */
+  openName?: string;
+  openLine?: string;
 }
 
 export const REALMS: readonly Realm[] = [
-  { id: 'kingdom', star: 1, name: 'Her Kingdom', line: 'A cake, a crown and a look that is all hers.', colour: '#f2c66d', soft: '#fff4dc' },
-  { id: 'lounge', star: 2, name: 'The Lounge', line: 'Lights low, records on, beads on the table.', colour: '#c9a8f4', soft: '#a8dfff' },
-  { id: 'dragon', star: 3, name: 'Her Dragon', line: 'An egg, a dragon of her own, and lanterns over still water.', colour: '#ff8f57', soft: '#8a5cc9' },
-  { id: 'heart', star: 4, name: 'The Heart', line: 'Words kept for her, in candlelight.', colour: '#f4a6c0', soft: '#fbe9dc' },
+  { id: 'kingdom', star: 1, name: 'Her Kingdom', line: 'A cake, a crown and a letter sealed for her.', colour: '#f2c66d', soft: '#fff4dc' },
+  { id: 'heart', star: 2, name: 'Her Heart', line: 'A jar of reasons, and letters for every feeling.', colour: '#f4a6c0', soft: '#fbe9dc' },
+  { id: 'dragon', star: 3, name: 'Her Dragon', line: 'An egg, a dragon of her own, a flight and lanterns.', colour: '#ff8f57', soft: '#8a5cc9' },
+  { id: 'lounge', star: 4, name: 'The Lounge', line: 'Lights low, records on, beads on the table.', colour: '#c9a8f4', soft: '#a8dfff', openName: '1D Lounge', openLine: 'A girl’s first love' },
   { id: 'finale', star: 5, name: 'THE 25th STAR', line: 'The brightest star of all.', colour: '#fff3c4', soft: '#bfe3ff' },
 ];
 
@@ -69,31 +76,34 @@ const g = (
   status: GiftStatus = 'ready',
 ): Gift => ({ id, number, realm, title, tagline, kind, effort, status, ...(needsPersonalContent ? { needsPersonalContent } : {}) });
 
+/** The journey, in order: each gift opens the next (constellation/journey.ts). */
 export const GIFTS: readonly Gift[] = [
-  // ⭐ 1 Her Kingdom
-  g(1, 'royal-cake', 'kingdom', 'The Royal Birthday Cake', 'moment', 'S', 'Twenty-five candles, one wish, and a breath to blow them out.'),
-  g(2, 'royal-atelier', 'kingdom', 'The Royal Atelier', 'centrepiece', 'L', 'Your princess, your gown, your crown – and a portrait to keep.'),
-  // ⭐ 2 The Lounge
-  g(3, 'listening-lounge', 'lounge', 'The Listening Lounge', 'centrepiece', 'L', 'Settle onto the sofa, choose a record, and let it play.'),
-  g(4, 'bracelet-studio', 'lounge', 'The Bracelet Studio', 'keepsake', 'M', 'Letter beads, charms and colours – thread a bracelet to keep.'),
-  // ⭐ 3 Her Dragon
-  g(5, 'dragon-egg', 'dragon', 'The Dragon Egg', 'moment', 'M', 'Choose an egg, and feel it warm and wobble.'),
-  g(6, 'design-dragon', 'dragon', 'Design Your Dragon', 'centrepiece', 'L', 'The egg hatches – shape, colour and name the dragon inside.'),
-  g(7, 'dracarys', 'dragon', 'The Lanterns', 'moment', 'M', 'Over still water, your dragon lights the lanterns.'),
-  // ⭐ 4 The Heart
-  g(8, 'royal-letter', 'heart', 'The Royal Love Letter', 'keepsake', 'S', 'A sealed letter, waiting for the royal seal to be broken.', true),
-  g(9, 'sweetest-surprise', 'heart', 'The Sweetest Surprise', 'keepsake', 'S', 'A ribboned box with something hidden inside.', true),
-  g(10, 'next-chapter', 'heart', 'The Next Chapter', 'keepsake', 'S', 'A map with one glowing pin: somewhere next.', true),
-  // ⭐ 5 THE 25th STAR
-  g(11, 'the-25th-star', 'finale', 'THE 25th STAR', 'finale', 'M', 'The brightest star of all.', true),
+  // ⭐ I Her Kingdom
+  g(1, 'royal-cake', 'kingdom', 'The Royal Birthday Cake', 'moment', 'M', 'Twenty-five candles, your song, and one big breath.'),
+  g(2, 'royal-atelier', 'kingdom', 'The Royal Atelier', 'centrepiece', 'L', 'Her gown, her crown – and a portrait to keep.'),
+  g(3, 'royal-letter', 'kingdom', 'The Royal Love Letter', 'keepsake', 'S', 'A sealed letter, waiting for the royal seal to be broken.', true),
+  // ⭐ II Her Heart
+  g(4, 'star-jar', 'heart', 'The Star Jar', 'keepsake', 'M', 'Twenty-five little stars, each holding one reason.', true, 'placeholder'),
+  g(5, 'open-when', 'heart', 'Open When…', 'keepsake', 'M', 'Sealed letters for every kind of day.', true, 'placeholder'),
+  // ⭐ III Her Dragon
+  g(6, 'dragon-egg', 'dragon', 'The Dragon Egg', 'moment', 'M', 'Choose an egg, and feel it warm and wobble.'),
+  g(7, 'design-dragon', 'dragon', 'Design & Name', 'centrepiece', 'L', 'The egg hatches – shape, colour and name the dragon inside.'),
+  g(8, 'feed-grow', 'dragon', 'Feed & Grow', 'centrepiece', 'L', 'Treats, cuddles, and a dragon growing up before your eyes.', false, 'placeholder'),
+  g(9, 'dragon-flight', 'dragon', 'The Flight', 'moment', 'L', 'Climb on. The whole world is waiting below.', false, 'placeholder'),
+  g(10, 'dracarys', 'dragon', 'The 25 Lanterns', 'moment', 'M', 'Over still water, your dragon lights one lantern for every year.'),
+  // ⭐ IV The Lounge
+  { ...g(11, 'listening-lounge', 'lounge', 'The Lounge', 'centrepiece', 'L', 'Settle onto the sofa, choose a record, and let it play.'), openTitle: '1D Lounge', openTagline: 'A girl’s first love' },
+  g(12, 'bracelet-studio', 'lounge', 'The Bracelet Studio', 'keepsake', 'M', 'Letter beads, charms and colours – thread a bracelet to keep.'),
+  // ⭐ V THE 25th STAR
+  g(13, 'the-25th-star', 'finale', 'THE 25th STAR', 'finale', 'M', 'The brightest star of all.', true),
 ];
 
 export const FINALE_ID = 'the-25th-star';
 
 /**
- * Gifts that existed before the five stars. Their ids may still sit in
- * `prism:visited:v1`; each maps to the gift that took over its role, or to
- * null (removed). Never reuse one of these ids for something new.
+ * Gifts that existed before. Their ids may still sit in `prism:visited:v1`;
+ * each maps to the gift that took over its role, or to null (removed).
+ * Never reuse one of these ids for something new.
  */
 export const LEGACY_GIFT_IDS: Readonly<Record<string, string | null>> = {
   'royal-portrait': 'royal-atelier',
@@ -110,6 +120,8 @@ export const LEGACY_GIFT_IDS: Readonly<Record<string, string | null>> = {
   'starlit-flight': null,
   'midnight-mixtape': 'listening-lounge',
   'time-capsule': null,
+  'sweetest-surprise': null,
+  'next-chapter': null,
 };
 
 export function giftById(id: string): Gift | undefined {
@@ -124,15 +136,22 @@ export function giftsInRealm(realm: RealmId): Gift[] {
   return GIFTS.filter((x) => x.realm === realm);
 }
 
-/** "11 gifts · 3 L / 4 M / 4 S" – development overview only. */
+/** "13 gifts · 5 L / 6 M / 2 S" – development overview only. */
 export function effortSummary(gifts: readonly Gift[] = GIFTS): string {
   const n = (e: Effort) => gifts.filter((x) => x.effort === e).length;
   return `${gifts.length} gifts · ${n('L')} L / ${n('M')} M / ${n('S')} S`;
 }
 
 export const giftCopy = {
-  intro: 'Five stars, all yours. Open them in any order – there are no locks tonight.',
-  skyLabel: 'Five stars: four realms around THE 25th STAR',
+  intro: 'Five stars, one journey. Follow the glowing one – each opens the next.',
+  skyLabel: 'Five stars',
+  sleeping: (numeral: string) => `Star ${numeral}, still sleeping`,
+  notYet: 'Not yet…',
+  sealedGift: (n: number) => `Gift ${n}, still sealed`,
+  next: 'Next',
+  continue: 'Continue ✨',
+  continueLabel: 'Continue the journey',
+  revealed: (name: string) => `A new star wakes: ${name}`,
   visited: 'Visited',
   notVisited: 'Not yet visited',
   someVisited: (n: number, of: number) => `${n} of ${of} opened`,

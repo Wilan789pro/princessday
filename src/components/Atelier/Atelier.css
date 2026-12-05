@@ -329,3 +329,16 @@
     transform: none;
   }
 }
+
+/* "Dress ❤️💎 Princess Prism 💎❤️™" on its own line; the note below, quieter */
+.atl__intro .royal-name {
+  font-family: var(--f-serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: #fff6e4;
+}
+
+.atl__intro-note {
+  display: block;
+  margin-top: 2px;
+}

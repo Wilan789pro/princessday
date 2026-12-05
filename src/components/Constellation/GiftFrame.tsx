@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Crown, Feather, Flame, Heart, Music, Sparkles, X } from 'lucide-react';
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { giftCopy, type Gift, type Realm, type RealmId } from '../../content/gifts';
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
 import { GIFT_BODIES } from '../../gifts/registry';
@@ -22,20 +22,38 @@ interface Props {
   onClose: () => void;
   /** Open another gift in place (links between gifts). */
   onOpenGift?: (id: string) => void;
+  /** This gift's moment has already happened. */
+  done?: boolean;
+  /** The gift reports its main moment (candles blown, letter read…). */
+  onMoment?: () => void;
+  /** "Continue ✨" – on to the next step of the journey (none for the finale). */
+  onContinue?: () => void;
 }
+
+/** "Continue ✨" shows after this long even without any interaction – nothing can lock her out. */
+export const CONTINUE_AFTER_MS = 20_000;
 
 /**
  * One gift, opened from its star: a full-screen sheet on phones, a centred
  * panel on larger screens. Escape, the close buttons and the browser back
  * gesture all close it; focus stays inside while it is open.
  */
-export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {} }: Props) {
+export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {}, done = false, onMoment = () => {}, onContinue }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const Icon = REALM_ICON[gift.realm];
+  const finale = gift.kind === 'finale';
+  /** Any tap inside the gift, or the timer, offers "Continue ✨". */
+  const [touched, setTouched] = useState(false);
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setWaited(true), CONTINUE_AFTER_MS);
+    return () => window.clearTimeout(t);
+  }, []);
+  const canContinue = !!onContinue && (done || touched || waited);
 
   useEffect(() => {
-    closeBtn.current?.focus({ preventScroll: true });
+    (closeBtn.current ?? panel.current?.querySelector<HTMLElement>('.gift__back'))?.focus({ preventScroll: true });
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     pauseSky(true);
@@ -79,7 +97,7 @@ export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {}
         </div>
       }
     >
-      <Body gift={gift} realm={realm} reduced={reduced} onOpenGift={onOpenGift} onClose={onClose} />
+      <Body gift={gift} realm={realm} reduced={reduced} onOpenGift={onOpenGift} onClose={onClose} onMoment={onMoment} />
     </Suspense>
   ) : gift.needsPersonalContent ? (
     <div className="gift__placeholder gift__placeholder--personal">
@@ -129,16 +147,19 @@ export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {}
           <p className="gift__realm eyebrow">
             <Icon size={14} aria-hidden="true" /> {realm.name}
           </p>
-          <button ref={closeBtn} type="button" className="gift__x" onClick={onClose} aria-label={giftCopy.closeLabel}>
-            <X size={22} />
-          </button>
+          {/* the finale keeps one back control only (below) */}
+          {!finale && (
+            <button ref={closeBtn} type="button" className="gift__x" onClick={onClose} aria-label={giftCopy.closeLabel}>
+              <X size={22} />
+            </button>
+          )}
         </div>
 
         <h2 id="gift-title" className="gift__title serif">
-          {gift.title}
+          {gift.openTitle ?? gift.title}
         </h2>
         <p id="gift-tagline" className="gift__tagline">
-          {gift.tagline}
+          {gift.openTagline ?? gift.tagline}
         </p>
         {TEST_CLOCK_ENABLED && (
           <p className="gift__dev mono">
@@ -147,12 +168,19 @@ export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {}
           </p>
         )}
 
-        <div className="gift__body">{body}</div>
+        <div className="gift__body" onPointerDownCapture={() => setTouched(true)} onKeyDownCapture={() => setTouched(true)}>
+          {body}
+        </div>
 
         <div className="gift__actions">
-          <button type="button" className="btn btn--ghost" onClick={onClose}>
+          <button type="button" className="btn btn--ghost gift__back" onClick={onClose}>
             {giftCopy.close}
           </button>
+          {canContinue && (
+            <button type="button" className={`btn btn--gold gift__continue ${done ? 'is-ready' : ''}`} onClick={onContinue} aria-label={giftCopy.continueLabel}>
+              {giftCopy.continue}
+            </button>
+          )}
         </div>
       </motion.div>
     </motion.div>

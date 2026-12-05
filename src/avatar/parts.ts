@@ -24,6 +24,10 @@ export interface OutfitBodyProps {
   rim: string;
   /** Glints along the hem (gowns). */
   sparkleHem: boolean;
+  /** Brilliant diamonds along the hem (gowns). */
+  diamondHem?: boolean;
+  /** Hearts & diamonds print over the gown (or her own style's top). */
+  print?: boolean;
   /** Idle motion is on (e.g. the flowing skirt's sway). */
   moving: boolean;
 }

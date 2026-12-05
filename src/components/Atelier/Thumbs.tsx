@@ -1,3 +1,4 @@
+import { Brilliant, DIAMOND, DIAMOND_EDGE, HEART_RED, diamondPath, heartPath } from '../../avatar/gems';
 import type { ReactElement } from 'react';
 import { EARRINGS } from '../../avatar/accessories/earrings';
 import { NECKLACES } from '../../avatar/accessories/necklaces';
@@ -61,6 +62,13 @@ export function NoneThumb() {
 }
 
 export function GemThumb({ colour }: { colour: string }) {
+  // Diamond reads as a clear brilliant-cut sparkle, not a pale stone
+  if (colour.toUpperCase() === DIAMOND.toUpperCase())
+    return (
+      <Svg box="0 0 40 40">
+        <Brilliant x={20} y={20} r={13} />
+      </Svg>
+    );
   return (
     <Svg box="0 0 40 40">
       <path d="M12 14 L20 7 L28 14 L20 33 Z" fill={colour} />
@@ -159,6 +167,41 @@ export function NecklaceThumb({ id, gem }: { id: Exclude<NecklaceId, 'none'>; ge
     <Svg box="84 142 32 32">
       <path d="M91 140 L91 160 Q100 170 109 160 L109 140 Z M80 158 L120 158 L126 176 L74 176 Z" fill={LIKENESS.skin} />
       <Art gem={gem} />
+    </Svg>
+  );
+}
+
+/** The hearts & diamonds print on a swatch of the gown's colour. */
+export function PrintThumb({ base }: { base: string }) {
+  return (
+    <Svg box="0 0 40 40">
+      <circle cx="20" cy="20" r="17" fill={base} />
+      <path d={heartPath(13, 14, 3.4)} fill={HEART_RED} />
+      <path d={diamondPath(26, 15, 4)} fill={DIAMOND} stroke={DIAMOND_EDGE} strokeWidth="0.6" />
+      <path d={diamondPath(14, 27, 3.4)} fill={DIAMOND} stroke={DIAMOND_EDGE} strokeWidth="0.6" />
+      <path d={heartPath(27, 27, 3.2)} fill={HEART_RED} />
+    </Svg>
+  );
+}
+
+/** A row of brilliants along a hem. */
+export function DiamondHemThumb() {
+  return (
+    <Svg box="0 0 40 40">
+      <path d="M4 22 Q20 30 36 22 L36 34 L4 34 Z" fill="currentColor" fillOpacity="0.18" />
+      <Brilliant x={10} y={25} r={4} glint={false} />
+      <Brilliant x={20} y={27.5} r={4.6} />
+      <Brilliant x={30} y={25} r={4} glint={false} />
+    </Svg>
+  );
+}
+
+/** The cheek gem / heart beauty mark on a little disc of her skin. */
+export function CheekThumb({ id }: { id: 'diamond-gem' | 'heart-mark' }) {
+  return (
+    <Svg box="0 0 40 40">
+      <SkinDisc cx={20} cy={20} r={17} />
+      {id === 'diamond-gem' ? <Brilliant x={22} y={18} r={6} /> : <path d={heartPath(21, 19, 5)} fill="#7A2238" />}
     </Svg>
   );
 }

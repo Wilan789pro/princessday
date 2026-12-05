@@ -1,5 +1,5 @@
 import { shade, type OutfitArt } from '../parts';
-import { HemSparkles, SkirtStars } from './gownDetails';
+import { GownPrint, HemDiamonds, HemSparkles, SkirtStars } from './gownDetails';
 
 const STARS = [
   [80, 236, 0.9],
@@ -22,7 +22,7 @@ const HEM = [
 export const aLine: OutfitArt = {
   id: 'a-line',
   name: 'A-line gown',
-  Body: ({ gown, skin, rim, sparkleHem }) => {
+  Body: ({ gown, skin, rim, sparkleHem, diamondHem = false, print = false }) => {
     const deep = shade(gown.base, -0.33);
     const light = shade(gown.base, 0.28);
     return (
@@ -42,7 +42,9 @@ export const aLine: OutfitArt = {
         <path d="M80 210 L64 284" stroke={light} strokeOpacity="0.35" strokeWidth="1.4" fill="none" />
         <path d="M52 284 Q100 294 148 284 L147 289 Q100 299 53 289 Z" fill={deep} />
         <SkirtStars gown={gown} points={STARS} />
+        <GownPrint on={print} shapes={['M74 204 Q100 210 126 204 L148 284 Q100 294 52 284 Z']} />
         <HemSparkles on={sparkleHem} points={HEM} />
+        <HemDiamonds on={diamondHem} points={HEM} />
         {/* bodice with a scoop neckline */}
         <path
           d="M66 172 Q70 166 78 165 Q100 192 122 165 Q130 166 134 172 L127 206 Q100 212 73 206 Z"
@@ -52,6 +54,7 @@ export const aLine: OutfitArt = {
           strokeWidth="1.2"
           strokeLinejoin="round"
         />
+        <GownPrint on={print} shapes={['M66 172 Q70 166 78 165 Q100 192 122 165 Q130 166 134 172 L127 206 Q100 212 73 206 Z']} />
         <path d="M78 165 Q100 192 122 165" stroke={gown.trim} strokeOpacity="0.85" strokeWidth="1.4" fill="none" />
         <path d="M84 186 Q90 194 88 204 M116 186 Q110 194 112 204" stroke={deep} strokeOpacity="0.3" strokeWidth="1.1" fill="none" />
         {/* sash with a small bow at her side */}

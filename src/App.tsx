@@ -15,7 +15,7 @@ import { Starfield, type StarMode } from './components/Starfield/Starfield';
 import { TimeRewind } from './components/TimeRewind/TimeRewind';
 import { TEST_CLOCK_ENABLED, now, syncWithServer } from './utils/clock';
 import { constellationOpen, constellationUnlocked } from './utils/constellationGate';
-import { clearOwnerKey, ownerKeyActive } from './utils/ownerKey';
+import { clearOwnerKey, ownerKeyActive, ownerUnlockAll, setOwnerUnlockAll } from './utils/ownerKey';
 import { BIRTHDAY_MS } from './utils/dates';
 import { chooseEntrance } from './utils/cinematic';
 import { wantsReset } from './utils/experienceState';
@@ -77,6 +77,8 @@ export default function App() {
   const landedDirectly = useRef(stage !== 'intro');
   /** The owner key is on this device (hidden mark at the chamber door). */
   const [owner, setOwner] = useState(ownerKeyActive);
+  /** Owner testing: every star and gift open at once (stored in the journey). */
+  const [unlockAll, setUnlockAll] = useState(ownerUnlockAll);
   const [starsDimmed, setStarsDimmed] = useState(false);
   /** RESET ENTIRE EXPERIENCE: opened only by visiting the site with ?reset. */
   const [resetOpen, setResetOpen] = useState(() => wantsReset(window.location.search));
@@ -148,6 +150,7 @@ export default function App() {
     if (!window.confirm('Lock the chamber again on this device?')) return;
     clearOwnerKey();
     setOwner(false);
+    setUnlockAll(false);
     setGold(false);
     setStarsDimmed(false);
     setStage('intro');
@@ -227,6 +230,19 @@ export default function App() {
         {/* Owner key: in normal flow at the very bottom of the page, never over content. */}
         {owner && (
           <p className="owner-lock-row">
+            {stage === 'constellation' && (
+              <button
+                type="button"
+                className="owner-lock mono"
+                aria-pressed={unlockAll}
+                onClick={() => {
+                  setOwnerUnlockAll(!unlockAll);
+                  setUnlockAll(!unlockAll);
+                }}
+              >
+                Owner: unlock all{unlockAll ? ' ✓' : ''}
+              </button>
+            )}
             <button type="button" className="owner-lock mono" onClick={lockAgain}>
               Lock again
             </button>

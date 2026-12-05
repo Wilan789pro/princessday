@@ -1,4 +1,38 @@
-# Task 05 – Five stars + UI / dark-mode fixes: progress
+# Task 06 – The Journey: progress
+
+Branch `feature/journey` (from main fba24b8). Spec: the Task 06 brief in the session transcript ("Claude Code Task 06 — The Journey").
+Resume from the first unchecked box. Ship points: after Part A + Star I, after Stars II + III, and at the end.
+
+## Plan / checklist
+
+- [x] A registry reorder (Kingdom → Heart → Dragon → Lounge → 25th STAR); Sweetest Surprise + Next Chapter removed (ids + keys legacy)
+- [x] A journey store `prism:journey:v1` {done, seen, all} (registered, sanitized), gift-in-order unlock, realm reveal on return to the stars
+- [x] A hidden names: locked stars "Star III, still sleeping" (numeral + "Not yet…"), locked gift cards "?"; test that no names reach the markup
+- [x] A GiftFrame "Continue ✨" (moment reached, any interaction, or 20 s) → next gift / back to the stars
+- [x] A owner "Owner: unlock all" toggle by Lock again; Lock again also clears the journey
+- [x] A royal name in copy (no "your princess")
+- [x] B1 cake: mp3 song (BASE_URL, preload on open), 25 candles over 10 s, mic blow (calibrate + RMS ≥ 400 ms, never recorded) / hold fallback, fireworks canvas, balloons, sound prompt, reduced motion
+- [x] B2 Atelier hearts & diamonds: Heart & Diamond Crown, diamond tiara, hearts & diamonds print (all gowns), diamond hem, heart studs, diamond drops, heart pendant, cheek gem / beauty mark; "This is my look ✨"
+- [x] B3 letter moves to Star I; moment = opened + scrolled to the end
+- [x] SHIP 1 — QA (WebKit iPhone 17, production build): hidden names, candles 25 in 10 s, hold-to-blow, fireworks + balloons, moments + Continue, Heart reveal, reload persistence, unlock all, Lock again; no console errors. Main chunk 153.89 → 154.11 kB gzip. Placeholder gifts (Star Jar, Open When, Feed & Grow, Flight) show the frame placeholder until built.
+- [ ] C1 Star Jar (25 reasons, constellation of opened stars, moment = 5)
+- [ ] C2 Open When letters (10 emotion colours, AA), moment = one opened
+- [ ] C3 pipeline: REASONS (25 lines) + OPEN WHEN: label (1–10, empty skipped); old sections ignored; template + private/open-when-guide.md; example; release guard
+- [ ] D3 Feed & Grow (6 treats, 3 stages, ceremony); private/dragon-stages.png for review
+- [ ] D4 The Flight (8 landmarks, ~70 s, pause/replay/skip, reduced-motion panorama)
+- [ ] D5 Lanterns: exactly 25, grown dragon, 1–3 per press, "17 of 25"
+- [ ] SHIP 2
+- [ ] E Lounge: "The Lounge" → "1D Lounge" / "A girl’s first love"; heart + diamond charms; PRISM preset
+- [ ] F Finale: grown dragon by name, saved look, lanterns, words, "Happy 25th Birthday, ❤️💎 Princess Prism 💎❤️™", one back control
+- [ ] G final ship + report
+
+## Notes
+
+- Skin constants on main (src/avatar/likeness.ts) are the original ones from 6db6e6e (skin #A8714F, skinShade #8E5B3E): **no owner skin-tone commit exists on main or any branch.**
+- Song: public/audio/happy-birthday-princess.mp3 is present locally (435 kB).
+
+
+# (Archive) Task 05 – Five stars + UI / dark-mode fixes: progress
 
 Branch `feature/five-stars` (from main f58e95a). Spec: the Task 05 brief in the session transcript ("Claude Code Task 05 — Restructure to 5 Stars").
 

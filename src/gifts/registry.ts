@@ -10,6 +10,8 @@ export interface GiftBodyProps {
   onOpenGift: (id: string) => void;
   /** Close the gift and return to where it was opened from. */
   onClose?: () => void;
+  /** Report the gift's main moment: the next step of the journey opens. */
+  onMoment?: () => void;
 }
 
 type Body = LazyExoticComponent<ComponentType<GiftBodyProps>>;
@@ -19,20 +21,18 @@ type Body = LazyExoticComponent<ComponentType<GiftBodyProps>>;
  * A gift id missing here shows the GiftFrame's placeholder.
  */
 export const GIFT_BODIES: Partial<Record<string, Body>> = {
-  // ⭐ 1 Her Kingdom
+  // ⭐ I Her Kingdom
   'royal-cake': lazy(() => import('./kingdom/RoyalCake')),
   'royal-atelier': lazy(() => import('../components/Atelier/Atelier')),
-  // ⭐ 2 The Lounge
-  'listening-lounge': lazy(() => import('./lounge/ListeningLounge')),
-  'bracelet-studio': lazy(() => import('./lounge/BraceletStudio')),
-  // ⭐ 3 Her Dragon
+  'royal-letter': lazy(() => import('./heart/RoyalLetter')),
+  // ⭐ II Her Heart
+  // ⭐ III Her Dragon
   'dragon-egg': lazy(() => import('./dragons/DragonEgg')),
   'design-dragon': lazy(() => import('./dragons/DesignDragon')),
   dracarys: lazy(() => import('./dragons/Lanterns')),
-  // ⭐ 4 The Heart
-  'royal-letter': lazy(() => import('./heart/RoyalLetter')),
-  'sweetest-surprise': lazy(() => import('./heart/SweetestSurprise')),
-  'next-chapter': lazy(() => import('./heart/NextChapter')),
-  // ⭐ 5 THE 25th STAR
+  // ⭐ IV The Lounge
+  'listening-lounge': lazy(() => import('./lounge/ListeningLounge')),
+  'bracelet-studio': lazy(() => import('./lounge/BraceletStudio')),
+  // ⭐ V THE 25th STAR
   'the-25th-star': lazy(() => import('./finale/The25thStar')),
 };

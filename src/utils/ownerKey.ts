@@ -87,11 +87,47 @@ export function setOwnerKey(storage: Pick<Storage, 'setItem'> | null = local()):
   }
 }
 
-/** "Lock again": forget the key and the stars visited while testing. */
+/** The journey's key (constellation/journey.ts) – a literal here so the main bundle never loads the gift registry. */
+export const JOURNEY_KEY_LITERAL = 'prism:journey:v1';
+
+/** "Lock again": forget the key, the stars visited and the journey, so testing starts from the first star. */
 export function clearOwnerKey(storage: Pick<Storage, 'removeItem'> | null = local()): void {
   try {
     storage?.removeItem(OWNER_KEY);
     storage?.removeItem(VISITED_KEY);
+    storage?.removeItem(JOURNEY_KEY_LITERAL);
+  } catch {
+    /* ignore */
+  }
+  try {
+    window.dispatchEvent(new Event('prism-journey-change'));
+  } catch {
+    /* no window */
+  }
+}
+
+/** Owner only: is "unlock all" on for the journey? */
+export function ownerUnlockAll(storage: Pick<Storage, 'getItem'> | null = local()): boolean {
+  try {
+    const j: unknown = JSON.parse(storage?.getItem(JOURNEY_KEY_LITERAL) ?? 'null');
+    return !!j && typeof j === 'object' && (j as { all?: unknown }).all === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Owner only: switch "unlock all" (keeps the rest of the journey as it is). */
+export function setOwnerUnlockAll(on: boolean, storage: Pick<Storage, 'getItem' | 'setItem'> | null = local()): void {
+  try {
+    let j: Record<string, unknown> = {};
+    try {
+      const raw: unknown = JSON.parse(storage?.getItem(JOURNEY_KEY_LITERAL) ?? 'null');
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) j = raw as Record<string, unknown>;
+    } catch {
+      /* corrupt: start fresh */
+    }
+    storage?.setItem(JOURNEY_KEY_LITERAL, JSON.stringify({ ...j, all: on }));
+    window.dispatchEvent(new Event('prism-journey-change'));
   } catch {
     /* ignore */
   }

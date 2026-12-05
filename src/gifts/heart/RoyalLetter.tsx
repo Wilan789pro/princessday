@@ -10,8 +10,8 @@ import './heart.css';
 
 const BREAK_MS = 950;
 
-/** #2 THE ROYAL LOVE LETTER – a cream envelope, a sapphire wax seal, and her words (never committed: content/personal.ts). */
-export default function RoyalLetter({ reduced }: GiftBodyProps) {
+/** #3 THE ROYAL LOVE LETTER (Star I) – a cream envelope, a sapphire wax seal, and her words (never committed: content/personal.ts). */
+export default function RoyalLetter({ reduced, onMoment }: GiftBodyProps) {
   const [open, setOpen] = useState(() => letterStore.load().opened);
   const [breaking, setBreaking] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -19,6 +19,25 @@ export default function RoyalLetter({ reduced }: GiftBodyProps) {
   const timer = useRef<number>();
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // Its moment: the letter is open and read to the end (a short letter counts at once).
+  useEffect(() => {
+    if (!open) return;
+    const paper = wrap.current?.querySelector<HTMLElement>('.paper');
+    if (!paper) return;
+    const check = () => {
+      if (paper.scrollTop + paper.clientHeight >= paper.scrollHeight - 12) {
+        onMoment?.();
+        paper.removeEventListener('scroll', check);
+      }
+    };
+    const raf = requestAnimationFrame(check);
+    paper.addEventListener('scroll', check, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      paper.removeEventListener('scroll', check);
+    };
+  }, [open, onMoment]);
 
   // Move focus with the change (not on first render): to the letter when it opens, to the seal when folded.
   useEffect(() => {

@@ -19,10 +19,10 @@ export interface Point {
 
 export const STAR_POSITIONS: Record<RealmId, Point> = {
   kingdom: { x: 25, y: 18 },
-  lounge: { x: 75, y: 18 },
+  heart: { x: 75, y: 18 },
   finale: { x: 50, y: 56 },
   dragon: { x: 25, y: 94 },
-  heart: { x: 75, y: 94 },
+  lounge: { x: 75, y: 94 },
 };
 
 export function starPosition(realm: RealmId): Point {

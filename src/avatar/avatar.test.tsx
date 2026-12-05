@@ -61,6 +61,9 @@ const SINGLE_CHANGES: Partial<AvatarConfig>[] = [
   { outfit: 'ball-gown', sparkleHem: true },
   { outfit: 'a-line', sparkleHem: true },
   { outfit: 'flowing', sparkleHem: true },
+  ...OUTFIT_IDS.map((outfit) => ({ outfit, print: 'hearts-diamonds' as const, diamondHem: true })),
+  { cheek: 'diamond-gem' as const },
+  { cheek: 'heart-mark' as const },
   ...CROWN_IDS.flatMap((crown) => GEM_IDS.map((gem) => ({ crown, gem }))),
   ...LIP_IDS.map((lips) => ({ lips })),
   ...BLUSH_IDS.map((blush) => ({ blush })),
@@ -78,6 +81,8 @@ function randomLook(rand: () => number): AvatarConfig {
     outfit: p(OUTFIT_IDS),
     colour: p(GOWN_COLOUR_IDS),
     sparkleHem: rand() < 0.5,
+    diamondHem: rand() < 0.5,
+    print: rand() < 0.5 ? 'hearts-diamonds' : 'none',
     crown: p(CROWN_IDS),
     gem: p(GEM_IDS),
     lips: p(LIP_IDS),
@@ -85,6 +90,7 @@ function randomLook(rand: () => number): AvatarConfig {
     shadow: p(SHADOW_IDS),
     liner: p(LINER_IDS),
     sparkle: rand() < 0.5,
+    cheek: p(['none', 'diamond-gem', 'heart-mark'] as const),
     sunglasses: rand() < 0.5,
     earrings: p(EARRING_IDS),
     necklace: p(NECKLACE_IDS),
@@ -96,6 +102,8 @@ const HEAVIEST: AvatarConfig = {
   outfit: 'flowing',
   colour: 'midnight',
   sparkleHem: true,
+  diamondHem: true,
+  print: 'hearts-diamonds',
   crown: 'royal-coronet',
   gem: 'rose-quartz',
   lips: 'peach-gloss',
@@ -103,6 +111,7 @@ const HEAVIEST: AvatarConfig = {
   shadow: 'plum',
   liner: 'winged',
   sparkle: true,
+  cheek: 'diamond-gem',
   sunglasses: true,
   earrings: 'drops',
   necklace: 'pearls',
@@ -181,7 +190,7 @@ describe('the avatar renders', () => {
   it('every registered item has art, and the registries match the ids', () => {
     expect(Object.keys(OUTFITS).sort()).toEqual([...OUTFIT_IDS].sort());
     expect(Object.keys(CROWNS).sort()).toEqual(CROWN_IDS.filter((c) => c !== 'none').sort());
-    expect(CROWN_IDS.filter((c) => c !== 'none')).toHaveLength(5);
+    expect(CROWN_IDS.filter((c) => c !== 'none')).toHaveLength(7);
     expect(GEM_IDS).toHaveLength(6);
   });
 });

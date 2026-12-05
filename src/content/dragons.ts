@@ -1,3 +1,5 @@
+import { ROYAL_NAME } from './royal';
+
 /** STAR 3 – HER DRAGON: the egg, design (with naming) and the lanterns. Original chibi dragon; no franchise names or looks. */
 
 export const dragonNames = {
@@ -59,5 +61,5 @@ export const lanternCopy = {
   defaultDragon: 'A friendly sanctuary dragon keeps you company.',
   designOwn: 'Design your own dragon',
   stage: (n: number, of: number, name: string, all: boolean) =>
-    `Night over still water: your princess in a little rowing boat, ${name} the dragon perched beside her, ${all ? 'and hundreds of lanterns drifting up into the sky, reflected in the lake' : `${n} of ${of} lanterns lit and floating up, reflected in the lake`}`,
+    `Night over still water: ${ROYAL_NAME} in a little rowing boat, ${name} the dragon perched beside her, ${all ? 'and hundreds of lanterns drifting up into the sky, reflected in the lake' : `${n} of ${of} lanterns lit and floating up, reflected in the lake`}`,
 } as const;

@@ -1,9 +1,11 @@
-/** STAR 2 – THE LOUNGE: the listening lounge and the bracelet studio. */
+import { ROYAL_NAME } from './royal';
+
+/** STAR 4 – THE LOUNGE: the listening lounge and the bracelet studio. */
 
 export const loungeCopy = {
   lead: 'Lights low, a record on the turntable, and you on the sofa. Choose a song.',
   roomLabel: (playing: string | null, dim: boolean, poster: boolean) =>
-    `A cosy lounge at night: your princess on the sofa, fairy lights, a window full of stars, ${poster ? 'your painting framed on the wall' : 'an empty frame on the wall'}, a record player and a screen${playing ? `, playing ${playing}` : ''}${dim ? ', the lights dimmed' : ''}`,
+    `A cosy lounge at night: ${ROYAL_NAME} on the sofa, fairy lights, a window full of stars, ${poster ? 'your painting framed on the wall' : 'an empty frame on the wall'}, a record player and a screen${playing ? `, playing ${playing}` : ''}${dim ? ', the lights dimmed' : ''}`,
   shelf: 'The record shelf',
   play: (t: string) => `Play ${t}`,
   playing: (t: string) => `Now playing: ${t}`,

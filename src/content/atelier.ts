@@ -1,9 +1,13 @@
+import { ROYAL_NAME } from './royal';
+
 /**
- * THE ROYAL ATELIER (gift 3) – every line of text in the atelier.
+ * THE ROYAL ATELIER (gift 2) – every line of text in the atelier.
  * Warm and short; no instructions longer than one line, no timers or scores.
  */
 export const atelierCopy = {
-  intro: 'Dress your princess – every change is kept as you go.',
+  /** Rendered with <WithRoyalName> (small ™, emoji outside the gradient). */
+  intro: `Dress ${ROYAL_NAME}`,
+  introNote: 'Every change is kept as you go.',
   tabs: {
     gown: 'Gown',
     crown: 'Crown',
@@ -21,6 +25,7 @@ export const atelierCopy = {
     shadow: 'Eyeshadow',
     liner: 'Eyeliner',
     sparkle: 'Sparkle',
+    cheek: 'Cheek gem',
     sunglasses: 'Sunglasses',
     earrings: 'Earrings',
     necklace: 'Necklace',
@@ -28,6 +33,9 @@ export const atelierCopy = {
   casualNote: 'Her own style: the jacket, the sunglasses, all her.',
   gemNote: 'Gems also colour gem earrings.',
   sparkleHem: 'Sparkle hem',
+  diamondHem: 'Diamond hem',
+  print: 'Hearts & diamonds print',
+  cheek: { none: 'Nothing on her cheek', 'diamond-gem': 'Diamond cheek gem', 'heart-mark': 'Heart beauty mark' },
   sparkleOff: 'No sparkle',
   sparkleOn: 'Cheek gleam',
   /** Short captions under swatches (the full name is the accessible name). */
@@ -41,6 +49,13 @@ export const atelierCopy = {
     drops: 'Drops',
     pendant: 'Pendant',
     pearls: 'Pearls',
+    'heart-studs': 'Hearts',
+    'diamond-drops': 'Diamonds',
+    'heart-pendant': 'Heart',
+    print: 'Print',
+    diamondHem: 'Diamonds',
+    'diamond-gem': 'Diamond',
+    'heart-mark': 'Heart',
   },
   sunglassesOn: 'On her head',
   sunglassesOff: 'Tucked away',
@@ -59,5 +74,5 @@ export const atelierCopy = {
     'Exquisite. The whole court is speechless.',
     'A royal look – kept for every ball to come.',
   ],
-  stageLabel: 'Your princess',
+  stageLabel: ROYAL_NAME,
 } as const;

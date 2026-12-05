@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import type { NecklaceId } from '../config';
+import { Brilliant, HeartGem } from '../gems';
 import { GOLD, GOLD_DEEP } from '../parts';
 
 type NecklaceArt = { name: string; Art: (p: { gem: string }) => ReactElement };
@@ -30,6 +31,17 @@ export const NECKLACES: Record<Exclude<NecklaceId, 'none'>, NecklaceArt> = {
           const y = 152 + 9 * Math.sin(Math.PI * t);
           return <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r="1.7" />;
         })}
+      </g>
+    ),
+  },
+  'heart-pendant': {
+    name: 'Heart pendant with a diamond',
+    Art: () => (
+      <g>
+        <path d="M90.5 150 Q100 163 109.5 150" fill="none" stroke={GOLD} strokeWidth="1" />
+        <circle cx="100" cy="157.6" r="1" fill={GOLD} stroke={GOLD_DEEP} strokeWidth="0.4" />
+        <HeartGem x={100} y={163} s={4} />
+        <Brilliant x={100} y={163.6} r={1.3} glint={false} />
       </g>
     ),
   },

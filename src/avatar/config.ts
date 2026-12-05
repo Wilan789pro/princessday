@@ -1,5 +1,5 @@
 /**
- * What she can change about her princess in the Royal Atelier (gift 3):
+ * What she can change in the Royal Atelier (gift 2):
  * gown, crown, glam (makeup layered ON TOP of her face) and accessories.
  * Never her likeness – skin, face, eyes, brows and hair live only in
  * likeness.ts and no field here can reach them.
@@ -11,14 +11,18 @@
 
 export const OUTFIT_IDS = ['casual', 'ball-gown', 'a-line', 'flowing'] as const;
 export const GOWN_COLOUR_IDS = ['gold', 'rose', 'ember', 'sapphire', 'starlight', 'midnight', 'aurora'] as const;
-export const CROWN_IDS = ['none', 'tiara-classic', 'crown-star', 'circlet-floral', 'crescent-diadem', 'royal-coronet'] as const;
+export const CROWN_IDS = ['none', 'heart-diamond', 'diamond-tiara', 'tiara-classic', 'crown-star', 'circlet-floral', 'crescent-diadem', 'royal-coronet'] as const;
 export const GEM_IDS = ['ruby', 'sapphire', 'emerald', 'amethyst', 'rose-quartz', 'diamond'] as const;
 export const LIP_IDS = ['natural', 'nude', 'rose', 'berry', 'red', 'peach-gloss'] as const;
 export const BLUSH_IDS = ['none', 'peach', 'rose', 'coral', 'berry'] as const;
 export const SHADOW_IDS = ['none', 'champagne', 'rose-gold', 'bronze', 'plum', 'smoky'] as const;
 export const LINER_IDS = ['none', 'thin', 'flick', 'winged'] as const;
-export const EARRING_IDS = ['none', 'studs', 'hoops', 'drops'] as const;
-export const NECKLACE_IDS = ['none', 'pendant', 'pearls'] as const;
+export const EARRING_IDS = ['none', 'studs', 'hoops', 'drops', 'heart-studs', 'diamond-drops'] as const;
+export const NECKLACE_IDS = ['none', 'pendant', 'pearls', 'heart-pendant'] as const;
+/** Her signature print: tiny hearts and diamonds over the gown (every silhouette). */
+export const PRINT_IDS = ['none', 'hearts-diamonds'] as const;
+/** A tiny touch on her cheek, layered on top (never a change to her face). */
+export const CHEEK_IDS = ['none', 'diamond-gem', 'heart-mark'] as const;
 
 export type OutfitId = (typeof OUTFIT_IDS)[number];
 export type GownColourId = (typeof GOWN_COLOUR_IDS)[number];
@@ -30,6 +34,8 @@ export type ShadowId = (typeof SHADOW_IDS)[number];
 export type LinerId = (typeof LINER_IDS)[number];
 export type EarringId = (typeof EARRING_IDS)[number];
 export type NecklaceId = (typeof NECKLACE_IDS)[number];
+export type PrintId = (typeof PRINT_IDS)[number];
+export type CheekId = (typeof CHEEK_IDS)[number];
 
 export interface AvatarConfig {
   // gown
@@ -38,6 +44,10 @@ export interface AvatarConfig {
   colour: GownColourId;
   /** A few glints along a gown's hem. */
   sparkleHem: boolean;
+  /** Little brilliant-cut diamonds along a gown's hem. */
+  diamondHem: boolean;
+  /** Hearts & diamonds print (on her own style: the top). */
+  print: PrintId;
   // crown
   crown: CrownId;
   /** Gem colour for the crown – and for gem earrings. */
@@ -52,6 +62,8 @@ export interface AvatarConfig {
   liner: LinerId;
   /** A tiny highlight gleam on the cheekbones. */
   sparkle: boolean;
+  /** A tiny diamond cheek gem or a heart beauty mark. */
+  cheek: CheekId;
   // accessories
   /** Her signature sunglasses, pushed up on her head. */
   sunglasses: boolean;
@@ -66,6 +78,8 @@ export const DEFAULT_AVATAR: Readonly<AvatarConfig> = Object.freeze({
   outfit: 'casual',
   colour: 'rose',
   sparkleHem: false,
+  diamondHem: false,
+  print: 'none',
   crown: 'none',
   gem: 'ruby',
   lips: 'natural',
@@ -73,6 +87,7 @@ export const DEFAULT_AVATAR: Readonly<AvatarConfig> = Object.freeze({
   shadow: 'none',
   liner: 'flick',
   sparkle: false,
+  cheek: 'none',
   sunglasses: true,
   earrings: 'none',
   necklace: 'none',
@@ -95,9 +110,11 @@ const CHOICES: { [K in Choice]: readonly AvatarConfig[K][] } = {
   liner: LINER_IDS,
   earrings: EARRING_IDS,
   necklace: NECKLACE_IDS,
+  print: PRINT_IDS,
+  cheek: CHEEK_IDS,
 };
 
-const FLAGS = ['sparkleHem', 'sparkle', 'sunglasses'] as const;
+const FLAGS = ['sparkleHem', 'diamondHem', 'sparkle', 'sunglasses'] as const;
 
 /**
  * Anything → a valid look. Unknown fields are dropped; a malformed field

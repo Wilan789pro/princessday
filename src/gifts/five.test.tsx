@@ -9,8 +9,6 @@ import PortraitPanel from './kingdom/PortraitPanel';
 import { BACKDROPS, FRAMES, portraitStore } from './kingdom/stores';
 import RoyalCake from './kingdom/RoyalCake';
 import RoyalLetter from './heart/RoyalLetter';
-import SweetestSurprise from './heart/SweetestSurprise';
-import NextChapter from './heart/NextChapter';
 import The25thStar, { FINALE_LANTERNS } from './finale/The25thStar';
 import { KNOWN_VISITOR_KEYS } from '../utils/experienceState';
 
@@ -47,16 +45,24 @@ describe('Star 1 – Her Kingdom', () => {
   });
 });
 
-describe('Star 4 – The Heart', () => {
-  it('its three keepsakes render (personal words come only from the lazy personal content)', () => {
-    for (const [C, id] of [[RoyalLetter, 'royal-letter'], [SweetestSurprise, 'sweetest-surprise'], [NextChapter, 'next-chapter']] as const) {
-      expect(renderToStaticMarkup(<C {...props(id)} />), id).not.toMatch(/NaN|undefined/);
-    }
+describe('Star I – the Royal Love Letter (moved from the Heart)', () => {
+  it('renders; its words come only from the lazy personal content; its moment is "read to the end"', () => {
+    expect(renderToStaticMarkup(<RoyalLetter {...props('royal-letter')} />)).not.toMatch(/NaN|undefined/);
+    expect(giftById('royal-letter')?.realm).toBe('kingdom');
+    const src = read('./heart/RoyalLetter.tsx');
+    expect(src).toContain('paper.scrollTop + paper.clientHeight >= paper.scrollHeight - 12');
+    expect(src).toContain('onMoment?.()');
   });
 
-  it('the realm page has its rose and candlelight mood', () => {
+  it('the removed Heart gifts are gone (their keys stay registered as legacy)', () => {
+    expect(existsSync(new URL('./heart/SweetestSurprise.tsx', import.meta.url))).toBe(false);
+    expect(existsSync(new URL('./heart/NextChapter.tsx', import.meta.url))).toBe(false);
+    expect(KNOWN_VISITOR_KEYS['prism:surprise:v1']).toMatch(/legacy/);
+  });
+
+  it('the Heart realm page keeps its rose and candlelight mood', () => {
     const css = read('../components/Constellation/Constellation.css');
-    expect(css).toMatch(/\.realm--heart/);
+    expect(css).toMatch(/.realm--heart/);
   });
 });
 

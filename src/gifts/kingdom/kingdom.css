@@ -1,22 +1,67 @@
 /* STAR 1 – HER KINGDOM: the cake + the Atelier's portrait panel. Lazy. */
 
-.ck--lit .ck__halo {
-  opacity: 1;
+.ck__halo {
+  transition: opacity 0.6s ease;
 }
 
+/* each candle catches in turn (the component lights them one by one over 10 s) */
 .ck-flame {
   opacity: 0;
   transition: opacity 0.35s ease;
-  transition-delay: calc(var(--i, 0) * 70ms);
 }
 
-.ck--lit .ck-flame {
+.ck-flame.is-on {
   opacity: 1;
 }
 
+.ck-bloom {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: ck-bloom 0.7s ease-out;
+  pointer-events: none;
+}
+
+@keyframes ck-bloom {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* her breath bends the flames as she blows (--breath 0…1 from the microphone) */
+.ck-lean {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: skewX(calc(var(--breath, 0) * -18deg)) scaleY(calc(1 - var(--breath, 0) * 0.25));
+  transition: transform 0.12s linear;
+}
+
+/* blown out: the flames gust sideways and vanish in sequence */
 .ck--out .ck-flame {
-  transition-duration: 0.18s;
-  transition-delay: calc(var(--i, 0) * 10ms);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ck-gust 0.42s ease-in both;
+  animation-delay: calc(var(--g, 0) * 28ms);
+}
+
+@keyframes ck-gust {
+  0% {
+    opacity: 1;
+    transform: translateX(0) skewX(0) scale(1);
+  }
+  60% {
+    opacity: 0.8;
+    transform: translateX(5px) skewX(-30deg) scale(0.8, 0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(9px) skewX(-40deg) scale(0.3, 0.2);
+  }
 }
 
 .ck-flicker {
@@ -107,11 +152,162 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* the candles still light one by one, with a gentle fade */
   .ck-flame {
-      transition: none;
-    }
+    transition: opacity 0.4s ease;
+  }
+
+  .ck--out .ck-flame,
+  .ck-bloom {
+    animation: none;
+  }
+
+  .ck-lean {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------ the celebration */
+
+.ck {
+  position: relative;
+  overflow: hidden;
+}
+
+.ck-fireworks,
+.ck-confetti {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ck-confetti {
+  opacity: 0.9;
+}
+
+.ck-balloons {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ck-balloon {
+  position: absolute;
+  bottom: var(--end, 50%);
+  width: calc(34px * var(--s, 1));
+  translate: -50% 0;
+  animation: ck-rise 7.5s cubic-bezier(0.3, 0.6, 0.4, 1) var(--d, 0s) both;
+}
+
+.ck-balloon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ck-balloon__sway {
+  display: block;
+  transform-origin: 50% 100%;
+  animation: ck-sway 3.2s ease-in-out calc(var(--i, 0) * -0.7s) infinite;
+}
+
+/* from below the stage up to where each balloon drifts (--end) */
+@keyframes ck-rise {
+  from {
+    bottom: -40%;
+  }
+  to {
+    bottom: var(--end, 50%);
+  }
+}
+
+@keyframes ck-sway {
+  0%,
+  100% {
+    rotate: -5deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+
+/* reduced motion: the balloons simply appear, floating near the top */
+.ck-balloons.is-still .ck-balloon {
+  animation: none;
+}
+
+.ck-balloons.is-still .ck-balloon__sway {
+  animation: none;
+}
+
+.ck-happy {
+  margin: var(--sp-2) 0 0;
+  font-size: clamp(22px, 6.4vw, 30px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  color: #fff3c4;
+}
+
+.ck-sound {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: center;
+  padding: var(--sp-3);
+  border-radius: 16px;
+  border: 1px solid rgba(242, 198, 109, 0.35);
+  background: rgba(242, 198, 109, 0.08);
+}
+
+.ck-sound__q {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff3c4;
+}
+
+.ck-blow-title {
+  margin: var(--sp-2) 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: #fff6e4;
+}
+
+.ck-blow {
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.ck-mic.is-listening {
+  animation: ck-listen 1.4s ease-in-out infinite;
+}
+
+@keyframes ck-listen {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(242, 198, 109, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(242, 198, 109, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-mic.is-listening {
+    animation: none;
+  }
 }
 
 .ck > svg {
   max-height: min(300px, 42svh);
+}
+
+/* "Happy Birthday," then her full name on a line of its own (never broken at 360 px) */
+.ck-happy__name {
+  display: block;
+  white-space: nowrap;
 }
