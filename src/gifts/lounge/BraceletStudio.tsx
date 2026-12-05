@@ -8,7 +8,8 @@ import { SavedToast } from '../shared/SavedToast';
 import { SwatchRow } from '../shared/SwatchRow';
 import { drawSvg, finish, newCanvas, smallCaps, svgMarkup } from '../shared/canvas';
 import { BEADS_MAX, BEAD_COLOURS, BEAD_HEX, BRACELETS_MAX, CHARMS, CORDS, CORD_HEX, LETTERS, PRESETS, addBeads, blankBracelet, braceletStore, describeBracelet, fromPreset, moveBead, removeBead, wordToBeads, type Bead, type BraceletState, type Preset } from './bracelet';
-import { BELLY_COLOURS, BODY_COLOURS, dragonStore } from '../dragons/dragon';
+import { paletteOf } from '../dragons/colour';
+import { dragonStore } from '../dragons/dragon';
 import type { CharmDragon } from './BraceletArt';
 import { BeadArt, BraceletArt } from './BraceletArt';
 import '../shared/shared.css';
@@ -23,8 +24,8 @@ type Tab = 'letters' | 'colours' | 'charms';
 function charmDragon(): CharmDragon | undefined {
   const d = dragonStore.load();
   if (!d.hatched) return undefined;
-  const c = BODY_COLOURS[d.body];
-  return { base: c.base, shade: c.shade, belly: BELLY_COLOURS[d.belly] };
+  const p = paletteOf(d);
+  return { base: p.body.base, shade: p.body.shade, belly: p.belly.base };
 }
 
 /** #4 THE BRACELET STUDIO – letter beads, colours and themed charms, or a preset to start from; reorder by dragging or with buttons; several bracelets, each a PNG. */

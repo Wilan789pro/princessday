@@ -5,25 +5,36 @@ import { designCopy as T, dragonNames as N, eggCopy } from '../../content/dragon
 import type { GiftBodyProps } from '../registry';
 import { SwatchRow } from '../shared/SwatchRow';
 import { SavedToast } from '../shared/SavedToast';
-import { BELLIES, BODIES, DEFAULT_DRAGON_NAME, EGGS, EYES, HORNS, NAME_MAX, PATTERNS, WINGS, chooseEgg, cleanName, dragonName, hatch, lookOf, surpriseDragon, type DragonLook, type EggId } from './dragon';
+import { ACCENT_SWATCHES, BELLY_SWATCHES, BODY_SWATCHES, MEMBRANE_SWATCHES, paletteOf, type ColourChoice, type ColourSwatch } from './colour';
+import { ColourRow, colourName } from './ColourRow';
+import { DEFAULT_DRAGON_NAME, EGGS, EYES, HORNS, NAME_MAX, PATTERNS, WINGS, chooseEgg, cleanName, dragonName, hatch, lookOf, surpriseDragon, type DragonLook, type EggId } from './dragon';
 import { Dragon, Egg, Nest } from './DragonArt';
 import { useDragon } from './useDragon';
 import '../shared/shared.css';
 import './dragons.css';
 
-const TABS = ['body', 'belly', 'wings', 'horns', 'eyes', 'pattern'] as const;
+const TABS = ['body', 'belly', 'wings', 'membrane', 'horns', 'accent', 'eyes', 'pattern'] as const;
 type Tab = (typeof TABS)[number];
+type ColourTab = keyof ColourChoice;
+type StyleTab = Exclude<Tab, ColourTab>;
 
-const OPTIONS: { [K in Tab]: { list: readonly string[]; names: Record<string, string> } } = {
-  body: { list: BODIES, names: N.bodies },
-  belly: { list: BELLIES, names: N.bellies },
+/** Colour tabs: their swatches (and whether "Matches" is offered). */
+const COLOURS: Record<ColourTab, { list: readonly ColourSwatch[]; auto: boolean }> = {
+  body: { list: BODY_SWATCHES, auto: false },
+  belly: { list: BELLY_SWATCHES, auto: true },
+  membrane: { list: MEMBRANE_SWATCHES, auto: true },
+  accent: { list: ACCENT_SWATCHES, auto: true },
+};
+const isColour = (t: Tab): t is ColourTab => t in COLOURS;
+
+const OPTIONS: { [K in StyleTab]: { list: readonly string[]; names: Record<string, string> } } = {
   wings: { list: WINGS, names: N.wings },
   horns: { list: HORNS, names: N.horns },
   eyes: { list: EYES, names: N.eyes },
   pattern: { list: PATTERNS, names: N.patterns },
 };
 
-const NOUN: Record<Tab, string> = { body: 'scales', belly: 'belly', wings: 'wings', horns: '', eyes: 'eyes', pattern: 'pattern' };
+const NOUN: Record<StyleTab, string> = { wings: 'wings', horns: '', eyes: 'eyes', pattern: 'pattern' };
 const HATCH_MS = 1900;
 
 /** #6 DESIGN YOUR DRAGON – the egg hatches, she names the dragon, then colours and shapes it. Autosaved, like the Atelier. */
@@ -157,22 +168,32 @@ export default function DesignDragon({ reduced, onOpenGift, onMoment }: GiftBody
 
   /* ---------------------------------------------------------------- the designer */
   const look = lookOf(d);
-  const o = OPTIONS[tab];
-  const options = o.list.map((k) => {
-    const next = { ...look, [tab]: k } as DragonLook;
-    const name = o.names[k];
-    return {
-      key: k,
-      name: NOUN[tab] ? `${name} ${NOUN[tab]}` : name,
-      caption: name,
-      selected: look[tab] === k,
-      thumb: <Dragon look={next} viewBox="22 26 156 156" />,
-    };
-  });
+  const pal = paletteOf(look);
+  const panel = (() => {
+    if (isColour(tab)) {
+      const c = COLOURS[tab];
+      const shown = { body: pal.body.base, belly: pal.belly.base, membrane: pal.membrane.base, accent: look.horns === 'crown' ? pal.crown.base : pal.horn.base }[tab];
+      return <ColourRow id={`dd-${tab}`} label={T.tabs[tab]} what={T.colourOf[tab]} value={look[tab]} shown={shown} list={c.list} auto={c.auto} onPick={(hex) => change({ ...look, [tab]: tab === 'body' ? hex ?? look.body : hex })} />;
+    }
+    const st = tab;
+    const o = OPTIONS[st];
+    const options = o.list.map((k) => {
+      const next = { ...look, [st]: k } as DragonLook;
+      const name = o.names[k];
+      return {
+        key: k,
+        name: NOUN[st] ? `${name} ${NOUN[st]}` : name,
+        caption: name,
+        selected: look[st] === k,
+        thumb: <Dragon look={next} viewBox="22 26 156 156" />,
+      };
+    });
+    return <SwatchRow id={`dd-${st}`} label={T.tabs[st]} options={options} onPick={(k) => change({ ...look, [st]: k } as DragonLook)} />;
+  })();
 
   return (
     <div className="gx dd">
-      <div ref={stageRef} tabIndex={-1} className={`gx__stage dd-stage ${hello && !reduced ? 'is-new' : ''}`} role="img" aria-label={T.stage(N.bodies[look.body], N.wings[look.wings])}>
+      <div ref={stageRef} tabIndex={-1} className={`gx__stage dd-stage ${hello && !reduced ? 'is-new' : ''}`} role="img" aria-label={T.stage(colourName(look.body, BODY_SWATCHES), N.wings[look.wings])}>
         <Dragon look={look} live={!reduced} className="dd-dragon" />
       </div>
       <p className="dr-name serif" aria-label={T.nameTag(dragonName(d))}>
@@ -236,7 +257,7 @@ export default function DesignDragon({ reduced, onOpenGift, onMoment }: GiftBody
         ))}
       </div>
       <div role="tabpanel" id="dd-panel" aria-labelledby={`dd-tab-${tab}`} className="dd-panel">
-        <SwatchRow id={`dd-${tab}`} label={T.tabs[tab]} options={options} onPick={(k) => change({ ...look, [tab]: k } as DragonLook)} />
+        {panel}
       </div>
 
       <div className="gx__actions">

@@ -190,7 +190,7 @@ export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
             </g>
             {dragon.hatched && (
               <>
-                <GrownDragon look={shownLook(dragon)} pose="stand" live={!reduced} x={44} y={90} width={52} height={39} />
+                <GrownDragon look={shownLook(dragon)} pose="stand" proud live={!reduced} x={44} y={90} width={52} height={39} />
                 <text className="fs-name" x="70" y="134" textAnchor="middle">
                   {dragonName(dragon)}
                 </text>

@@ -182,9 +182,9 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
 
           {/* her grown dragon, circling above the lake; each breath is a soft flame towards the water */}
           <g className="ln-dragon">
-            <GrownDragon look={dragon} pose="fly" live={!reduced} x={-14} y={96} width={230} height={142}>
+            <GrownDragon look={dragon} pose="fly" proud live={!reduced} x={-14} y={96} width={230} height={142}>
               {breath > 0 && !all && (
-                <g key={breath} transform={`translate(${MOUTH.fly[0]} ${MOUTH.fly[1]}) rotate(42)`}>
+                <g key={breath} transform={`translate(${MOUTH.flyProud[0]} ${MOUTH.flyProud[1]}) rotate(30)`}>
                   <g className="ln-flame">
                     <path d="M0 0 C24 -4 48 -18 92 -14 C76 -6 82 0 102 3 C78 11 58 18 34 10 C20 6 10 3 0 0 Z" fill="#f2843c" opacity="0.85" />
                     <path d="M4 0 C22 -3 42 -11 74 -8 C62 -3 66 1 82 3 C62 8 46 12 28 6 C18 4 10 2 4 0 Z" fill="#ffbf5c" />

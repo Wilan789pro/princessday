@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { FastForward, Pause, Play, RotateCcw } from 'lucide-react';
 import { audio } from '../../audio/AudioEngine';
 import { loadAvatar, type AvatarConfig } from '../../avatar/config';
-import { PrincessAvatar } from '../../components/Avatar/PrincessAvatar';
 import { flightCopy as T } from '../../content/dragons';
 import type { GiftBodyProps } from '../registry';
-import { GrownDragon, SEAT } from './GrownDragon';
+import { GrownDragon } from './GrownDragon';
+import { Rider } from './Rider';
 import { LANDMARKS } from './landmarks';
 import { dragonName, dragonStore, shownLook, type DragonLook } from './dragon';
 import '../shared/shared.css';
@@ -130,19 +130,10 @@ function Lake(): ReactElement {
   );
 }
 
-/** Her saved Atelier look, seated in the saddle (her seat at 100,245 in the avatar's 200 × 300 frame). */
-export function Rider({ look, scale = 0.36 }: { look: AvatarConfig; scale?: number }): ReactElement {
-  return (
-    <g transform={`translate(${SEAT[0] - 100 * scale} ${SEAT[1] - 245 * scale}) scale(${scale})`}>
-      <PrincessAvatar config={look} pose="seated" size={300} />
-    </g>
-  );
-}
-
 function FlyingPair({ look, rider, live, label }: { look: DragonLook; rider: AvatarConfig; live: boolean; label?: string }): ReactElement {
   return (
     <GrownDragon look={look} pose="fly" live={live} width="100%" label={label}>
-      <Rider look={rider} />
+      <Rider look={rider} live={live} />
     </GrownDragon>
   );
 }

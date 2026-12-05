@@ -9,12 +9,12 @@
  * No reference photo is, or may ever be, stored in this repository.
  */
 export const LIKENESS = {
-  /** warm medium-brown */
-  skin: '#A8714F',
+  /** owner-tuned (Task 07) */
+  skin: '#FFAD7A',
   /** soft shading on the neck and under the chin */
-  skinShade: '#8E5B3E',
+  skinShade: '#CE9573',
   /** warm cheek blush */
-  blush: '#D9826B',
+  blush: '#DF8168',
   /** gentle closed-lip smile */
   lip: '#8F4A3E',
   /** very dark brown / near-black */

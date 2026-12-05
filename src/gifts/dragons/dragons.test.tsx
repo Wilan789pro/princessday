@@ -5,9 +5,8 @@ import { giftById, realmById } from '../../content/gifts';
 import { KNOWN_VISITOR_KEYS } from '../../utils/experienceState';
 import { GIFT_BODIES, type GiftBodyProps } from '../registry';
 import type { KeyStorage } from '../shared/store';
+import { BELLY_SWATCHES, BODY_SWATCHES } from './colour';
 import {
-  BELLIES,
-  BODIES,
   DEFAULT_DRAGON,
   DEFAULT_DRAGON_NAME,
   EGGS,
@@ -95,16 +94,17 @@ describe('Star 3 – Her Dragon', () => {
 
   it('the dragon round-trips and falls back on corrupt data', () => {
     const st = mem();
-    const d = { ...DEFAULT_DRAGON, egg: 'frost' as const, warmth: 3, hatched: true, body: 'teal' as const, wings: 'fairy' as const, name: 'Pip' };
+    const d = { ...DEFAULT_DRAGON, egg: 'frost' as const, warmth: 3, hatched: true, body: '#4fc0b8', belly: '#ffeaa0', membrane: '#7fc3f2', accent: null, wings: 'fairy' as const, name: 'Pip' };
     dragonStore.save(d, st);
     expect(dragonStore.load(st)).toEqual(d);
     expect(dragonStore.load(mem({ 'prism:dragon:v1': '{oops' }))).toEqual(DEFAULT_DRAGON);
     expect(dragonStore.load(mem({ 'prism:dragon:v1': '[]' }))).toEqual(DEFAULT_DRAGON);
-    const odd = dragonStore.load(mem({ 'prism:dragon:v1': JSON.stringify({ egg: 'plastic', warmth: 99, hatched: 'yes', body: 'neon', horns: 'antlers', name: 'x'.repeat(80) }) }));
+    const odd = dragonStore.load(mem({ 'prism:dragon:v1': JSON.stringify({ egg: 'plastic', warmth: 99, hatched: 'yes', body: 'neon', belly: 'plaid', membrane: '#12', accent: 42, horns: 'antlers', name: 'x'.repeat(80) }) }));
     expect(odd.egg).toBeNull();
     expect(odd.warmth).toBe(WARM_READY);
     expect(odd.hatched).toBe(false);
     expect(odd.body).toBe(DEFAULT_DRAGON.body);
+    expect([odd.belly, odd.membrane, odd.accent]).toEqual([null, null, null]);
     expect(odd.horns).toBe(DEFAULT_DRAGON.horns);
     expect(odd.name).toHaveLength(NAME_MAX);
   });
@@ -117,11 +117,11 @@ describe('Star 3 – Her Dragon', () => {
 
   it('eggs warm up to ready, a new egg starts cold, and a hatched dragon keeps its egg', () => {
     let d = chooseEgg(DEFAULT_DRAGON, 'ember');
-    expect(d.body).toBe('ember');
+    expect(d.body).toBe('#f27a4e');
     for (let i = 0; i < 9; i++) d = warm(d);
     expect(d.warmth).toBe(WARM_READY);
     d = chooseEgg(d, 'moss');
-    expect(d).toMatchObject({ egg: 'moss', warmth: 0, body: 'mint' });
+    expect(d).toMatchObject({ egg: 'moss', warmth: 0, body: '#86d9a8', belly: null });
     d = hatch(d);
     expect(d.hatched).toBe(true);
     expect(chooseEgg(d, 'gold')).toBe(d);
@@ -133,7 +133,7 @@ describe('Star 3 – Her Dragon', () => {
     const rnd = seeded(2026);
     const pick = <T,>(l: readonly T[]) => l[Math.floor(rnd() * l.length)];
     for (let i = 0; i < 60; i++) {
-      const look: DragonLook = { body: pick(BODIES), belly: pick(BELLIES), wings: pick(WINGS), horns: pick(HORNS), eyes: pick(EYES), pattern: pick(PATTERNS) };
+      const look: DragonLook = { body: pick(BODY_SWATCHES).hex, belly: rnd() < 0.5 ? null : pick(BELLY_SWATCHES).hex, membrane: null, accent: null, wings: pick(WINGS), horns: pick(HORNS), eyes: pick(EYES), pattern: pick(PATTERNS) };
       const html = renderToStaticMarkup(<Dragon look={look} live />);
       expect(html, JSON.stringify(look)).not.toMatch(/undefined|NaN/);
       expect(html.match(/<svg/g)).toHaveLength(1);
@@ -153,8 +153,8 @@ describe('Star 3 – Her Dragon', () => {
   });
 
   it('before hatching, every gift shows the friendly default dragon', () => {
-    expect(shownLook({ ...DEFAULT_DRAGON, body: 'ember' })).toEqual(lookOf(DEFAULT_DRAGON));
-    expect(shownLook({ ...DEFAULT_DRAGON, body: 'ember', hatched: true }).body).toBe('ember');
+    expect(shownLook({ ...DEFAULT_DRAGON, body: '#f27a4e' })).toEqual(lookOf(DEFAULT_DRAGON));
+    expect(shownLook({ ...DEFAULT_DRAGON, body: '#f27a4e', hatched: true }).body).toBe('#f27a4e');
   });
 
   it('a name she has not chosen yet shows a gentle default (never saved)', () => {
@@ -277,13 +277,13 @@ describe('Star 3 – Her Dragon', () => {
     const rnd = seeded(25);
     const pick = <T,>(l: readonly T[]) => l[Math.floor(rnd() * l.length)];
     for (let i = 0; i < 40; i++) {
-      const look: DragonLook = { body: pick(BODIES), belly: pick(BELLIES), wings: pick(WINGS), horns: pick(HORNS), eyes: pick(EYES), pattern: pick(PATTERNS) };
+      const look: DragonLook = { body: pick(BODY_SWATCHES).hex, belly: rnd() < 0.5 ? null : pick(BELLY_SWATCHES).hex, membrane: null, accent: null, wings: pick(WINGS), horns: pick(HORNS), eyes: pick(EYES), pattern: pick(PATTERNS) };
       for (const pose of ['stand', 'fly'] as const) {
         const html = renderToStaticMarkup(<GrownDragon look={look} pose={pose} />);
         expect(html, JSON.stringify(look)).not.toMatch(/undefined|NaN/);
       }
     }
-    const teal = renderToStaticMarkup(<GrownDragon look={{ ...lookOf(DEFAULT_DRAGON), body: 'teal', horns: 'crown' }} />);
+    const teal = renderToStaticMarkup(<GrownDragon look={{ ...lookOf(DEFAULT_DRAGON), body: '#4fc0b8', horns: 'crown' }} />);
     expect(teal).toContain('#4fc0b8');
     expect(teal).toContain('#f2c66d'); // the crown
     expect(SEAT[0]).toBeGreaterThan(0);

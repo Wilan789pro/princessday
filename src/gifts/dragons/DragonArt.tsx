@@ -1,6 +1,7 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { sparklePath } from '../../avatar/parts';
-import { BELLY_COLOURS, BODY_COLOURS, EGG_COLOURS, type DragonLook, type EggId, type HornId, type PatternId, type WingId } from './dragon';
+import { paletteOf, type DragonPalette, type Tones } from './colour';
+import { EGG_COLOURS, type DragonLook, type EggId, type HornId, type PatternId, type WingId } from './dragon';
 import './dragonArt.css';
 
 /*
@@ -10,7 +11,6 @@ import './dragonArt.css';
  */
 
 const INK = '#2a1d3a';
-const HORN = '#fbe7c6';
 const CHEEK = '#ff8fa8';
 
 function useUid(): string {
@@ -19,7 +19,9 @@ function useUid(): string {
 
 /* ------------------------------------------------------------ wings (drawn to the right of a shoulder at 0,0) */
 
-function Wing({ kind, base, shade, light, belly }: { kind: WingId; base: string; shade: string; light: string; belly: string }): ReactElement {
+function Wing({ kind, m, bone }: { kind: WingId; m: Tones; bone: string }): ReactElement {
+  const { base, light } = m;
+  const shade = bone;
   switch (kind) {
     case 'feathered':
       return (
@@ -31,8 +33,8 @@ function Wing({ kind, base, shade, light, belly }: { kind: WingId; base: string;
     case 'fairy':
       return (
         <g opacity="0.95">
-          <path d="M0 0 C2 -32 40 -50 52 -32 C60 -18 32 -6 0 0 Z" fill={belly} stroke={shade} strokeWidth="2" strokeLinejoin="round" />
-          <path d="M0 3 C20 0 44 6 40 21 C36 33 8 24 0 3 Z" fill={light} stroke={shade} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M0 0 C2 -32 40 -50 52 -32 C60 -18 32 -6 0 0 Z" fill={m.light} stroke={shade} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M0 3 C20 0 44 6 40 21 C36 33 8 24 0 3 Z" fill={base} fillOpacity="0.85" stroke={shade} strokeWidth="2" strokeLinejoin="round" />
           <circle cx="34" cy="-28" r="4" fill={base} opacity="0.7" />
           <circle cx="28" cy="14" r="3" fill={base} opacity="0.6" />
         </g>
@@ -50,7 +52,9 @@ function Wing({ kind, base, shade, light, belly }: { kind: WingId; base: string;
 
 /* ------------------------------------------------------------ horns (at 0,0 = the top of the head) */
 
-function Horns({ kind, shade, x = 100, y = 48, spread = 20 }: { kind: HornId; shade: string; x?: number; y?: number; spread?: number }): ReactElement {
+function Horns({ kind, p, x = 100, y = 48, spread = 20 }: { kind: HornId; p: DragonPalette; x?: number; y?: number; spread?: number }): ReactElement {
+  const HORN = p.horn.base;
+  const shade = p.horn.shade;
   const one = (d: string, flip: boolean, key: string) => <path key={key} d={d} transform={`translate(${x + (flip ? -spread : spread)} ${y}) scale(${flip ? -1 : 1} 1)`} fill={HORN} stroke={shade} strokeWidth="2" strokeLinejoin="round" />;
   switch (kind) {
     case 'swept':
@@ -65,11 +69,11 @@ function Horns({ kind, shade, x = 100, y = 48, spread = 20 }: { kind: HornId; sh
     case 'crown':
       return (
         <g transform={`translate(${x} ${y - 4})`}>
-          <path d="M-15 6 L-17 -10 L-8 -3 L0 -15 L8 -3 L17 -10 L15 6 Z" fill="#f2c66d" stroke="#a7761f" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M-15 6 L-17 -10 L-8 -3 L0 -15 L8 -3 L17 -10 L15 6 Z" fill={p.crown.base} stroke={p.crown.shade} strokeWidth="1.8" strokeLinejoin="round" />
           <circle cx="0" cy="-1" r="2.6" fill="#f4a6c0" />
-          <circle cx="-17" cy="-11" r="1.8" fill="#fff3c4" />
-          <circle cx="17" cy="-11" r="1.8" fill="#fff3c4" />
-          <circle cx="0" cy="-16" r="2" fill="#fff3c4" />
+          <circle cx="-17" cy="-11" r="1.8" fill={p.crown.light} />
+          <circle cx="17" cy="-11" r="1.8" fill={p.crown.light} />
+          <circle cx="0" cy="-16" r="2" fill={p.crown.light} />
         </g>
       );
     default:
@@ -107,10 +111,10 @@ const SPOTS_HEAD: [number, number, number][] = [[68, 66, 4.2], [133, 68, 5], [11
 const STARS_BODY: [number, number, number][] = [[70, 128, 4.4], [131, 132, 3.8], [76, 158, 3]];
 const STARS_HEAD: [number, number, number][] = [[70, 62, 4], [131, 60, 3.6], [100, 50, 3.2]];
 
-function Pattern({ kind, shade, area }: { kind: PatternId; shade: string; area: 'body' | 'head' }): ReactElement | null {
+function Pattern({ kind, shade, sparkle, area }: { kind: PatternId; shade: string; sparkle: string; area: 'body' | 'head' }): ReactElement | null {
   if (kind === 'none') return null;
   if (kind === 'spots') return <g fill={shade} opacity="0.4">{(area === 'body' ? SPOTS_BODY : SPOTS_HEAD).map(([x, y, r]) => <circle key={`${x}${y}`} cx={x} cy={y} r={r} />)}</g>;
-  if (kind === 'stars') return <g fill="#fff" opacity="0.85">{(area === 'body' ? STARS_BODY : STARS_HEAD).map(([x, y, r]) => <path key={`${x}${y}`} d={sparklePath(x, y, r)} />)}</g>;
+  if (kind === 'stars') return <g fill={sparkle} opacity="0.85">{(area === 'body' ? STARS_BODY : STARS_HEAD).map(([x, y, r]) => <path key={`${x}${y}`} d={sparklePath(x, y, r)} />)}</g>;
   return (
     <g fill="none" stroke={shade} strokeWidth="4.2" strokeLinecap="round" opacity="0.42">
       {area === 'body' ? (
@@ -147,9 +151,10 @@ export function Dragon({ look, live = false, size, className, label, children, x
   const young = grow >= 1;
   const tail = young ? 'M118 162 C164 184 204 160 194 124 C189 106 172 100 166 114' : 'M118 162 C150 176 180 162 177 136 C176 122 163 117 158 127';
   const uid = useUid();
-  const c = BODY_COLOURS[look.body];
-  const belly = BELLY_COLOURS[look.belly];
-  const wing = <Wing kind={look.wings} base={c.base} shade={c.shade} light={c.light} belly={belly} />;
+  const p = paletteOf(look);
+  const c = p.body;
+  const belly = p.belly.base;
+  const wing = <Wing kind={look.wings} m={p.membrane} bone={c.shade} />;
   return (
     <svg
       className={`dr ${live ? 'dr--live' : ''} ${className ?? ''}`}
@@ -171,11 +176,19 @@ export function Dragon({ look, live = false, size, className, label, children, x
         <clipPath id={`${uid}h`}>
           <ellipse cx="100" cy="80" rx="44" ry="38" />
         </clipPath>
-        <radialGradient id={`${uid}g`} cx="0.38" cy="0.3" r="0.8">
-          <stop offset="0" stopColor={c.light} />
-          <stop offset="0.55" stopColor={c.base} />
-          <stop offset="1" stopColor={c.base} />
-        </radialGradient>
+        {p.sheen ? (
+          <linearGradient id={`${uid}g`} x1="0" y1="0" x2="1" y2="1">
+            {p.sheen.map((col, i) => (
+              <stop key={i} offset={i / (p.sheen!.length - 1)} stopColor={col} />
+            ))}
+          </linearGradient>
+        ) : (
+          <radialGradient id={`${uid}g`} cx="0.38" cy="0.3" r="0.8">
+            <stop offset="0" stopColor={c.light} />
+            <stop offset="0.55" stopColor={c.base} />
+            <stop offset="1" stopColor={c.base} />
+          </radialGradient>
+        )}
       </defs>
 
       {/* tail */}
@@ -204,7 +217,7 @@ export function Dragon({ look, live = false, size, className, label, children, x
       <g className="dr-breathe">
         <ellipse cx="100" cy="138" rx="40" ry="38" fill={`url(#${uid}g)`} stroke={c.shade} strokeWidth="2.5" />
         <g clipPath={`url(#${uid}b)`}>
-          <Pattern kind={look.pattern} shade={c.shade} area="body" />
+          <Pattern kind={look.pattern} shade={c.shade} sparkle={p.sparkle} area="body" />
         </g>
         <ellipse cx="100" cy="148" rx="25" ry="26" fill={belly} />
         <path d="M80 138 Q100 144 120 138 M78 151 Q100 157 122 151 M82 164 Q100 169 118 164" fill="none" stroke={c.shade} strokeWidth="1.6" opacity="0.28" strokeLinecap="round" />
@@ -226,14 +239,14 @@ export function Dragon({ look, live = false, size, className, label, children, x
       <g className="dr-head">
       <g transform={young ? 'translate(100 112) scale(0.86) translate(-100 -122)' : undefined}>
         <g transform={young ? 'translate(100 50) scale(1.4) translate(-100 -50)' : undefined}>
-          <Horns kind={look.horns} shade={c.shade} />
+          <Horns kind={look.horns} p={p} />
         </g>
         {/* ear fins */}
         <path d="M60 70 L40 58 L46 74 L38 82 L60 84 Z" fill={belly} stroke={c.shade} strokeWidth="2" strokeLinejoin="round" />
         <path d="M140 70 L160 58 L154 74 L162 82 L140 84 Z" fill={belly} stroke={c.shade} strokeWidth="2" strokeLinejoin="round" />
         <ellipse cx="100" cy="80" rx="44" ry="38" fill={`url(#${uid}g)`} stroke={c.shade} strokeWidth="2.5" />
         <g clipPath={`url(#${uid}h)`}>
-          <Pattern kind={look.pattern} shade={c.shade} area="head" />
+          <Pattern kind={look.pattern} shade={c.shade} sparkle={p.sparkle} area="head" />
         </g>
         <ellipse cx="100" cy="99" rx="21" ry="13" fill={belly} stroke={c.shade} strokeWidth="1.6" strokeOpacity="0.5" />
         <circle cx="94" cy="95" r="1.7" fill={c.shade} />

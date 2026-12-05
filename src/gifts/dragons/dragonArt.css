@@ -77,3 +77,126 @@
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------ the grown dragon's life (only with .gd--live) */
+.gd--live .gd-breathe {
+  transform-box: view-box;
+  animation: gd-breathe 4.2s ease-in-out infinite;
+}
+
+.gd--live .gd-tail {
+  transform-box: view-box;
+  animation: gd-sway 5.6s ease-in-out infinite;
+}
+
+.gd--live .gd-head {
+  transform-box: view-box;
+  transform-origin: 4px 10px;
+  animation: gd-nod 4.2s ease-in-out infinite;
+}
+
+/* standing: an occasional ruffle of the wings */
+.gd--live.gd--stand .gd-wing {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: gd-ruffle 7s ease-in-out infinite;
+}
+
+.gd--live .gd-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gd-blink 5.6s ease-in-out infinite;
+}
+
+/* flying: two wing positions alternate in a gentle flap; the body bobs with each down-stroke */
+.gd--live .gd-flap {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.gd--live .gd-flap--up {
+  animation: gd-flap-up 1.5s ease-in-out infinite;
+}
+
+.gd--live .gd-flap--down {
+  animation: gd-flap-down 1.5s ease-in-out infinite;
+}
+
+.gd--live.gd--fly .gd-bob {
+  animation: gd-bob 1.5s ease-in-out infinite;
+}
+
+.gd--live .gd-hair {
+  transform-box: view-box;
+  animation: gd-hair 0.75s ease-in-out infinite;
+}
+
+@keyframes gd-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.012, 1.03); }
+}
+
+@keyframes gd-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes gd-nod {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-2deg) translateY(-1px); }
+}
+
+@keyframes gd-ruffle {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  76% { transform: rotate(-5deg); }
+  82% { transform: rotate(2deg); }
+  88% { transform: rotate(-3deg); }
+  94% { transform: rotate(0.5deg); }
+}
+
+@keyframes gd-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.08); }
+}
+
+@keyframes gd-flap-up {
+  0% { opacity: 1; transform: rotate(-4deg); }
+  42% { opacity: 1; transform: rotate(5deg); }
+  50%, 92% { opacity: 0; transform: rotate(5deg); }
+  100% { opacity: 1; transform: rotate(-4deg); }
+}
+
+@keyframes gd-flap-down {
+  0%, 42% { opacity: 0; transform: rotate(-5deg); }
+  50% { opacity: 1; transform: rotate(-5deg); }
+  92% { opacity: 1; transform: rotate(4deg); }
+  100% { opacity: 0; transform: rotate(4deg); }
+}
+
+@keyframes gd-bob {
+  0%, 100% { transform: translateY(2px); }
+  70% { transform: translateY(-4px); }
+}
+
+@keyframes gd-hair {
+  0%, 100% { transform: skewY(0deg); }
+  50% { transform: skewY(-2.5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd--live .gd-breathe,
+  .gd--live .gd-tail,
+  .gd--live .gd-head,
+  .gd--live .gd-wing,
+  .gd--live .gd-blink,
+  .gd--live .gd-flap--up,
+  .gd--live.gd--fly .gd-bob,
+  .gd--live .gd-hair {
+    animation: none;
+  }
+
+  .gd--live .gd-flap--down {
+    animation: none;
+    opacity: 0;
+  }
+}

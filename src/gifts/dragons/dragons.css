@@ -768,52 +768,12 @@
   height: 100%;
 }
 
-/* the grown dragon: slow, majestic idle motion */
-.gd--live .gd-wing--near {
-  transform-box: view-box;
-  transform-origin: 0 0;
-  animation: gd-beat 4.6s ease-in-out infinite;
-}
-
-.gd--fly.gd--live .gd-wing--near {
-  animation-duration: 1.6s;
-}
-
-.gd--fly.gd--live .gd-wing--far {
-  transform-box: view-box;
-  transform-origin: 0 0;
-  animation: gd-beat 1.6s ease-in-out infinite 0.08s;
-}
-
-.gd--live .gd-tail {
-  transform-box: view-box;
-  transform-origin: 150px 236px;
-  animation: gd-sway 5.4s ease-in-out infinite;
-}
-
-.gd--fly.gd--live .gd-tail {
-  transform-origin: 140px 140px;
-}
-
-@keyframes gd-beat {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-9deg); }
-}
-
-@keyframes gd-sway {
-  0%, 100% { transform: rotate(-2deg); }
-  50% { transform: rotate(3deg); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .fg-mood,
   .fg-body.is-growing,
   .fg-hearts span,
   .fg-ceremony,
-  .fg-burst i,
-  .gd--live .gd-wing--near,
-  .gd--live .gd-wing--far,
-  .gd--live .gd-tail {
+  .fg-burst i {
     animation: none !important;
   }
 }
@@ -989,4 +949,57 @@
 .ln-count__word {
   font-size: 15px;
   color: var(--text-dim);
+}
+
+/* ------------------------------------------------------------ Design: colour swatches + "Any colour ✨" */
+.dd-dot {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--c) 55%, #fff) 0 18%, var(--c) 58%, color-mix(in srgb, var(--c) 72%, #000) 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.dd-dot--diamond {
+  background: conic-gradient(from 30deg, #ffe6f4, #e4f2ff, #e2fff3, #efe6ff, #fff6d8, #ffe6f4);
+}
+
+/* "Matches": her derived colour, with a little linking ring */
+.dd-dot--auto {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 0 0 2px var(--bg-deep, #0b1230), 0 0 0 3.5px rgba(255, 255, 255, 0.55);
+}
+
+/* "Any colour ✨": a rainbow ring round the colour she picked */
+.dd-dot--any {
+  background: radial-gradient(circle, var(--c) 0 46%, transparent 48%), conic-gradient(#ff5a7a, #ffb347, #ffe66d, #7be08f, #5ec8ff, #8c7bff, #e47bff, #ff5a7a);
+}
+
+.dd-any {
+  position: relative;
+  cursor: pointer;
+}
+
+/* the native picker covers the whole swatch, so one tap opens it (iOS Safari included) */
+.dd-any__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dd-any.is-on {
+  border-color: var(--c-gold);
+  background: color-mix(in srgb, var(--c-gold) 14%, transparent);
+  box-shadow: 0 0 0 1px var(--c-gold), 0 0 16px -4px color-mix(in srgb, var(--c-gold) 70%, transparent);
+}
+
+.dd-any:focus-within {
+  outline: 2px solid var(--c-ice);
+  outline-offset: 2px;
 }
