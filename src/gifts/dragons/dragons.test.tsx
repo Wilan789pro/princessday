@@ -12,7 +12,10 @@ import {
   DEFAULT_DRAGON_NAME,
   EGGS,
   EYES,
+  GROWN_AT,
   HORNS,
+  TREATS,
+  TREATS_PER_STAGE,
   NAME_MAX,
   PATTERNS,
   WARM_READY,
@@ -21,9 +24,13 @@ import {
   cleanName,
   dragonName,
   dragonStore,
+  favouriteTreat,
+  feed,
+  growth,
   hatch,
   lookOf,
   shownLook,
+  stageFor,
   surpriseDragon,
   warm,
   type DragonLook,
@@ -31,9 +38,13 @@ import {
 import { Dragon, Egg } from './DragonArt';
 import DragonEgg from './DragonEgg';
 import DesignDragon from './DesignDragon';
-import Lanterns, { HORIZON, LANTERNS, PER_BREATH, SKY_LANTERNS } from './Lanterns';
+import FeedGrow, { TreatArt } from './FeedGrow';
+import Flight, { DISTANCE, FLIGHT_MS, LAKE_X, LANDMARK_X, captionAt, skyAt, travel } from './Flight';
+import { GrownDragon, SEAT } from './GrownDragon';
+import { LANDMARKS } from './landmarks';
+import Lanterns, { HORIZON, LANTERNS, LANTERN_COUNT, SKY_LANTERNS, lightCount } from './Lanterns';
 
-const IDS = ['dragon-egg', 'design-dragon', 'dracarys'] as const;
+const IDS = ['dragon-egg', 'design-dragon', 'feed-grow', 'dragon-flight', 'dracarys'] as const;
 
 /** Render with her dragon saved (the stores read window.localStorage). */
 function withDragon(d: object, fn: () => string): string {
@@ -67,14 +78,14 @@ function seeded(seed: number) {
 }
 
 describe('Star 3 – Her Dragon', () => {
-  it('the egg, design and the lanterns are ready, each with its own lazy body', () => {
+  it('all five dragon gifts are ready, each with its own lazy body', () => {
     const reg = readFileSync(new URL('../registry.ts', import.meta.url), 'utf8');
     for (const id of IDS) {
       expect(giftById(id)?.status, id).toBe('ready');
       expect(GIFT_BODIES[id], id).toBeDefined();
     }
     expect(giftById('dracarys')?.title).toBe('The 25 Lanterns');
-    for (const f of ['DragonEgg', 'DesignDragon', 'Lanterns']) expect(reg).toMatch(new RegExp(`lazy\\(\\(\\) => import\\('\\./dragons/${f}'\\)\\)`));
+    for (const f of ['DragonEgg', 'DesignDragon', 'FeedGrow', 'Flight', 'Lanterns']) expect(reg).toMatch(new RegExp(`lazy\\(\\(\\) => import\\('\\./dragons/${f}'\\)\\)`));
   });
 
   it('one dragon key, versioned and registered for the reset', () => {
@@ -174,7 +185,7 @@ describe('Star 3 – Her Dragon', () => {
     const html = withDragon({ egg: 'ember', warmth: 5, hatched: true, name: '' }, () => renderToStaticMarkup(<DesignDragon {...props('design-dragon')} />));
     expect(html).toContain(`>${DEFAULT_DRAGON_NAME}</p>`);
     expect(html).toContain('Rename');
-    expect(html).toContain('Light the lanterns together');
+    expect(html).toContain(`Feed ${DEFAULT_DRAGON_NAME}`);
     for (const t of ['Colour', 'Belly', 'Wings', 'Horns', 'Eyes', 'Pattern']) expect(html).toContain(`>${t}</button>`);
     const src = readFileSync(new URL('./DesignDragon.tsx', import.meta.url), 'utf8');
     expect(src).toMatch(/maxLength=\{NAME_MAX\}/);
@@ -182,32 +193,135 @@ describe('Star 3 – Her Dragon', () => {
     expect(src).not.toMatch(/dragon-companion/);
   });
 
-  it('#7 The Lanterns: twelve lanterns on the water, a soft flame button, a boat with her and her named dragon', () => {
-    expect(LANTERNS).toHaveLength(12);
-    expect(LANTERNS.length % PER_BREATH).toBe(0);
+  it('#10 The 25 Lanterns: exactly 25, one to three per breath, "17 of 25", the grown dragon above, her boat with its name', () => {
+    expect(LANTERN_COUNT).toBe(25);
+    expect(LANTERNS).toHaveLength(25);
     // lanterns rest on the water and float to the sky above the far shore
     for (const l of LANTERNS) {
       expect(l.wy).toBeGreaterThan(HORIZON);
       expect(l.y).toBeLessThan(HORIZON);
     }
+    for (const r of [0, 0.34, 0.5, 0.67, 0.99]) {
+      const n = lightCount(25, () => r);
+      expect(n).toBeGreaterThanOrEqual(1);
+      expect(n).toBeLessThanOrEqual(3);
+    }
+    expect(lightCount(1, () => 0.99)).toBe(1); // never more than are left
     expect(SKY_LANTERNS.length).toBeGreaterThanOrEqual(100);
-    const html = withDragon({ egg: 'ember', warmth: 5, hatched: true, name: 'Pip' }, () => renderToStaticMarkup(<Lanterns {...props('dracarys')} />));
+    const html = withDragon({ egg: 'ember', warmth: 5, hatched: true, name: 'Pip', treats: 14, stage: 2 }, () => renderToStaticMarkup(<Lanterns {...props('dracarys')} />));
     expect(html).toContain('aria-label="Dracarys – a soft flame to light the next lanterns"');
     expect(html).toContain('DRACARYS!');
-    expect(html).toContain('0 of 12 lanterns lit');
-    expect(html.match(/class="ln-lantern "/g)).toHaveLength(12);
+    expect(html).toMatch(/class="ln-count serif"[^>]*>0 of 25 <span/);
+    expect(html.match(/class="ln-lantern "/g)).toHaveLength(25);
     expect(html).toContain('data-pose="seated"');
     expect(html).toMatch(/class="ln-boat__name"[^>]*>Pip</);
+    expect(html).toContain('gd gd--fly');
     expect(html).toContain('rowing boat');
     expect(html).not.toContain('Design your own dragon');
     // never a film reference
     expect(html).not.toMatch(/Rapunzel|Tangled|Disney|tower/i);
+    expect(readFileSync(new URL('./Lanterns.tsx', import.meta.url), 'utf8')).toContain('if (all) onMoment?.();');
   });
 
-  it('#7 without a hatched dragon, a friendly default stands in and invites her to design one', () => {
+  it('#10 without a hatched dragon, a friendly default stands in and invites her to design one', () => {
     const html = renderToStaticMarkup(<Lanterns {...props('dracarys')} />);
     expect(html).toContain('Design your own dragon');
     expect(html).toContain(DEFAULT_DRAGON_NAME);
+  });
+
+  it('#8 Feed & Grow: six treats, three stages of about seven treats, a favourite, no failing', () => {
+    expect(TREATS).toEqual(['ember-pepper', 'starfruit', 'moon-berries', 'golden-fish', 'honey-cake', 'diamond-candy']);
+    expect(TREATS_PER_STAGE).toBeGreaterThanOrEqual(6);
+    expect(TREATS_PER_STAGE).toBeLessThanOrEqual(8);
+    let d = hatch(DEFAULT_DRAGON);
+    const grewAt: number[] = [];
+    for (let i = 1; i <= GROWN_AT + 3; i++) {
+      const r = feed(d);
+      if (r.grew) grewAt.push(i);
+      d = r.next;
+    }
+    expect(grewAt).toEqual([TREATS_PER_STAGE, GROWN_AT]);
+    expect(d.stage).toBe(2);
+    expect(d.treats).toBe(GROWN_AT); // grown dragons still enjoy treats; nothing breaks
+    expect(growth(d)).toBe(1);
+    expect(growth({ treats: 3, stage: 0 })).toBeCloseTo(3 / TREATS_PER_STAGE);
+    // the stage is persisted, never goes backwards, and corrupt values are tamed
+    const st = mem();
+    dragonStore.save(d, st);
+    expect(dragonStore.load(st)).toMatchObject({ treats: GROWN_AT, stage: 2 });
+    expect(dragonStore.load(mem({ 'prism:dragon:v1': JSON.stringify({ treats: -5, stage: 9 }) }))).toMatchObject({ treats: 0, stage: 2 });
+    expect(stageFor(GROWN_AT, 0)).toBe(2);
+    expect(stageFor(0, 1)).toBe(1);
+    // a favourite treat, the same every time for the same dragon
+    expect(TREATS).toContain(favouriteTreat({ name: 'Pip', egg: null }));
+    expect(favouriteTreat({ name: 'Pip', egg: null })).toBe(favouriteTreat({ name: 'pip', egg: 'gold' }));
+    for (const t of TREATS) expect(renderToStaticMarkup(<TreatArt id={t} />)).not.toMatch(/undefined|NaN/);
+  });
+
+  it('#8 renders every stage with her name, a growth meter and the tray; its moment is "grown"', () => {
+    for (const [stage, treats] of [[0, 0], [1, 9], [2, 14]] as const) {
+      const html = withDragon({ egg: 'ember', warmth: 5, hatched: true, name: 'Pip', treats, stage }, () => renderToStaticMarkup(<FeedGrow {...props('feed-grow')} />));
+      expect(html).toMatch(/class="dr-name serif">Pip</);
+      expect(html).toContain('role="progressbar"');
+      expect(html.match(/class="fg-treat"/g)).toHaveLength(6);
+      expect(html).toContain('aria-label="Pet Pip');
+      expect(html).not.toMatch(/undefined|NaN/);
+      if (stage === 2) expect(html).toContain('Fly with Pip');
+    }
+    const src = readFileSync(new URL('./FeedGrow.tsx', import.meta.url), 'utf8');
+    expect(src).toContain('if (stage >= 2) onMoment?.();');
+    expect(src).not.toMatch(/setInterval|countdown|hungry for too long|starv/i); // no timers, no failure
+  });
+
+  it('the grown dragon is its own original module and keeps her colours, horns, eyes and pattern', () => {
+    const rnd = seeded(25);
+    const pick = <T,>(l: readonly T[]) => l[Math.floor(rnd() * l.length)];
+    for (let i = 0; i < 40; i++) {
+      const look: DragonLook = { body: pick(BODIES), belly: pick(BELLIES), wings: pick(WINGS), horns: pick(HORNS), eyes: pick(EYES), pattern: pick(PATTERNS) };
+      for (const pose of ['stand', 'fly'] as const) {
+        const html = renderToStaticMarkup(<GrownDragon look={look} pose={pose} />);
+        expect(html, JSON.stringify(look)).not.toMatch(/undefined|NaN/);
+      }
+    }
+    const teal = renderToStaticMarkup(<GrownDragon look={{ ...lookOf(DEFAULT_DRAGON), body: 'teal', horns: 'crown' }} />);
+    expect(teal).toContain('#4fc0b8');
+    expect(teal).toContain('#f2c66d'); // the crown
+    expect(SEAT[0]).toBeGreaterThan(0);
+    // the young stage is the chibi with its grown-up touches
+    expect(renderToStaticMarkup(<Dragon look={lookOf(DEFAULT_DRAGON)} grow={1} />)).not.toBe(renderToStaticMarkup(<Dragon look={lookOf(DEFAULT_DRAGON)} />));
+  });
+
+  it('#9 The Flight: about 70 s, eight landmarks in order with captions, dawn → dusk → night, a moonlit lake', () => {
+    expect(FLIGHT_MS).toBeGreaterThanOrEqual(60_000);
+    expect(FLIGHT_MS).toBeLessThanOrEqual(75_000);
+    expect(LANDMARKS.map((l) => l.id)).toEqual(['eiffel', 'pisa', 'great-wall', 'thai-temple', 'rushmore', 'fuji', 'pyramids', 'liberty']);
+    expect(LANDMARKS.find((l) => l.id === 'thai-temple')?.caption).toBe('Thailand: twice already 💛');
+    // Mount Rushmore: a silhouette only, no faces
+    const rush = renderToStaticMarkup(<svg>{LANDMARKS.find((l) => l.id === 'rushmore')!.draw()}</svg>);
+    expect(rush).not.toMatch(/<circle|<ellipse|face|eye/i);
+    expect(travel(0)).toBe(0);
+    expect(travel(1)).toBeCloseTo(1);
+    for (let p = 0.05; p < 1; p += 0.05) expect(travel(p)).toBeGreaterThan(travel(p - 0.05));
+    // every landmark gets its caption on the way, then the lake
+    const seen = new Set<number>();
+    for (let t = 0; t <= FLIGHT_MS; t += 250) seen.add(captionAt(travel(t / FLIGHT_MS) * DISTANCE));
+    for (let i = 0; i < LANDMARKS.length; i++) expect(seen.has(i), LANDMARKS[i].id).toBe(true);
+    expect(captionAt(DISTANCE)).toBe(LANDMARKS.length);
+    expect(LAKE_X).toBeGreaterThan(LANDMARK_X[LANDMARK_X.length - 1]);
+    // the sky: dawn first, night at the end
+    expect(skyAt(0).stars).toBeLessThan(0.3);
+    expect(skyAt(1).stars).toBe(1);
+    expect(skyAt(0.47).bottom).not.toBe(skyAt(0).bottom);
+    // controls and the reduced-motion panorama
+    const html = withDragon({ egg: 'ember', warmth: 5, hatched: true, name: 'Pip', treats: 14, stage: 2 }, () => renderToStaticMarkup(<Flight {...props('dragon-flight')} />));
+    expect(html).toContain('Take off');
+    expect(html).toContain('Pip');
+    expect(html).toContain('data-pose="seated"');
+    const still = renderToStaticMarkup(<Flight {...props('dragon-flight', true)} />);
+    expect(still).toContain('class="fl-pano"');
+    for (const l of LANDMARKS) expect(still).toContain(l.caption);
+    const src = readFileSync(new URL('./Flight.tsx', import.meta.url), 'utf8');
+    for (const s of ['T.pause', 'T.replay', 'T.skip', 'onMoment?.()']) expect(src).toContain(s);
   });
 
   it('the removed dragon gifts are gone for good', () => {

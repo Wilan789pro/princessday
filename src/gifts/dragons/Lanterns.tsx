@@ -6,7 +6,7 @@ import { PrincessAvatar } from '../../components/Avatar/PrincessAvatar';
 import { lanternCopy as T } from '../../content/dragons';
 import type { GiftBodyProps } from '../registry';
 import { dragonName, dragonStore, shownLook } from './dragon';
-import { Dragon } from './DragonArt';
+import { GrownDragon, MOUTH } from './GrownDragon';
 import '../shared/shared.css';
 import './dragons.css';
 
@@ -15,22 +15,16 @@ export const HORIZON = 300;
 const W = 360;
 const H = 520;
 
-/** Twelve lanterns: where each rests on the water before it is lit, and where it floats to (above the horizon). */
-export const LANTERNS: { wx: number; wy: number; x: number; y: number; s: number }[] = [
-  { wx: 112, wy: 392, x: 150, y: 236, s: 1 },
-  { wx: 246, wy: 384, x: 238, y: 252, s: 0.95 },
-  { wx: 62, wy: 366, x: 92, y: 206, s: 0.9 },
-  { wx: 316, wy: 372, x: 300, y: 214, s: 0.9 },
-  { wx: 178, wy: 352, x: 196, y: 180, s: 0.8 },
-  { wx: 28, wy: 342, x: 48, y: 152, s: 0.75 },
-  { wx: 276, wy: 340, x: 272, y: 150, s: 0.8 },
-  { wx: 338, wy: 326, x: 330, y: 120, s: 0.7 },
-  { wx: 132, wy: 330, x: 140, y: 112, s: 0.7 },
-  { wx: 92, wy: 318, x: 74, y: 84, s: 0.65 },
-  { wx: 220, wy: 320, x: 226, y: 92, s: 0.7 },
-  { wx: 302, wy: 312, x: 292, y: 58, s: 0.6 },
-];
-export const PER_BREATH = 3;
+/** Exactly 25 lanterns: where each rests on the water before it is lit, and where it floats to (above the horizon). Fixed, so the scene is the same every time. */
+export const LANTERN_COUNT = 25;
+export const LANTERNS: { wx: number; wy: number; x: number; y: number; s: number }[] = Array.from({ length: LANTERN_COUNT }, (_, i) => {
+  const y = 44 + ((i * 61 + 13) % 232);
+  return { wx: 22 + ((i * 131) % 316), wy: 314 + ((i * 37) % 88), x: 18 + ((i * 89 + 40) % 324), y, s: Math.round((0.5 + (y / HORIZON) * 0.5) * 100) / 100 };
+});
+/** Each breath lights one to three lanterns (never more than are left). */
+export function lightCount(left: number, rnd: () => number = Math.random): number {
+  return Math.max(0, Math.min(left, 1 + Math.floor(rnd() * 3)));
+}
 
 const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 89 + 13) % W, y: (i * 53 + 7) % (HORIZON - 30), r: 0.5 + ((i * 7) % 5) * 0.22 }));
 /** The finale's sky of tiny lanterns (fixed, so it looks the same each time). */
@@ -45,8 +39,8 @@ export const SKY_LANTERNS = Array.from({ length: 180 }, (_, i) => ({
 
 const mirror = (y: number) => 2 * HORIZON - y;
 
-/** #7 THE LANTERNS – her princess in a rowing boat on a still lake, her dragon beside her; each soft flame lights lanterns that float up. */
-export default function Lanterns({ reduced, onOpenGift }: GiftBodyProps) {
+/** #10 THE 25 LANTERNS – she sits in a rowing boat bearing her dragon's name; her grown dragon circles above and each soft flame lights one to three lanterns that float up. Its moment: all 25 lit. */
+export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProps) {
   const [d] = useState(() => dragonStore.load());
   const [look] = useState(loadAvatar);
   const dragon = shownLook(d);
@@ -58,6 +52,9 @@ export default function Lanterns({ reduced, onOpenGift }: GiftBodyProps) {
   const all = lit >= LANTERNS.length;
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    if (all) onMoment?.();
+  }, [all, onMoment]);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
   const breathe = () => {
@@ -69,7 +66,7 @@ export default function Lanterns({ reduced, onOpenGift }: GiftBodyProps) {
       setFinale(false);
       return;
     }
-    const next = Math.min(LANTERNS.length, lit + PER_BREATH);
+    const next = lit + lightCount(LANTERNS.length - lit);
     setBreath((n) => n + 1);
     setLit(next);
     audio.swell(1.4);
@@ -85,7 +82,7 @@ export default function Lanterns({ reduced, onOpenGift }: GiftBodyProps) {
 
   return (
     <div className="gx ln">
-      <p className="gx__lead serif">{T.lead}</p>
+      <p className="gx__lead serif">{T.lead(name)}</p>
 
       <div className={`gx__stage ln-stage ${reduced ? 'is-still' : ''} ${finale ? 'is-finale' : ''}`}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={T.stage(lit, LANTERNS.length, name, finale)}>
@@ -183,10 +180,25 @@ export default function Lanterns({ reduced, onOpenGift }: GiftBodyProps) {
             ))}
           </g>
 
-          {/* the twelve lanterns: resting on the water, then lit and floating up */}
+          {/* her grown dragon, circling above the lake; each breath is a soft flame towards the water */}
+          <g className="ln-dragon">
+            <GrownDragon look={dragon} pose="fly" live={!reduced} x={-14} y={96} width={230} height={142}>
+              {breath > 0 && !all && (
+                <g key={breath} transform={`translate(${MOUTH.fly[0]} ${MOUTH.fly[1]}) rotate(42)`}>
+                  <g className="ln-flame">
+                    <path d="M0 0 C24 -4 48 -18 92 -14 C76 -6 82 0 102 3 C78 11 58 18 34 10 C20 6 10 3 0 0 Z" fill="#f2843c" opacity="0.85" />
+                    <path d="M4 0 C22 -3 42 -11 74 -8 C62 -3 66 1 82 3 C62 8 46 12 28 6 C18 4 10 2 4 0 Z" fill="#ffbf5c" />
+                    <path d="M8 0 C20 -2 34 -5 52 -4 C44 0 46 2 58 2 C44 6 32 6 20 3 C14 2 10 1 8 0 Z" fill="#fff3c4" />
+                  </g>
+                </g>
+              )}
+            </GrownDragon>
+          </g>
+
+          {/* the 25 lanterns: resting on the water, then lit and floating up */}
           {LANTERNS.map((l, i) => {
             const on = i < lit;
-            const k = i % PER_BREATH;
+            const k = Math.max(0, i - (lit - 3));
             return (
               <g
                 key={i}
@@ -227,24 +239,12 @@ export default function Lanterns({ reduced, onOpenGift }: GiftBodyProps) {
             <text className="ln-boat__name" x="256" y="466" textAnchor="middle">
               {name}
             </text>
-            {/* her dragon on the bow; the flame is a soft breath towards the lanterns */}
-            <Dragon look={dragon} live={!reduced} x={218} y={336} size={104}>
-              {breath > 0 && !all && (
-                <g key={breath} transform="translate(104 100) rotate(-38)">
-                  <g className="ln-flame">
-                    <path d="M0 0 C24 -4 48 -18 92 -14 C76 -6 82 0 102 3 C78 11 58 18 34 10 C20 6 10 3 0 0 Z" fill="#f2843c" opacity="0.85" />
-                    <path d="M4 0 C22 -3 42 -11 74 -8 C62 -3 66 1 82 3 C62 8 46 12 28 6 C18 4 10 2 4 0 Z" fill="#ffbf5c" />
-                    <path d="M8 0 C20 -2 34 -5 52 -4 C44 0 46 2 58 2 C44 6 32 6 20 3 C14 2 10 1 8 0 Z" fill="#fff3c4" />
-                  </g>
-                </g>
-              )}
-            </Dragon>
           </g>
         </svg>
       </div>
 
-      <p className="gx__note" aria-live="polite">
-        {finale ? '' : T.lit(lit, LANTERNS.length)}
+      <p className="ln-count serif" aria-live="polite">
+        {T.lit(lit, LANTERNS.length)} <span className="ln-count__word">{T.litWord}</span>
       </p>
       {finale && <p className="ln-said serif">{T.finale}</p>}
 

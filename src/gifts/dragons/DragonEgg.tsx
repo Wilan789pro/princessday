@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Sparkles } from 'lucide-react';
 import { audio } from '../../audio/AudioEngine';
 import { dragonNames as N, eggCopy as T } from '../../content/dragons';
@@ -11,10 +11,15 @@ import '../shared/shared.css';
 import './dragons.css';
 
 /** #16 THE DRAGON EGG – choose one of five eggs and warm it with gentle taps until it is ready to hatch (in #17). */
-export default function DragonEgg({ reduced, onOpenGift }: GiftBodyProps) {
+export default function DragonEgg({ reduced, onOpenGift, onMoment }: GiftBodyProps) {
   const [d, update] = useDragon();
   const [taps, setTaps] = useState(0);
   const ready = d.warmth >= WARM_READY;
+
+  // Its moment: the egg is warm enough to hatch (or already has).
+  useEffect(() => {
+    if (ready || d.hatched) onMoment?.();
+  }, [ready, d.hatched, onMoment]);
 
   const pick = (egg: EggId) => {
     update(chooseEgg(d, egg));

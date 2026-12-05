@@ -265,6 +265,7 @@ export default function Constellation({ onRelive }: { onRelive?: () => void }) {
       if (!giftById(id)) return;
       let j = jRef.current;
       const cur = giftRef.current;
+      if (cur === 'design-dragon' && id !== cur) ensureDragonNamed();
       if (cur && !giftUnlocked(j, id) && nextGift(cur) === id) j = complete(j, cur);
       if (!giftUnlocked(j, id)) return;
       setJourney(j);

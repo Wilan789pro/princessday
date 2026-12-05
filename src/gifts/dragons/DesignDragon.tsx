@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { Flame, PenLine, Shuffle, Undo2 } from 'lucide-react';
+import { Cookie, PenLine, Shuffle, Undo2 } from 'lucide-react';
 import { audio } from '../../audio/AudioEngine';
 import { designCopy as T, dragonNames as N, eggCopy } from '../../content/dragons';
 import type { GiftBodyProps } from '../registry';
@@ -27,7 +27,7 @@ const NOUN: Record<Tab, string> = { body: 'scales', belly: 'belly', wings: 'wing
 const HATCH_MS = 1900;
 
 /** #6 DESIGN YOUR DRAGON – the egg hatches, she names the dragon, then colours and shapes it. Autosaved, like the Atelier. */
-export default function DesignDragon({ reduced, onOpenGift }: GiftBodyProps) {
+export default function DesignDragon({ reduced, onOpenGift, onMoment }: GiftBodyProps) {
   const [d, update] = useDragon();
   const [tab, setTab] = useState<Tab>('body');
   const [prev, setPrev] = useState<DragonLook | null>(null);
@@ -43,6 +43,11 @@ export default function DesignDragon({ reduced, onOpenGift }: GiftBodyProps) {
   const timers = useRef<number[]>([]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  // Its moment: her dragon has a name (hers, or the default when she decides later).
+  useEffect(() => {
+    if (d.hatched && d.name.trim()) onMoment?.();
+  }, [d.hatched, d.name, onMoment]);
 
   const startHatch = () => {
     audio.init();
@@ -89,6 +94,7 @@ export default function DesignDragon({ reduced, onOpenGift }: GiftBodyProps) {
   };
 
   const later = () => {
+    if (!d.name.trim()) update({ ...d, hatched: true, egg: d.egg ?? 'amethyst', name: DEFAULT_DRAGON_NAME });
     setNaming(false);
     requestAnimationFrame(() => stageRef.current?.focus({ preventScroll: true }));
   };
@@ -249,8 +255,8 @@ export default function DesignDragon({ reduced, onOpenGift }: GiftBodyProps) {
             <PenLine size={16} aria-hidden="true" /> {T.rename}
           </button>
         )}
-        <button type="button" className="gx__link" onClick={() => onOpenGift('dracarys')}>
-          <Flame size={16} aria-hidden="true" /> {T.toLanterns}
+        <button type="button" className="gx__link" onClick={() => onOpenGift('feed-grow')}>
+          <Cookie size={16} aria-hidden="true" /> {T.toFeed(dragonName(d))}
         </button>
       </div>
     </div>

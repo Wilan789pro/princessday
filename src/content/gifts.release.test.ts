@@ -22,9 +22,9 @@ describe('release guard', () => {
 
   it.skipIf(!RELEASE)('PRISM_RELEASE=1: the personal words are real from 16 December (Mauritius) on', () => {
     if (personalIsExample && !personalBlocks(true, Date.now())) {
-      console.info('Release guard: the personal words are still the placeholders (allowed until 16 Dec 2026, 00:00 Mauritius). Add the PRISM_PERSONAL_JSON secret on 17 December.');
+      console.info('Release guard: the personal words are still the placeholders (allowed until 16 Dec 2026, 00:00 Mauritius). Add the PRISM_PERSONAL_TXT secret (letter, 25 REASONS, at least one OPEN WHEN, finale) on 17 December.');
     }
-    expect(personalBlocks(personalIsExample, Date.now()), 'The build uses the placeholder personal words – add the PRISM_PERSONAL_JSON secret').toBe(false);
+    expect(personalBlocks(personalIsExample, Date.now()), 'The build still uses placeholder personal words (letter, REASONS or OPEN WHEN) – update the PRISM_PERSONAL_TXT secret').toBe(false);
   });
 
   it('the example personal words block a release only from the deadline; real words never do', () => {

@@ -83,13 +83,13 @@ export const GIFTS: readonly Gift[] = [
   g(2, 'royal-atelier', 'kingdom', 'The Royal Atelier', 'centrepiece', 'L', 'Her gown, her crown – and a portrait to keep.'),
   g(3, 'royal-letter', 'kingdom', 'The Royal Love Letter', 'keepsake', 'S', 'A sealed letter, waiting for the royal seal to be broken.', true),
   // ⭐ II Her Heart
-  g(4, 'star-jar', 'heart', 'The Star Jar', 'keepsake', 'M', 'Twenty-five little stars, each holding one reason.', true, 'placeholder'),
-  g(5, 'open-when', 'heart', 'Open When…', 'keepsake', 'M', 'Sealed letters for every kind of day.', true, 'placeholder'),
+  g(4, 'star-jar', 'heart', 'The Star Jar', 'keepsake', 'M', 'Twenty-five little stars, each holding one reason.', true, 'ready'),
+  g(5, 'open-when', 'heart', 'Open When…', 'keepsake', 'M', 'Sealed letters for every kind of day.', true, 'ready'),
   // ⭐ III Her Dragon
   g(6, 'dragon-egg', 'dragon', 'The Dragon Egg', 'moment', 'M', 'Choose an egg, and feel it warm and wobble.'),
   g(7, 'design-dragon', 'dragon', 'Design & Name', 'centrepiece', 'L', 'The egg hatches – shape, colour and name the dragon inside.'),
-  g(8, 'feed-grow', 'dragon', 'Feed & Grow', 'centrepiece', 'L', 'Treats, cuddles, and a dragon growing up before your eyes.', false, 'placeholder'),
-  g(9, 'dragon-flight', 'dragon', 'The Flight', 'moment', 'L', 'Climb on. The whole world is waiting below.', false, 'placeholder'),
+  g(8, 'feed-grow', 'dragon', 'Feed & Grow', 'centrepiece', 'L', 'Treats, cuddles, and a dragon growing up before your eyes.', false, 'ready'),
+  g(9, 'dragon-flight', 'dragon', 'The Flight', 'moment', 'L', 'Climb on. The whole world is waiting below.', false, 'ready'),
   g(10, 'dracarys', 'dragon', 'The 25 Lanterns', 'moment', 'M', 'Over still water, your dragon lights one lantern for every year.'),
   // ⭐ IV The Lounge
   { ...g(11, 'listening-lounge', 'lounge', 'The Lounge', 'centrepiece', 'L', 'Settle onto the sofa, choose a record, and let it play.'), openTitle: '1D Lounge', openTagline: 'A girl’s first love' },

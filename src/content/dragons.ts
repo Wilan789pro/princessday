@@ -40,7 +40,7 @@ export const designCopy = {
   undo: 'Undo',
   saved: 'Saved',
   stage: (body: string, wings: string) => `Your dragon: ${body.toLowerCase()} scales, ${wings.toLowerCase()} wings`,
-  toLanterns: 'Light the lanterns together',
+  toFeed: (name: string) => `Feed ${name}`,
   nameAsk: 'What will you call your dragon?',
   nameLabel: 'Your dragon’s name',
   nameHint: (max: number) => `Up to ${max} letters – you can change it any time.`,
@@ -52,14 +52,66 @@ export const designCopy = {
 } as const;
 
 export const lanternCopy = {
-  lead: 'A still lake at night. Your dragon is ready to light the lanterns.',
+  lead: (name: string) => `A still lake at night. ${name} circles above, ready to light the lanterns.`,
   button: 'DRACARYS!',
   buttonLabel: 'Dracarys – a soft flame to light the next lanterns',
-  lit: (n: number, of: number) => `${n} of ${of} lanterns lit`,
+  lit: (n: number, of: number) => `${n} of ${of}`,
+  litWord: 'lanterns lit',
   finale: 'Every lantern is lit, and the whole sky is wishing you a happy birthday.',
   again: 'Light them again',
   defaultDragon: 'A friendly sanctuary dragon keeps you company.',
   designOwn: 'Design your own dragon',
   stage: (n: number, of: number, name: string, all: boolean) =>
-    `Night over still water: ${ROYAL_NAME} in a little rowing boat, ${name} the dragon perched beside her, ${all ? 'and hundreds of lanterns drifting up into the sky, reflected in the lake' : `${n} of ${of} lanterns lit and floating up, reflected in the lake`}`,
+    `Night over still water: ${ROYAL_NAME} in a little rowing boat named ${name}, ${name} the grown dragon circling above, ${all ? 'and hundreds of lanterns drifting up into the sky, reflected in the lake' : `${n} of ${of} lanterns lit and floating up, reflected in the lake`}`,
+} as const;
+
+/** STAR III – Feed & Grow. */
+export const treatNames = {
+  'ember-pepper': 'ember peppers',
+  starfruit: 'starfruit',
+  'moon-berries': 'moon berries',
+  'golden-fish': 'a golden fish',
+  'honey-cake': 'honey cake',
+  'diamond-candy': 'diamond candy 💎',
+} as const;
+
+export const feedCopy = {
+  lead: (name: string) => `${name} is hungry – and growing. Every treat helps.`,
+  hint: 'Drag a treat to your dragon, or tap it.',
+  tray: 'Treats',
+  give: (treat: string, name: string) => `Give ${name} ${treat}`,
+  react: {
+    'ember-pepper': (n: string) => `${n} crunches the ember peppers – and puffs a happy little smoke ring.`,
+    starfruit: (n: string) => `${n} nibbles the starfruit; tiny sparkles drift from its nose.`,
+    'moon-berries': (n: string) => `${n} gobbles the moon berries and glows softly.`,
+    'golden-fish': (n: string) => `${n} catches the golden fish in mid-air. Show-off.`,
+    'honey-cake': (n: string) => `${n} licks every last bit of honey from its claws.`,
+    'diamond-candy': (n: string) => `${n} crunches the diamond candy and sparkles all over 💎`,
+  },
+  loves: (n: string, treat: string) => `${n} LOVES ${treat}! Its favourite – a joyful spin and a shower of hearts.`,
+  pet: (n: string) => `Pet ${n}`,
+  petReact: [(n: string) => `${n} nuzzles your hand.`, (n: string) => `${n} purrs like a tiny thunderstorm.`, (n: string) => `${n} rolls over for a tummy rub.`],
+  stages: ['Hatchling', 'Young dragon', 'Grown dragon'],
+  meter: (got: number, of: number) => `Growing: ${got} of ${of} treats`,
+  meterLabel: 'Growth',
+  grown: 'Fully grown – and still loves treats.',
+  grew: (n: string) => `${n} grew!`,
+  grewLine: (stage: string) => `Now a ${stage.toLowerCase()}.`,
+  stageLabel: (n: string, stage: string) => `${n}, your ${stage.toLowerCase()}`,
+  toFlight: (n: string) => `Fly with ${n}`,
+} as const;
+
+/** STAR III – The Flight. */
+export const flightCopy = {
+  lead: (n: string) => `Climb on. ${n} is ready – the whole world is waiting below.`,
+  start: 'Take off',
+  pause: 'Pause',
+  play: 'Fly on',
+  replay: 'Fly again',
+  skip: 'Skip to landing',
+  lake: 'Home – a moonlit lake',
+  landed: (n: string) => `Home, by the moonlit lake. ${n} folds its great wings beside you.`,
+  scene: (n: string) => `${ROYAL_NAME} riding ${n} over the world, from dawn to a moonlit night`,
+  panorama: 'Scroll sideways to fly over the world.',
+  panoramaLabel: (n: string, places: string) => `A panorama of the flight with ${n}: ${places}, then home to a moonlit lake`,
 } as const;

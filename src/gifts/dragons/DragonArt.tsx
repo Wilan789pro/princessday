@@ -138,10 +138,14 @@ export interface DragonProps {
   y?: number;
   /** Crop, e.g. for thumbnails. */
   viewBox?: string;
+  /** 1 = the young stage of Feed & Grow: longer wings and tail, a neck, bigger horns, little back spikes. */
+  grow?: 0 | 1;
 }
 
 /** viewBox 0 0 200 200: the mouth is at (100, 104). */
-export function Dragon({ look, live = false, size, className, label, children, x, y, viewBox = '0 0 200 200' }: DragonProps) {
+export function Dragon({ look, live = false, size, className, label, children, x, y, viewBox = '0 0 200 200', grow = 0 }: DragonProps) {
+  const young = grow >= 1;
+  const tail = young ? 'M118 162 C164 184 204 160 194 124 C189 106 172 100 166 114' : 'M118 162 C150 176 180 162 177 136 C176 122 163 117 158 127';
   const uid = useUid();
   const c = BODY_COLOURS[look.body];
   const belly = BELLY_COLOURS[look.belly];
@@ -176,16 +180,23 @@ export function Dragon({ look, live = false, size, className, label, children, x
 
       {/* tail */}
       <g className="dr-tail">
-        <path d="M118 162 C150 176 180 162 177 136 C176 122 163 117 158 127" fill="none" stroke={c.shade} strokeWidth="19" strokeLinecap="round" />
-        <path d="M118 162 C150 176 180 162 177 136 C176 122 163 117 158 127" fill="none" stroke={c.base} strokeWidth="14" strokeLinecap="round" />
-        <path d="M158 127 C150 117 153 108 160 112 C163 104 172 108 168 116 Z" fill={c.shade} transform="rotate(-20 160 120)" />
+        <path d={tail} fill="none" stroke={c.shade} strokeWidth="19" strokeLinecap="round" />
+        <path d={tail} fill="none" stroke={c.base} strokeWidth="14" strokeLinecap="round" />
+        <path d="M158 127 C150 117 153 108 160 112 C163 104 172 108 168 116 Z" fill={c.shade} transform={young ? 'translate(8 -13) rotate(-20 160 120)' : 'rotate(-20 160 120)'} />
+        {young && (
+          <g fill={c.light} stroke={c.shade} strokeWidth="1.4" strokeLinejoin="round">
+            <path d="M148 176 l6 -10 l4 11 Z" />
+            <path d="M172 172 l9 -8 l1 12 Z" />
+            <path d="M190 154 l11 -4 l-3 11 Z" />
+          </g>
+        )}
       </g>
 
       {/* wings */}
-      <g transform="translate(78 120) scale(-1 1)">
+      <g transform={young ? 'translate(78 120) scale(-1.5 1.5)' : 'translate(78 120) scale(-1 1)'}>
         <g className="dr-wing">{wing}</g>
       </g>
-      <g transform="translate(122 120)">
+      <g transform={young ? 'translate(122 120) scale(1.5)' : 'translate(122 120)'}>
         <g className="dr-wing">{wing}</g>
       </g>
 
@@ -209,9 +220,14 @@ export function Dragon({ look, live = false, size, className, label, children, x
         </g>
       ))}
 
+      {/* the young dragon has a neck */}
+      {young && <ellipse cx="100" cy="110" rx="20" ry="18" fill={c.base} stroke={c.shade} strokeWidth="2.2" />}
       {/* head */}
       <g className="dr-head">
-        <Horns kind={look.horns} shade={c.shade} />
+      <g transform={young ? 'translate(100 112) scale(0.86) translate(-100 -122)' : undefined}>
+        <g transform={young ? 'translate(100 50) scale(1.4) translate(-100 -50)' : undefined}>
+          <Horns kind={look.horns} shade={c.shade} />
+        </g>
         {/* ear fins */}
         <path d="M60 70 L40 58 L46 74 L38 82 L60 84 Z" fill={belly} stroke={c.shade} strokeWidth="2" strokeLinejoin="round" />
         <path d="M140 70 L160 58 L154 74 L162 82 L140 84 Z" fill={belly} stroke={c.shade} strokeWidth="2" strokeLinejoin="round" />
@@ -232,6 +248,7 @@ export function Dragon({ look, live = false, size, className, label, children, x
           <Eye kind={look.eyes} shade={c.shade} live={live} />
         </g>
         {children}
+      </g>
       </g>
     </svg>
   );

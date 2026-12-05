@@ -39,7 +39,20 @@ export interface DragonState extends DragonLook {
   hatched: boolean;
   /** Her dragon's name (#19), at most NAME_MAX characters. */
   name: string;
+  /** Treats eaten in Feed & Grow (0 … GROWN_AT). */
+  treats: number;
+  /** 0 hatchling, 1 young, 2 grown – persisted so every later gift shows the grown dragon. */
+  stage: Stage;
 }
+
+export type Stage = 0 | 1 | 2;
+export const STAGE_NAMES = ['hatchling', 'young', 'grown'] as const;
+/** Treats per stage: seven to grow from hatchling to young, seven more to grown. */
+export const TREATS_PER_STAGE = 7;
+export const GROWN_AT = TREATS_PER_STAGE * 2;
+
+export const TREATS = ['ember-pepper', 'starfruit', 'moon-berries', 'golden-fish', 'honey-cake', 'diamond-candy'] as const;
+export type TreatId = (typeof TREATS)[number];
 
 export const WARM_READY = 5;
 export const NAME_MAX = 20;
@@ -83,7 +96,7 @@ export const EGG_LOOK: Record<EggId, Pick<DragonLook, 'body' | 'belly'>> = {
 };
 
 export const DEFAULT_LOOK: DragonLook = { body: 'lilac', belly: 'lavender', wings: 'classic', horns: 'nubs', eyes: 'sparkle', pattern: 'stars' };
-export const DEFAULT_DRAGON: DragonState = { ...DEFAULT_LOOK, egg: null, warmth: 0, hatched: false, name: '' };
+export const DEFAULT_DRAGON: DragonState = { ...DEFAULT_LOOK, egg: null, warmth: 0, hatched: false, name: '', treats: 0, stage: 0 };
 
 /** Names typed by her: trimmed of line breaks and control characters, at most NAME_MAX characters. */
 /** Shown while she has not chosen a name (never saved, so she can still choose). */
@@ -113,7 +126,36 @@ export function sanitizeDragon(raw: unknown): DragonState {
     eyes: oneOf(EYES, raw.eyes, d.eyes),
     pattern: oneOf(PATTERNS, raw.pattern, d.pattern),
     name: cleanName(raw.name),
+    treats: Math.round(num(raw.treats, 0, GROWN_AT, 0)),
+    stage: stageFor(Math.round(num(raw.treats, 0, GROWN_AT, 0)), num(raw.stage, 0, 2, 0)),
   };
+}
+
+/** The stage the treats have earned (a stored stage never goes backwards, never beyond what was earned + 0). */
+export function stageFor(treats: number, stored = 0): Stage {
+  const earned = treats >= GROWN_AT ? 2 : treats >= TREATS_PER_STAGE ? 1 : 0;
+  return Math.max(earned, Math.min(2, Math.round(stored))) as Stage;
+}
+
+/** Growth inside the current stage, 0 … 1 (1 once grown). */
+export function growth(d: Pick<DragonState, 'treats' | 'stage'>): number {
+  if (d.stage >= 2) return 1;
+  return Math.min(1, Math.max(0, (d.treats - d.stage * TREATS_PER_STAGE) / TREATS_PER_STAGE));
+}
+
+/** Her dragon's favourite treat: fixed by its name (or egg), so it is always the same one. */
+export function favouriteTreat(d: Pick<DragonState, 'name' | 'egg'>): TreatId {
+  const key = (d.name.trim() || d.egg || 'dragon').toLowerCase();
+  let h = 7;
+  for (const ch of key) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
+  return TREATS[h % TREATS.length];
+}
+
+/** One treat eaten: returns the new state and whether it just grew. Grown dragons keep enjoying treats. */
+export function feed(d: DragonState): { next: DragonState; grew: boolean } {
+  const treats = Math.min(GROWN_AT, d.treats + 1);
+  const stage = stageFor(treats, d.stage);
+  return { next: { ...d, hatched: true, egg: d.egg ?? 'amethyst', treats, stage }, grew: stage > d.stage };
 }
 
 export const dragonStore = createStore<DragonState>('prism:dragon:v1', sanitizeDragon, () => ({ ...DEFAULT_DRAGON }));

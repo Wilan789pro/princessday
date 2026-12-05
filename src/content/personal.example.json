@@ -3,19 +3,51 @@
   "royalLetter": {
     "title": "[Title of the Royal Letter]",
     "paragraphs": [
-      "[First paragraph of the letter – write it in PRISM_PERSONAL_JSON, never in the repository.]",
+      "[First paragraph of the letter – write it in private/messages.txt, never in the repository.]",
       "[Second paragraph. Add as many paragraphs as you like; the letter scrolls.]",
       "[Last paragraph.]"
     ],
     "signature": "[Your signature]"
   },
-  "sweetestSurprise": {
-    "message": "[The note inside the pâtisserie box.]"
-  },
-  "nextChapter": {
-    "message": "[The message beneath the glowing pin.]",
-    "placeName": ""
-  },
+  "reasons": [
+    "[Reason 1 – one line each, under === REASONS ===]",
+    "[Reason 2]",
+    "[Reason 3]",
+    "[Reason 4]",
+    "[Reason 5]",
+    "[Reason 6]",
+    "[Reason 7]",
+    "[Reason 8]",
+    "[Reason 9]",
+    "[Reason 10]",
+    "[Reason 11]",
+    "[Reason 12]",
+    "[Reason 13]",
+    "[Reason 14]",
+    "[Reason 15]",
+    "[Reason 16]",
+    "[Reason 17]",
+    "[Reason 18]",
+    "[Reason 19]",
+    "[Reason 20]",
+    "[Reason 21]",
+    "[Reason 22]",
+    "[Reason 23]",
+    "[Reason 24]",
+    "[Reason 25 – the last one]"
+  ],
+  "openWhen": [
+    { "label": "you miss me", "paragraphs": ["[Words for when you miss me.]"] },
+    { "label": "you’re feeling sad", "paragraphs": ["[Words for a heavy day.]"] },
+    { "label": "you’re feeling anxious", "paragraphs": ["[Words to calm and steady.]"] },
+    { "label": "you’re feeling happy", "paragraphs": ["[Words to celebrate with you.]"] },
+    { "label": "you can’t sleep", "paragraphs": ["[Something soft to read in bed.]"] },
+    { "label": "you need a laugh", "paragraphs": ["[Something silly.]"] },
+    { "label": "you’re doubting yourself", "paragraphs": ["[Who you are.]"] },
+    { "label": "you’ve achieved something big", "paragraphs": ["[How proud I am.]"] },
+    { "label": "we’ve had a fight", "paragraphs": ["[We are on the same side.]"] },
+    { "label": "you’re having a bad day at work", "paragraphs": ["[A pep talk.]"] }
+  ],
   "finale": {
     "message": "[The words beneath THE 25th STAR.]",
     "signature": "[Your signature]"

@@ -15,13 +15,14 @@ Resume from the first unchecked box. Ship points: after Part A + Star I, after S
 - [x] B2 Atelier hearts & diamonds: Heart & Diamond Crown, diamond tiara, hearts & diamonds print (all gowns), diamond hem, heart studs, diamond drops, heart pendant, cheek gem / beauty mark; "This is my look ✨"
 - [x] B3 letter moves to Star I; moment = opened + scrolled to the end
 - [x] SHIP 1 — QA (WebKit iPhone 17, production build): hidden names, candles 25 in 10 s, hold-to-blow, fireworks + balloons, moments + Continue, Heart reveal, reload persistence, unlock all, Lock again; no console errors. Main chunk 153.89 → 154.11 kB gzip. Placeholder gifts (Star Jar, Open When, Feed & Grow, Flight) show the frame placeholder until built.
-- [ ] C1 Star Jar (25 reasons, constellation of opened stars, moment = 5)
-- [ ] C2 Open When letters (10 emotion colours, AA), moment = one opened
-- [ ] C3 pipeline: REASONS (25 lines) + OPEN WHEN: label (1–10, empty skipped); old sections ignored; template + private/open-when-guide.md; example; release guard
-- [ ] D3 Feed & Grow (6 treats, 3 stages, ceremony); private/dragon-stages.png for review
-- [ ] D4 The Flight (8 landmarks, ~70 s, pause/replay/skip, reduced-motion panorama)
-- [ ] D5 Lanterns: exactly 25, grown dragon, 1–3 per press, "17 of 25"
-- [ ] SHIP 2
+- [x] C1 Star Jar (25 reasons, constellation of opened stars, moment = 5)
+- [x] C2 Open When letters (10 emotion colours, AA), moment = one opened
+- [x] C3 pipeline: REASONS (25 lines) + OPEN WHEN: label (1–10, empty skipped); old sections ignored; template + private/open-when-guide.md; example; release guard
+- [x] D3 Feed & Grow (6 treats, 3 stages, ceremony); private/dragon-stages.png for review
+  - Review image: `private/dragon-stages.png` (git-ignored) – hatchling, young and grown (standing and flying with her saddle) in five colourways. The grown dragon is an original side-view design in `src/gifts/dragons/GrownDragon.tsx`; it keeps her body/belly colours, wing style, horns, eyes, pattern and name.
+- [x] D4 The Flight (8 landmarks, ~70 s, pause/replay/skip, reduced-motion panorama)
+- [x] D5 Lanterns: exactly 25, grown dragon, 1–3 per press, "17 of 25"
+- [x] SHIP 2 — QA (WebKit iPhone 17, production build, 66 checks ×2): Star II (jar 5 of 25 → moment, 1–10 envelopes, one opened → moment), Star III (egg warm → moment, hatch + name, 14 treats → grown + stage persisted, flight Eiffel first / pause / skip → landed, lanterns 1–3 per breath to 25 of 25 → moment), Lounge wakes and is named, hidden names at every step, reload persistence, unlock all, Lock again; no console errors. Main chunk 154.12 kB gzip (+0.01). New lazy chunks: StarJar 2.2, OpenWhen 1.8, FeedGrow 3.1, Flight 6.2, Lanterns 3.2 kB gzip.
 - [ ] E Lounge: "The Lounge" → "1D Lounge" / "A girl’s first love"; heart + diamond charms; PRISM preset
 - [ ] F Finale: grown dragon by name, saved look, lanterns, words, "Happy 25th Birthday, ❤️💎 Princess Prism 💎❤️™", one back control
 - [ ] G final ship + report
@@ -188,19 +189,31 @@ Chunk sizes (gzip, Pages build): RoyalCake 2.31 kB · RoyalLetter 2.43 kB · Roy
 
 Write them as plain text – no JSON, no escaping; quotes, apostrophes and emojis are fine.
 
-1. Copy `private/messages.template.txt` to `private/messages.txt` (both git-ignored – never committed) and write under each heading. Delete the template's three instruction lines at the top. Blank lines start a new paragraph. `=== NEXT CHAPTER PLACE ===` is optional (leave it out for "Somewhere next"); every other section is required.
+1. Copy `private/messages.template.txt` to `private/messages.txt` (both git-ignored – never committed) and write under each heading. Delete the template's three instruction lines at the top. Blank lines start a new paragraph.
+   - **REASONS** (the Star Jar): exactly 25 lines, one reason per line (a leading "12." or "-" is fine). Any other count stops the build and says how many lines it found.
+   - **OPEN WHEN: <label>**: write as many of the ten as you like (1–10). An empty one is skipped – its envelope does not appear. A label of your own gets a neutral gold envelope. Colours and ideas: `private/open-when-guide.md`.
+   - Letter and finale sections are required. Old sections (SWEETEST SURPRISE, NEXT CHAPTER, NEXT CHAPTER PLACE) are ignored if still there.
+   - Until REASONS / OPEN WHEN are written, placeholders stand in; from 16 December the release guard blocks a deploy until they are real.
 
    ```
    === LETTER TITLE ===
    === LETTER ===
    === LETTER SIGNATURE ===
-   === SWEETEST SURPRISE ===
-   === NEXT CHAPTER ===
-   === NEXT CHAPTER PLACE ===
+   === REASONS ===
+   === OPEN WHEN: you miss me ===
+   === OPEN WHEN: you’re feeling sad ===
+   === OPEN WHEN: you’re feeling anxious ===
+   === OPEN WHEN: you’re feeling happy ===
+   === OPEN WHEN: you can’t sleep ===
+   === OPEN WHEN: you need a laugh ===
+   === OPEN WHEN: you’re doubting yourself ===
+   === OPEN WHEN: you’ve achieved something big ===
+   === OPEN WHEN: we’ve had a fight ===
+   === OPEN WHEN: you’re having a bad day at work ===
    === FINALE ===
    === FINALE SIGNATURE ===
    ```
-2. Check it locally: `npm run personal` → "Personal words: written from private/messages.txt." (or a list of missing/empty sections by name – never your words). `npm run dev` shows them in the Heart gifts and the finale.
+2. Check it locally: `npm run personal` → "Personal words: written from private/messages.txt." (or a list of missing/empty sections by name – never your words). `npm run dev` shows them in the letter, the Star Jar, the Open When letters and the finale.
 3. GitHub → the princessday repository → **Settings → Secrets and variables → Actions → New repository secret**. Name **`PRISM_PERSONAL_TXT`**; value: the whole contents of `private/messages.txt` (open it, Ctrl+A, Ctrl+C, paste). Save.
 4. **Adding a secret does not redeploy.** Open **Actions → Deploy to GitHub Pages → Run workflow** (branch `main`). If a section is missing the run fails and names it – never your words.
 5. From 16 December 00:00 (Mauritius) every deploy fails until the words are real – that is the release guard working; the live site stays on its previous version meanwhile.

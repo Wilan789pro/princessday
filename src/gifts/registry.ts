@@ -26,9 +26,13 @@ export const GIFT_BODIES: Partial<Record<string, Body>> = {
   'royal-atelier': lazy(() => import('../components/Atelier/Atelier')),
   'royal-letter': lazy(() => import('./heart/RoyalLetter')),
   // ⭐ II Her Heart
+  'star-jar': lazy(() => import('./heart/StarJar')),
+  'open-when': lazy(() => import('./heart/OpenWhen')),
   // ⭐ III Her Dragon
   'dragon-egg': lazy(() => import('./dragons/DragonEgg')),
   'design-dragon': lazy(() => import('./dragons/DesignDragon')),
+  'feed-grow': lazy(() => import('./dragons/FeedGrow')),
+  'dragon-flight': lazy(() => import('./dragons/Flight')),
   dracarys: lazy(() => import('./dragons/Lanterns')),
   // ⭐ IV The Lounge
   'listening-lounge': lazy(() => import('./lounge/ListeningLounge')),
