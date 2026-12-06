@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { audio } from '../../audio/AudioEngine';
 import { jarCopy as T } from '../../content/heart';
 import { REASONS_COUNT, personal } from '../../content/personal';
 import type { GiftBodyProps } from '../registry';
-import { PaperCard } from '../shared/PaperCard';
 import { jarStore } from './stores';
 import '../shared/shared.css';
 import './heart.css';
@@ -42,19 +40,19 @@ export const JAR_STARS = Array.from({ length: REASONS_COUNT }, (_, i) => {
 /** #4 THE STAR JAR (Star II) – 25 folded paper stars, each a reason (her words: content/personal.ts). */
 export default function StarJar({ reduced, onMoment }: GiftBodyProps) {
   const [opened, setOpened] = useState(() => jarStore.load().opened);
-  const [reading, setReading] = useState<number | null>(() => (opened ? opened - 1 : null));
-  const [fresh, setFresh] = useState(false);
-  const card = useRef<HTMLDivElement>(null);
-  const moved = useRef(false);
+  /** The reason unfolded on the overlay (index), or null. */
+  const [reading, setReading] = useState<number | null>(null);
+  /** It came straight from the jar (it floats up and unfolds; its star is not in the heart yet). */
+  const [fromJar, setFromJar] = useState(false);
+  /** The star flying to its place in the heart after the overlay closed. */
+  const [landing, setLanding] = useState<number | null>(null);
+  const jarBtn = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
 
   // Read five before (and the journey was reset since)? The moment still counts.
   useEffect(() => {
     if (opened >= JAR_MOMENT) onMoment?.();
   }, [opened, onMoment]);
-
-  useEffect(() => {
-    if (moved.current) card.current?.querySelector<HTMLElement>('.paper')?.focus({ preventScroll: false });
-  }, [reading]);
 
   const take = () => {
     if (opened >= REASONS_COUNT) return;
@@ -62,42 +60,76 @@ export default function StarJar({ reduced, onMoment }: GiftBodyProps) {
     const n = opened + 1;
     audio.chime(n % 5 === 0 ? 5 : 2);
     jarStore.save({ opened: n });
-    moved.current = true;
+    opener.current = jarBtn.current;
+    setLanding(null);
     setOpened(n);
+    setFromJar(true);
     setReading(n - 1);
-    setFresh(true);
   };
 
-  const go = (d: number) => {
-    if (reading === null) return;
-    const i = Math.max(0, Math.min(opened - 1, reading + d));
-    moved.current = true;
-    setFresh(false);
+  const reopen = (i: number, el: HTMLElement | null) => {
+    if (i >= opened) return;
+    opener.current = el;
+    setLanding(null);
+    setFromJar(false);
     setReading(i);
   };
 
+  const fold = useCallback(() => {
+    // a fresh star flies from the overlay to its place in the heart
+    if (reading !== null && fromJar) setLanding(reading);
+    setReading(null);
+    setFromJar(false);
+    const back = opener.current;
+    // the jar (or the star she tapped) gets the focus back, without moving the page
+    requestAnimationFrame(() => back?.focus({ preventScroll: true }));
+  }, [reading, fromJar]);
+
   const left = REASONS_COUNT - opened;
   const all = opened >= REASONS_COUNT;
+  /** While a fresh star is unfolded on the overlay, its place in the heart waits for it. */
+  const waiting = reading !== null && fromJar ? reading : null;
 
   return (
     <div className="gx sj">
       <p className="gx__lead serif">{T.lead}</p>
 
-      <svg className="sj-sky" viewBox="0 0 200 170" role="img" aria-label={T.skyLabel(opened)}>
+      <svg className="sj-sky" viewBox="0 0 200 170" role="group" aria-label={T.skyLabel(opened)}>
         <polyline
           className="sj-sky__line"
-          points={HEART_POINTS.slice(0, opened)
-            .concat(all ? [HEART_POINTS[0]] : [])
+          points={HEART_POINTS.slice(0, waiting ?? opened)
+            .concat(all && waiting === null ? [HEART_POINTS[0]] : [])
             .map((p) => p.join(','))
             .join(' ')}
         />
-        {HEART_POINTS.map(([x, y], i) => (
-          <path key={i} className={`sj-sky__star${i < opened ? ' is-lit' : ''}${i === reading ? ' is-reading' : ''}${i === opened - 1 && fresh && !reduced ? ' is-new' : ''}`} d={starPath(x, y, i < opened ? 5.2 : 2.2)} />
-        ))}
+        {HEART_POINTS.map(([x, y], i) => {
+          const lit = i < opened && i !== waiting;
+          const cls = `sj-sky__star${lit ? ' is-lit' : ''}${i === reading ? ' is-reading' : ''}${i === landing && !reduced ? ' is-landing' : ''}`;
+          if (!lit) return <path key={i} className={cls} d={starPath(x, y, 2.2)} aria-hidden="true" />;
+          return (
+            <g
+              key={i}
+              className="sj-sky__btn"
+              role="button"
+              tabIndex={0}
+              aria-label={T.reread(i + 1)}
+              onClick={(e) => reopen(i, e.currentTarget as unknown as HTMLElement)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  reopen(i, e.currentTarget as unknown as HTMLElement);
+                }
+              }}
+            >
+              <circle cx={x} cy={y} r="9" className="sj-sky__hit" />
+              <path className={cls} d={starPath(x, y, 5.2)} />
+            </g>
+          );
+        })}
       </svg>
 
       <div className="sj-row">
-        <button type="button" className="sj-jar" onClick={take} disabled={all} aria-label={all ? T.empty : `${T.take} – ${T.count(opened + 1, REASONS_COUNT)}`} aria-describedby="sj-hint">
+        <button ref={jarBtn} type="button" className="sj-jar" onClick={take} disabled={all} aria-label={all ? T.empty : `${T.take} – ${T.count(opened + 1, REASONS_COUNT)}`} aria-describedby="sj-hint">
           <JarArt left={left} reduced={reduced} />
         </button>
         <p className="sj-count serif" aria-live="polite">
@@ -106,27 +138,63 @@ export default function StarJar({ reduced, onMoment }: GiftBodyProps) {
       </div>
       <p className="gx__note" id="sj-hint">
         {all ? T.empty : T.takeHint}
+        {opened > 0 && (
+          <>
+            <br />
+            {T.skyHint}
+          </>
+        )}
       </p>
 
-      {reading !== null && (
-        <div className={`sj-card${fresh && !reduced ? ' sj-card--rise' : ''}`} ref={card} key={reading}>
-          <PaperCard title={T.reasonTitle(reading + 1)} labelledBy="sj-title" className="sj-paper">
-            <p>{personal.reasons[reading]}</p>
-          </PaperCard>
-          {opened > 1 && (
-            <div className="sj-nav">
-              <button type="button" className="btn btn--ghost btn--small" onClick={() => go(-1)} disabled={reading === 0} aria-label={reading > 0 ? T.reread(reading) : undefined}>
-                <ChevronLeft size={18} aria-hidden="true" />
-              </button>
-              <button type="button" className="btn btn--ghost btn--small" onClick={() => go(1)} disabled={reading >= opened - 1} aria-label={reading < opened - 1 ? T.reread(reading + 2) : undefined}>
-                <ChevronRight size={18} aria-hidden="true" />
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
       {all && <p className="sj-all serif">{T.all}</p>}
+
+      {reading !== null && <ReasonOverlay index={reading} fromJar={fromJar} reduced={reduced} onClose={fold} />}
+    </div>
+  );
+}
+
+/**
+ * The unfolded star: centred over a soft dim veil, never below the fold. The
+ * "Fold it away ✨" button, a tap outside or Escape close it (and only it).
+ */
+export function ReasonOverlay({ index, fromJar, reduced, onClose }: { index: number; fromJar: boolean; reduced: boolean; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    btn.current?.focus({ preventScroll: true });
+    // Capture phase on window: runs before the gift frame's own keys, so Escape folds only the reason.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        onClose();
+      } else if (e.key === 'Tab' && box.current) {
+        const items = [...box.current.querySelectorAll<HTMLElement>('button, [tabindex="0"]')];
+        const at = items.indexOf(document.activeElement as HTMLElement);
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        items[(at + (e.shiftKey ? -1 : 1) + items.length) % items.length]?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
+
+  const motion = reduced ? 'sj-pop--fade' : fromJar ? 'sj-pop--unfold' : 'sj-pop--rise';
+  return (
+    <div className={`sj-veil${reduced ? ' is-still' : ''}`} onClick={onClose} data-overlay="reason">
+      <div ref={box} className={`sj-pop ${motion}`} role="dialog" aria-modal="true" aria-label={T.overlayLabel(index + 1)} onClick={(e) => e.stopPropagation()}>
+        {fromJar && !reduced && <span className="sj-pop__star" aria-hidden="true" />}
+        <article className="paper sj-paper sj-pop__paper">
+          <h3 className="paper__title serif sj-pop__title">{T.reasonOf(index + 1, REASONS_COUNT)}</h3>
+          <div className="paper__body sj-pop__text" tabIndex={0}>
+            <p>{personal.reasons[index]}</p>
+          </div>
+          <button ref={btn} type="button" className="btn btn--ghost sj-pop__fold" onClick={onClose} aria-label={T.foldLabel}>
+            {T.fold}
+          </button>
+        </article>
+      </div>
     </div>
   );
 }

@@ -855,6 +855,16 @@
   animation: gift-continue-in 0.6s ease both;
 }
 
+/* the Continue button's place, kept before it appears (see GiftFrame) */
+.gift__slot {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gift__slot::after {
+  content: 'Continue ✨'; /* same width as giftCopy.continue; never in the markup */
+}
+
 .gift__continue.is-ready {
   box-shadow: 0 0 0 0 rgba(242, 198, 109, 0.6);
   animation:

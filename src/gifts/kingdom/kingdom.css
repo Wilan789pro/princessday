@@ -311,3 +311,28 @@
   display: block;
   white-space: nowrap;
 }
+
+/* the "25" topper's sparkles twinkle softly */
+.ck-glint path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ck-glint 2.4s ease-in-out infinite;
+}
+
+@keyframes ck-glint {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-glint path {
+    animation: none;
+  }
+}

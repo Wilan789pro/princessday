@@ -19,7 +19,7 @@
 import { BIRTHDAY_MS } from './dates';
 
 /** Bump on every release before the birthday ('YYYY-MM-DD' + a letter). */
-export const JOURNEY_EPOCH = '2026-12-05a';
+export const JOURNEY_EPOCH = '2026-12-06a';
 
 /**
  * Set this to JOURNEY_EPOCH in the final 17 December release (null until then).

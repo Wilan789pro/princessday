@@ -6,6 +6,7 @@ import { RoyalName } from '../../components/RoyalName/RoyalName';
 import { cakeCopy as T } from '../../content/kingdom';
 import type { GiftBodyProps } from '../registry';
 import { sparklePath } from '../../avatar/parts';
+import { CakeName, CakeSugar, CakeTopper } from './cakeDecor';
 import { createBlowDetector, listenToBreath, type MicSession } from './blow';
 import { Balloons, Confetti, Fireworks, SHOW_MS } from './Celebration';
 import { cakeStore } from './stores';
@@ -15,10 +16,10 @@ import './kingdom.css';
 type State = 'unlit' | 'lighting' | 'lit' | 'out';
 type MicState = 'idle' | 'asking' | 'calibrating' | 'listening' | 'unavailable' | 'timeout';
 
-/** 25 candles: 5 on the top tier, 8 on the middle ledge, 12 on the bottom ledge (front rims). */
+/** 25 candles: 4 on the top tier (two each side of the "25" topper), 9 on the middle ledge, 12 on the bottom ledge (front rims). */
 export const CANDLES: { x: number; y: number }[] = [
-  ...Array.from({ length: 5 }, (_, i) => ({ x: 122 + i * 19, y: 124 })),
-  ...Array.from({ length: 8 }, (_, i) => ({ x: 86 + i * 21, y: 176 })),
+  ...[121, 137, 183, 199].map((x) => ({ x, y: 124 })),
+  ...Array.from({ length: 9 }, (_, i) => ({ x: 86 + i * 18.5, y: 176 })),
   ...Array.from({ length: 12 }, (_, i) => ({ x: 50 + i * 20, y: 238 })),
 ];
 
@@ -247,8 +248,11 @@ export default function RoyalCake({ reduced, onMoment }: GiftBodyProps) {
 
   const up = () => {
     cancelAnimationFrame(raf.current);
+    // held long enough, even if no frame ran since (a busy phone): that was a full breath
+    const held = holdStart.current !== null && performance.now() - holdStart.current >= HOLD_MS;
     holdStart.current = null;
     setProgress(0);
+    if (held && state === 'lit') blowOut();
   };
 
   // Keyboard: Enter / Space blow at once (holding a key is not a fair ask).
@@ -373,7 +377,7 @@ const SPARKS = Array.from({ length: 14 }, (_, i) => {
   return { x: 160 + Math.cos(a) * (110 + (i % 3) * 18), y: 170 + Math.sin(a) * (80 + (i % 2) * 20), r: 4 + (i % 3) * 2, d: (i % 5) * 0.07 };
 });
 
-function CakeArt({ state, lit, puff, reduced }: { state: State; lit: number; puff: number; reduced: boolean }) {
+export function CakeArt({ state, lit, puff, reduced }: { state: State; lit: number; puff: number; reduced: boolean }) {
   return (
     <svg viewBox="0 58 320 272" aria-hidden="true" focusable="false">
       <defs>
@@ -402,11 +406,9 @@ function CakeArt({ state, lit, puff, reduced }: { state: State; lit: number; puf
       {/* bottom tier */}
       <path d="M40 236 L40 292 Q160 312 280 292 L280 236 Z" fill="url(#ck-rose)" />
       <ellipse cx="160" cy="236" rx="120" ry="14" fill="#fbd9e4" />
-      <path d="M40 262 Q60 276 80 262 Q100 276 120 262 Q140 276 160 262 Q180 276 200 262 Q220 276 240 262 Q260 276 280 262" fill="none" stroke="#fff6ec" strokeWidth="5" strokeLinecap="round" />
       <path d="M40 290 Q160 310 280 290" fill="none" stroke="#f2c66d" strokeWidth="4" />
-      {[60, 100, 140, 180, 220, 260].map((x) => (
-        <circle key={x} cx={x} cy="281" r="3.4" fill="#f2c66d" />
-      ))}
+      {/* ❤️💎 Princess Prism 💎❤️™ piped across the front */}
+      <CakeName />
 
       {/* middle tier */}
       <path d="M76 176 L76 228 Q160 244 244 228 L244 176 Z" fill="url(#ck-cream)" />
@@ -419,6 +421,9 @@ function CakeArt({ state, lit, puff, reduced }: { state: State; lit: number; puf
       <ellipse cx="160" cy="126" rx="48" ry="8" fill="#fbd9e4" />
       <path d="M112 150 Q124 158 136 150 Q148 158 160 150 Q172 158 184 150 Q196 158 208 150" fill="none" stroke="#fff6ec" strokeWidth="3.5" strokeLinecap="round" />
       <path d="M112 168 Q160 180 208 168" fill="none" stroke="#f2c66d" strokeWidth="3" />
+
+      <CakeSugar />
+      <CakeTopper reduced={reduced} />
 
       {/* candles */}
       {CANDLES.map((c, i) => {

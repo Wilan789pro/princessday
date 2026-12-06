@@ -7,7 +7,7 @@ import { personal } from '../../content/personal';
 import { KNOWN_VISITOR_KEYS } from '../../utils/experienceState';
 import { GIFT_BODIES, type GiftBodyProps } from '../registry';
 import OpenWhen, { EnvelopeArt, orderLetters } from './OpenWhen';
-import StarJar, { HEART_POINTS, JAR_MOMENT, JAR_STARS } from './StarJar';
+import StarJar, { HEART_POINTS, JAR_MOMENT, JAR_STARS, ReasonOverlay } from './StarJar';
 import { jarStore, openWhenStore } from './stores';
 
 const props = (id: string, reduced = false): GiftBodyProps => {
@@ -54,6 +54,33 @@ describe('Star II – Her Heart', () => {
       expect(html).not.toMatch(/NaN|undefined/);
     }
     expect(read('./StarJar.tsx')).toContain('if (opened >= JAR_MOMENT) onMoment?.();');
+  });
+
+  it('Star Jar: a reason unfolds on a centred overlay – read without scrolling the page', () => {
+    const at = (fromJar: boolean, reduced: boolean) => renderToStaticMarkup(<ReasonOverlay index={2} fromJar={fromJar} reduced={reduced} onClose={() => {}} />);
+    const html = at(true, false);
+    expect(html).toContain('Reason 3 of 25');
+    expect(html).toContain('Fold it away ✨');
+    expect(html).toMatch(/role="dialog" aria-modal="true" aria-label="Reason 3, unfolded"/);
+    expect(html).toContain(personal.reasons[2].replace(/&/g, '&amp;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;').replace(/</g, '&lt;'));
+    // from the jar: a star floats up and unfolds; from the heart: it rises; reduced motion: a fade
+    expect(html).toContain('sj-pop--unfold');
+    expect(html).toContain('sj-pop__star');
+    expect(at(false, false)).toContain('sj-pop--rise');
+    expect(at(true, true)).toContain('sj-pop--fade');
+    expect(at(true, true)).not.toContain('sj-pop__star');
+    // fixed and centred over a veil; only the reason itself may scroll, inside the card
+    const css = read('./heart.css');
+    expect(css).toMatch(/\.sj-veil \{[^}]*position: fixed;[^}]*inset: 0;[^}]*place-items: center;/);
+    expect(css).toMatch(/\.sj-pop \{[^}]*max-height: calc\(100svh/);
+    expect(css).toMatch(/\.sj-pop__text \{[^}]*overflow-y: auto;/);
+    // Escape, a tap outside and the button fold it away; the in-page card below the fold is gone
+    const src = read('./StarJar.tsx');
+    expect(src).toContain("window.addEventListener('keydown', onKey, true)");
+    expect(src).toMatch(/className=\{`sj-veil[^\n]*onClick=\{onClose\}/);
+    expect(src).not.toContain('sj-card');
+    // tapping a star already in the heart reopens it
+    expect(src).toContain('aria-label={T.reread(i + 1)}');
   });
 
   it('the jar store is tolerant: counts clamp to 0–25', () => {

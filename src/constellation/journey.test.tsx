@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { GIFTS, REALMS, giftById, giftsInRealm, realmById, type RealmId } from '../content/gifts';
+import { GIFTS, REALMS, giftById, giftCopy, giftsInRealm, realmById, type RealmId } from '../content/gifts';
 import { KNOWN_VISITOR_KEYS } from '../utils/experienceState';
 import { Sky } from '../components/Constellation/Constellation';
 import { RealmPage } from '../components/Constellation/RealmPage';
@@ -33,7 +33,7 @@ const fresh = (): Journey => sanitizeJourney(null);
 const doneThrough = (id: string): Journey => ORDER.slice(0, ORDER.indexOf(id) + 1).reduce(complete, fresh());
 
 /** Every name that must stay hidden while its star or gift is not reached. */
-const realmNames = (r: RealmId) => [realmById(r).name, realmById(r).openName].filter(Boolean) as string[];
+const realmNames = (r: RealmId) => [realmById(r).name];
 const giftNames = (r: RealmId) => giftsInRealm(r).flatMap((g) => [g.title, g.openTitle].filter(Boolean) as string[]);
 
 describe('the journey order', () => {
@@ -172,10 +172,11 @@ describe('hidden names: nothing of a star or gift that is not reached is in the 
     const dragon = page('dragon', doneThrough('dragon-egg'));
     expect(dragon).toContain('Design &amp; Name');
     for (const n of ['Feed &amp; Grow', 'The Flight', '25 Lanterns']) expect(dragon, n).not.toContain(n);
-    // The Lounge opens as 1D Lounge
+    // The Lounge page keeps its gift's 1D reveal for inside the gift
     const lounge = page('lounge', doneThrough('dracarys'));
-    expect(lounge).toContain('1D Lounge');
-    expect(lounge).toContain('A girl’s first love');
+    expect(lounge).toContain('Fairy lights, a soft sofa');
+    expect(lounge).not.toContain('1D Lounge');
+    expect(lounge).not.toContain('first love');
   });
 });
 
@@ -192,6 +193,16 @@ describe('"Continue ✨" – generous, never a trap', () => {
     const src = readFileSync(new URL('../components/Constellation/GiftFrame.tsx', import.meta.url), 'utf8');
     expect(src).toContain('onPointerDownCapture={() => setTouched(true)}');
     expect(src).toContain('const canContinue = !!onContinue && (done || touched || waited);');
+  });
+
+  it('its place is kept before it appears, so nothing moves under her first tap (360 px: it wraps to a second row)', () => {
+    const before = frame('royal-cake', false);
+    expect(before).toMatch(/<span class="btn btn--gold gift__slot" aria-hidden="true"><\/span>/);
+    expect(frame('royal-cake', true)).not.toContain('gift__slot');
+    expect(frame('the-25th-star', true)).not.toContain('gift__slot');
+    const css = readFileSync(new URL('../components/Constellation/Constellation.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.gift__slot \{[^}]*visibility: hidden;/);
+    expect(css).toContain(`content: '${giftCopy.continue}'`);
   });
 
   it('the finale has no Continue and one back control only', () => {

@@ -163,16 +163,36 @@
   fill: #ffffff;
 }
 
-.sj-sky__star.is-new {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: sj-arrive 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+/* a lit star is a button: tap it to read its reason again */
+.sj-sky__btn {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@keyframes sj-arrive {
+.sj-sky__hit {
+  fill: transparent;
+}
+
+.sj-sky__btn:focus-visible .sj-sky__hit {
+  stroke: #f2c66d;
+  stroke-width: 0.8;
+}
+
+/* after "Fold it away ✨" the fresh star flies up from the jar to its place in the heart */
+.sj-sky__star.is-landing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sj-land 0.95s cubic-bezier(0.25, 0.8, 0.3, 1.1) both;
+}
+
+@keyframes sj-land {
   from {
-    transform: scale(0.2);
-    opacity: 0;
+    transform: translate(0, 140px) scale(3.2) rotate(-120deg);
+    opacity: 0.5;
+  }
+  70% {
+    opacity: 1;
   }
 }
 
@@ -233,29 +253,12 @@
   text-align: center;
 }
 
-.sj-card {
-  width: min(100%, 460px);
-  margin: 8px auto 0;
-}
-
-.sj-card--rise {
-  animation: sj-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
+/* a card rising into place (the Star Jar overlay from a star, Open When's letter) */
 @keyframes sj-rise {
   from {
     opacity: 0;
     transform: translateY(24px) scale(0.92);
   }
-}
-
-.sj-card__kicker {
-  margin: 0 0 6px;
-  font-size: 14px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-align: center;
-  color: #e9cf95;
 }
 
 .sj-paper .paper__body p:first-child::first-letter {
@@ -267,22 +270,162 @@
   text-align: center;
 }
 
-.sj-card .paper:focus-visible,
 .ow-read .paper:focus-visible {
   outline: 2px solid #f2c66d;
   outline-offset: 4px;
 }
 
-.sj-nav {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 12px;
+/* the unfolded star: an overlay centred on screen, over a soft dim veil (fits a 360 px phone without page scroll) */
+.sj-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--safe-top, 0px) + 16px) 16px calc(var(--safe-bottom, 0px) + 16px);
+  background: radial-gradient(ellipse at 50% 45%, rgba(40, 26, 72, 0.62), rgba(6, 4, 16, 0.86));
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: sj-fade 0.35s ease both;
 }
 
-.sj-nav .btn {
-  min-width: 48px;
+.sj-pop {
+  position: relative;
+  display: flex;
+  width: min(100%, 420px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100svh - 32px - var(--safe-top, 0px) - var(--safe-bottom, 0px));
+}
+
+.sj-pop__paper {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  padding: 30px 22px 22px;
+}
+
+.sj-pop__title {
+  flex: none;
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #9a6b22;
+}
+
+/* the reason: scrolls inside the card only if it is truly long */
+.sj-pop__text {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--font-serif, serif);
+  font-size: clamp(19px, 5.4vw, 22px);
+  line-height: 1.5;
+  text-align: center;
+  outline: none;
+}
+
+.sj-pop__text p {
+  margin: 0;
+}
+
+.sj-pop__text:focus-visible {
+  box-shadow: 0 0 0 2px #f2c66d;
+  border-radius: 4px;
+}
+
+.sj-pop__fold.btn {
+  flex: none;
+  align-self: center;
   min-height: 44px;
+  margin-top: 18px;
+  padding: 0 22px;
+  color: #6b4a1e;
+  border-color: rgba(138, 100, 32, 0.5);
+  background: rgba(255, 250, 238, 0.6);
+}
+
+.sj-pop__fold.btn:focus-visible {
+  outline: 2px solid #b8892f;
+  outline-offset: 2px;
+}
+
+/* from the jar: a little star floats up, then unfolds into the card */
+.sj-pop--unfold .sj-pop__paper {
+  animation: sj-unfold 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sj-pop__star {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  background: #ffe3a1;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 10px rgba(255, 214, 130, 0.9));
+  pointer-events: none;
+  animation: sj-float 1s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+
+@keyframes sj-float {
+  from {
+    transform: translateY(38vh) scale(0.5) rotate(-90deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  42% {
+    transform: translateY(0) scale(1) rotate(20deg);
+    opacity: 1;
+  }
+  60% {
+    transform: scale(2.4) rotate(36deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes sj-unfold {
+  0%,
+  40% {
+    transform: scale(0.12, 0.06);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1, 0.08);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* a star tapped in the heart: its reason rises gently */
+.sj-pop--rise {
+  animation: sj-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* reduced motion: a plain fade */
+.sj-pop--fade {
+  animation: sj-fade 0.3s ease both;
+}
+
+@keyframes sj-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .sj-all {
@@ -377,11 +520,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sj-sky__star.is-new,
-  .sj-card--rise,
+  .sj-sky__star.is-landing,
+  .sj-pop--unfold,
+  .sj-pop--rise,
+  .sj-pop__star,
   .ow-read--rise,
   .sj-jar__star {
     animation: none;
+  }
+
+  .sj-pop {
+    animation: sj-fade 0.3s ease both;
   }
 }
 

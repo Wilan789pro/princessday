@@ -13,7 +13,12 @@ export const jarCopy = {
   take: 'Take a star',
   takeHint: 'Tap the jar to unfold the next star.',
   count: (n: number, of: number) => `${n} of ${of}`,
-  reasonTitle: (n: number) => `Reason ${n}`,
+  /** The unfolded star's heading, on the overlay. */
+  reasonOf: (n: number, of: number) => `Reason ${n} of ${of}`,
+  fold: 'Fold it away ✨',
+  foldLabel: 'Fold this reason away',
+  overlayLabel: (n: number) => `Reason ${n}, unfolded`,
+  skyHint: 'Tap a star in the heart to read its reason again.',
   jarLabel: (left: number) => (left ? `A glass jar holding ${left} folded paper ${left === 1 ? 'star' : 'stars'}` : 'An empty glass jar, every star unfolded'),
   skyLabel: (n: number) => (n ? `${n} unfolded ${n === 1 ? 'star' : 'stars'}, joined into a little constellation` : 'An empty patch of sky, waiting for stars'),
   reread: (n: number) => `Read reason ${n} again`,

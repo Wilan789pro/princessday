@@ -5,7 +5,8 @@ import { giftById, realmById } from '../../content/gifts';
 import type { GiftBodyProps } from '../registry';
 import { CALIBRATE_MS, HOLD_MS, MIN_THRESHOLD, createBlowDetector, rms } from './blow';
 import { BALLOONS, BURSTS, FIREWORK_COLOURS } from './Celebration';
-import RoyalCake, { CANDLES, LIGHT_MS, SONG_URL, candleAt } from './RoyalCake';
+import RoyalCake, { CANDLES, CakeArt, LIGHT_MS, SONG_URL, candleAt } from './RoyalCake';
+import { SCRIPT, SUGAR, TOPPER, royalScript } from './cakeDecor';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -102,6 +103,37 @@ describe('the Royal Birthday Cake', () => {
     expect(at[24]).toBeLessThan(LIGHT_MS);
     const gaps = at.slice(1).map((t, i) => t - at[i]);
     expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1);
+  });
+
+  it('decorations: a gold "25" topper clear of every candle, her name piped in script, sugar hearts and diamonds', () => {
+    /** A candle's box, flame included (x ± 5.5, from the flame tip to its foot). */
+    const box = (c: { x: number; y: number }) => ({ x0: c.x - 5.5, x1: c.x + 5.5, y0: c.y - 37, y1: c.y });
+    const hits = (a: { x0: number; x1: number; y0: number; y1: number }, b: typeof a) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+    expect(CANDLES).toHaveLength(25);
+    for (const c of CANDLES) {
+      expect(hits(box(c), TOPPER), `candle at ${c.x},${c.y}`).toBe(false);
+      // and the picks stand between candles, never through one
+      for (const p of TOPPER.picks) expect(Math.abs(p - c.x) > 6 || c.y > TOPPER.base, `pick ${p} / candle ${c.x}`).toBe(true);
+    }
+    expect(TOPPER.y0).toBeGreaterThanOrEqual(64); // inside the cake's picture (it starts at y = 58)
+    // the sugar never hides behind a candle
+    for (const p of SUGAR) for (const c of CANDLES) expect(hits({ x0: p.x - 4, x1: p.x + 4, y0: p.y - 4, y1: p.y + 4 }, { x0: c.x - 2.6, x1: c.x + 2.6, y0: c.y - 22, y1: c.y }), `sugar ${p.x},${p.y}`).toBe(false);
+    // the script: drawn strokes (no font), centred on the bottom tier, inside its width
+    const { d, dots, w } = royalScript();
+    expect(d).toMatch(/^M[0-9. -]+C/);
+    expect(dots).toHaveLength(2); // the two i's
+    const half = (w * SCRIPT.scale) / 2 + 8 + 13 + 6 + 12; // diamond, heart and the little ™ on the right
+    expect(SCRIPT.cx - half).toBeGreaterThan(40);
+    expect(SCRIPT.cx + half).toBeLessThan(280);
+    for (const state of ['unlit', 'lit', 'out'] as const) {
+      const svg = renderToStaticMarkup(<CakeArt state={state} lit={state === 'unlit' ? 0 : 25} puff={0} reduced={false} />);
+      expect(svg).toContain('data-cake="topper"');
+      expect(svg).toContain('data-cake="name"');
+      expect(svg).toContain('data-cake="sugar"');
+      expect(svg).not.toMatch(/<text|❤|💎/); // original drawn hearts and diamonds, not emoji or a font
+    }
+    // reduced motion: the topper's sparkles stay still
+    expect(renderToStaticMarkup(<CakeArt state="lit" lit={25} puff={0} reduced />)).not.toContain('ck-glint');
   });
 
   it('her song comes from public/audio via the base URL, loaded only when the cake opens', () => {

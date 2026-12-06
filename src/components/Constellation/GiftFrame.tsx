@@ -177,10 +177,15 @@ export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {}
           <button type="button" className="btn btn--ghost gift__back" onClick={onClose}>
             {giftCopy.close}
           </button>
-          {canContinue && (
+          {canContinue ? (
             <button type="button" className={`btn btn--gold gift__continue ${done ? 'is-ready' : ''}`} onClick={onContinue} aria-label={giftCopy.continueLabel}>
               {giftCopy.continue}
             </button>
+          ) : (
+            // Its place is kept from the start (invisible, same size): when it appears on her
+            // first tap nothing moves – on a 360 px phone it wraps to a second row, and the
+            // centred panel used to jump 20 px mid-tap, so that tap missed its button.
+            onContinue && <span className="btn btn--gold gift__slot" aria-hidden="true" />
           )}
         </div>
       </motion.div>

@@ -43,25 +43,38 @@ export interface Realm {
   /** The star's number in the sky, 1–5. */
   star: number;
   name: string;
-  /** One short line on the realm's page. */
+  /**
+   * One short line on the realm's page. It is visible while the gifts inside are
+   * still sealed, so it evokes the place only: never a gift's name or a hint at
+   * one (see SPOILER_WORDS and its test).
+   */
   line: string;
   /** Main colour and a soft companion (matched to theme.css). */
   colour: string;
   soft: string;
-  /** Shown once the realm is opened, if different from the star's name. */
-  openName?: string;
-  openLine?: string;
 }
 
 export const REALMS: readonly Realm[] = [
-  { id: 'kingdom', star: 1, name: 'Her Kingdom', line: 'A cake, a crown and a letter sealed for her.', colour: '#f2c66d', soft: '#fff4dc' },
-  { id: 'heart', star: 2, name: 'Her Heart', line: 'A jar of reasons, and letters for every feeling.', colour: '#f4a6c0', soft: '#fbe9dc' },
-  { id: 'dragon', star: 3, name: 'Her Dragon', line: 'An egg, a dragon of her own, a flight and lanterns.', colour: '#ff8f57', soft: '#8a5cc9' },
-  { id: 'lounge', star: 4, name: 'The Lounge', line: 'Lights low, records on, beads on the table.', colour: '#c9a8f4', soft: '#a8dfff', openName: '1D Lounge', openLine: 'A girl’s first love' },
-  { id: 'finale', star: 5, name: 'THE 25th STAR', line: 'The brightest star of all.', colour: '#fff3c4', soft: '#bfe3ff' },
+  { id: 'kingdom', star: 1, name: 'Her Kingdom', line: 'A castle on the hill, its windows lit for her.', colour: '#f2c66d', soft: '#fff4dc' },
+  { id: 'heart', star: 2, name: 'Her Heart', line: 'Something kept safe, just for her.', colour: '#f4a6c0', soft: '#fbe9dc' },
+  { id: 'dragon', star: 3, name: 'Her Dragon', line: 'Something stirs beneath the mountain.', colour: '#ff8f57', soft: '#8a5cc9' },
+  { id: 'lounge', star: 4, name: 'The Lounge', line: 'Fairy lights, a soft sofa, and the night to herself.', colour: '#c9a8f4', soft: '#a8dfff' },
+  { id: 'finale', star: 5, name: 'THE 25th STAR', line: 'The last star – and the brightest.', colour: '#fff3c4', soft: '#bfe3ff' },
 ];
 
 /** The four realms around the central star (the finale is not a realm page). */
+/**
+ * Words a realm's line (and anything shown before its gifts open) must never
+ * contain: its gifts' titles and key nouns. Checked by gifts.spoilers.test.ts.
+ */
+export const SPOILER_WORDS: Readonly<Record<RealmId, readonly string[]>> = {
+  kingdom: ['cake', 'candle', 'birthday', 'song', 'sing', 'crown', 'tiara', 'gown', 'dress', 'atelier', 'portrait', 'letter', 'seal', 'love'],
+  heart: ['jar', 'reason', 'paper', 'fold', 'letter', 'envelope', 'open when', 'feeling', 'note'],
+  dragon: ['egg', 'hatch', 'design', 'name', 'feed', 'grow', 'treat', 'flight', 'fly', 'wing', 'ride', 'lantern', 'fire', 'flame', 'dracarys', 'twenty-five', '25'],
+  lounge: ['record', 'vinyl', 'song', 'music', 'play', 'listen', 'band', '1d', 'one direction', 'first love', 'bracelet', 'bead', 'charm', 'thread', 'studio'],
+  finale: [],
+};
+
 export const OUTER_REALMS = REALMS.filter((r) => r.id !== 'finale');
 
 const g = (

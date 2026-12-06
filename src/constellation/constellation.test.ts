@@ -50,8 +50,8 @@ describe('the gift registry (the journey)', () => {
     for (const r of REALMS) expect(r.line.length, r.id).toBeLessThanOrEqual(80);
   });
 
-  it('The Lounge opens as "1D Lounge – A girl’s first love"', () => {
-    expect(realmById('lounge')).toMatchObject({ name: 'The Lounge', openName: '1D Lounge', openLine: 'A girl’s first love' });
+  it('The Lounge page stays "The Lounge"; the gift inside opens as "1D Lounge – A girl’s first love"', () => {
+    expect(realmById('lounge')).toMatchObject({ name: 'The Lounge', line: 'Fairy lights, a soft sofa, and the night to herself.' });
     expect(giftById('listening-lounge')).toMatchObject({ title: 'The Lounge', openTitle: '1D Lounge', openTagline: 'A girl’s first love' });
   });
 

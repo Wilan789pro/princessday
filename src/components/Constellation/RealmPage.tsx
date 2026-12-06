@@ -108,9 +108,9 @@ export function RealmPage({ realm, journey, reduced, covered, onOpenGift, onClos
         >
           <p className="realm__star">Star {NUMERALS[realm.star - 1]}</p>
           <h2 id="realm-title" className="realm__name serif">
-            {realm.openName ?? realm.name}
+            {realm.name}
           </h2>
-          <p className="realm__line serif">{realm.openLine ?? realm.line}</p>
+          <p className="realm__line serif">{realm.line}</p>
         </motion.div>
         <ul className="realm__cards" role="list">
           {gifts.map((g, i) => (
@@ -162,7 +162,8 @@ function RealmScene({ id }: { id: RealmId }): ReactElement {
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
           {defs('#0e1530')}
           <Sky fade={fade} />
-          <circle cx="320" cy="58" r="22" fill="#fff3c4" opacity="0.85" />
+          {/* the moon sits left, well clear of the close (X) button top right */}
+          <circle cx="84" cy="92" r="20" fill="#fff3c4" opacity="0.85" />
           {/* a castle on a hill */}
           <path d="M0 250 Q200 196 400 250 V300 H0 Z" fill="#141a3c" />
           <g fill="#1d2552" stroke="#f2c66d" strokeOpacity="0.35" strokeWidth="1">

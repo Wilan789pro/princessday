@@ -1,3 +1,21 @@
+# Task 09 – Spoiler-free subtitles, Star Jar reading, cake decorations: progress
+
+Branch `feature/polish-2` (from main b95b0f4). Ship once, at the end. `JOURNEY_EPOCH` bumped to `2026-12-06a`.
+
+- [x] 1 No spoilers in realm copy. New realm lines (content/gifts.ts):
+  - Her Kingdom: "A castle on the hill, its windows lit for her."
+  - Her Heart: "Something kept safe, just for her."
+  - Her Dragon: "Something stirs beneath the mountain."
+  - The Lounge: "Fairy lights, a soft sofa, and the night to herself."
+  - THE 25th STAR: "The last star – and the brightest."
+  - The Lounge page no longer opens as "1D Lounge – A girl’s first love" (that named the gift inside while it was sealed); the realm stays "The Lounge" and the gift keeps its "1D Lounge – A girl’s first love" title inside. `openName`/`openLine` removed from realms.
+  - `SPOILER_WORDS` per realm + `constellation/spoilers.test.tsx`: each line and the page's heading on arrival contain none of the realm's banned words or its gifts' title words; sealed cards, "Not yet…" and the star reveal line are neutral. ("star" is the sky's own word and is not banned.)
+  - The Kingdom page's moon moved to the upper left (it sat under the close X).
+- [x] 2 Star Jar: tapping the jar floats a star up that unfolds into the reason, on an overlay centred on screen over a soft dim veil: "Reason N of 25", her words, "Fold it away ✨". Escape and a tap outside close it too (capture-phase keys, so only the reason closes). On close the star flies to its place in the heart; a lit star in the heart is a button that reopens its reason. Fits iPhone 17 and 360 px (max-height 100svh, the text scrolls inside the card only if needed). Focus goes to the button and returns to the jar / star. Reduced motion: a fade. The old in-page card and its arrows are gone.
+- [x] 3 Cake decorations (gifts/kingdom/cakeDecor.tsx, original SVG): a gold glittered "25" topper on two picks on the top tier (4 candles there now, 9 on the middle ledge – still 25); "Princess Prism" piped in a hand-drawn single-stroke script (no font: same on every phone) with a drawn heart and diamond each side and a tiny piped ™; sugar hearts and diamonds on the middle and top tiers, each between two candles. Test: candles clear of the topper and picks, sugar never behind a candle, script within the tier, no emoji/text glyphs.
+- [x] 4 Ship. Typecheck, 354 tests, both builds (main chunk 154.55 kB gzip). Journey QA on iPhone 17 WebKit from a fresh profile: 101/101 (no-spoiler lines on every realm page, the moon clear of the X, the Star Jar overlay – every reason in view with no page scroll, closed by the button, Escape and a tap outside, reopened from a star in the heart – and the cake decorations). Epoch wipe passed. Star Jar overlay with a very long reason fits at 360 px and on iPhone 17 (text scrolls inside the card only). Cake screenshots: lit, blowing out, fireworks.
+  - Found and fixed on the way: at 360 px the "Continue ✨" button appearing on her first tap wrapped to a second row and the centred panel jumped 20 px mid-tap, so a tap on "Light the candles" could miss. Continue's place is now kept (invisible) from the start. Hold to blow also completes on release if held ≥ 1 s even when the phone ran no frame in between.
+
 # Task 08 – Polish from the owner's phone test: progress
 
 Branch `feature/polish` (from main 178d9cc). Ship once, at the end. New check profile: Playwright "Pixel 7" (Chromium), normal and force-dark, next to iPhone 17 (WebKit).
