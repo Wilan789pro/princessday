@@ -1,4 +1,5 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import type { ComponentType } from 'react';
+import { lazy } from '../utils/chunks';
 import type { Gift, Realm } from '../content/gifts';
 
 /** What every gift body receives from the GiftFrame. */
@@ -14,10 +15,11 @@ export interface GiftBodyProps {
   onMoment?: () => void;
 }
 
-type Body = LazyExoticComponent<ComponentType<GiftBodyProps>>;
+type Body = ComponentType<GiftBodyProps>;
 
 /**
  * Every gift's body, each its own lazy chunk – loaded only when it is opened.
+ * (`lazy` from utils/chunks: a failed chunk reloads once, else shows a gentle "Try again".)
  * A gift id missing here shows the GiftFrame's placeholder.
  */
 export const GIFT_BODIES: Partial<Record<string, Body>> = {

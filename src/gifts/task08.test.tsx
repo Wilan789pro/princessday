@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { FIRE_GAP_MS, TAKEOFF, flameArc, flightPlace, takeoffPlace } from './dragons/Flight';
+import { FIRE_GAP_MS, TAKEOFF, flightPlace, takeoffPlace } from './dragons/Flight';
 import { GrownDragon, RIDER, STAND_SEAT, riderHand } from './dragons/GrownDragon';
 import { Rider } from './dragons/Rider';
 import { DEFAULT_LOOK } from './dragons/dragon';
@@ -33,14 +33,12 @@ describe('Task 08 – the Flight', () => {
     expect(src).toMatch(/setStanceOnce\('folded'\)/);
   });
 
-  it('tap to breathe fire: an arc from the mouth to the point, at most one every 0.6 s, a one-time hint', () => {
-    const { d, len } = flameArc([300, 120], [380, 60]);
-    expect(d).toMatch(/^M300\.0 120\.0 Q[\d.]+ [\d.]+ 380\.0 60\.0$/);
-    expect(len).toBeGreaterThan(Math.hypot(80, 60));
+  it('tap to breathe fire: a flame stream from the mouth to the point, at most one every 0.6 s, a one-time hint', () => {
     expect(FIRE_GAP_MS).toBe(600);
     const src = read('./dragons/Flight.tsx');
     expect(src).toContain('nowMs - lastFire.current < FIRE_GAP_MS');
     expect(src).toContain('fireHintShown');
+    expect(src).toContain('<FlameStream key={f.id} mouth={mouthNow} targets={[f.to]}');
     expect(src).toMatch(/className="fl-warm"/); // reduced motion: a warm glow instead
   });
 

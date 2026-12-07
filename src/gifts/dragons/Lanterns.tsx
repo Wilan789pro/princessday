@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Flame, RotateCcw, Sparkles } from 'lucide-react';
 import { audio } from '../../audio/AudioEngine';
 import { loadAvatar } from '../../avatar/config';
@@ -6,6 +6,7 @@ import { PrincessAvatar } from '../../components/Avatar/PrincessAvatar';
 import { lanternCopy as T } from '../../content/dragons';
 import type { GiftBodyProps } from '../registry';
 import { dragonName, dragonStore, shownLook } from './dragon';
+import { FlameStream, mouthOf, type MouthPose, type Pt } from './FlameStream';
 import { GrownDragon, MOUTH } from './GrownDragon';
 import { Ripples } from './Ripples';
 import '../shared/shared.css';
@@ -40,6 +41,27 @@ export const SKY_LANTERNS = Array.from({ length: 180 }, (_, i) => ({
 
 const mirror = (y: number) => 2 * HORIZON - y;
 
+/**
+ * The order she lights them in: across the lake from left to right, so each breath's flame
+ * sweeps between neighbours (never jumping across the scene). LIGHT_ORDER[n] is the n-th
+ * lantern lit; RANK[i] is when lantern i is lit (it is lit once RANK[i] < lit).
+ */
+export const LIGHT_ORDER: number[] = LANTERNS.map((_, i) => i).sort((a, b) => LANTERNS[a].wx - LANTERNS[b].wx || a - b);
+export const RANK: number[] = LANTERNS.map((_, i) => LIGHT_ORDER.indexOf(i));
+/** Where her flame aims for the n-th lantern she lights: the middle of its paper, resting on the water. */
+export const lanternTarget = (n: number): Pt => {
+  const l = LANTERNS[LIGHT_ORDER[n]];
+  return [l.wx, l.wy - 2];
+};
+/** How far she may turn her head to aim (degrees: down towards the water, a little up). */
+export const AIM = { min: -30, max: 62, leadMs: 180 } as const;
+/** Her dragon in the scene (a 420 × 260 drawing at x -14, y 96, 230 wide). */
+const DRAGON = { x: -14, y: 96, k: 230 / 420 } as const;
+const deg = (a: Pt, b: Pt) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
+
+type Breath = { id: number; from: number; targets: Pt[] };
+
 /** #10 THE 25 LANTERNS – she sits in a rowing boat bearing her dragon's name; her grown dragon circles above and each soft flame lights one to three lanterns that float up. Its moment: all 25 lit. */
 export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProps) {
   const [d] = useState(() => dragonStore.load());
@@ -49,17 +71,88 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
   const [lit, setLit] = useState(0);
   const [breath, setBreath] = useState(0);
   const [finale, setFinale] = useState(false);
+  const [stream, setStream] = useState<Breath | null>(null);
   const timers = useRef<number[]>([]);
+  const busy = useRef(false);
+  const ids = useRef(0);
+  const scene = useRef<SVGSVGElement>(null);
+  const head = useRef<SVGGElement>(null);
+  const mouthG = useRef<SVGGElement>(null);
+  const aim = useRef({ deg: 0, at: 0 });
+  const settle = useRef(0);
   const all = lit >= LANTERNS.length;
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(
+    () => () => {
+      timers.current.forEach(clearTimeout);
+      cancelAnimationFrame(settle.current);
+    },
+    [],
+  );
   useEffect(() => {
     if (all) onMoment?.();
   }, [all, onMoment]);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
+  /** Her mouth right now (from the marker in her head; else where it is drawn). */
+  const mouthNow = useCallback((): MouthPose | null => {
+    const m = mouthOf(scene.current, mouthG.current);
+    if (m) return m;
+    return { at: [DRAGON.x + MOUTH.flyProud[0] * DRAGON.k, DRAGON.y + MOUTH.flyProud[1] * DRAGON.k], dir: [0.87, 0.5] };
+  }, []);
+
+  /** Turn her head (about the top of her neck) so her mouth points at the lantern, smoothly. */
+  const aimAt = useCallback((to: Pt) => {
+    const g = head.current;
+    const base = mouthOf(scene.current, g);
+    const mouth = mouthOf(scene.current, mouthG.current);
+    if (!g || !base || !mouth) return;
+    const a = aim.current;
+    const want = Math.min(AIM.max, Math.max(AIM.min, a.deg + wrap(deg(base.at, to) - deg(base.at, mouth.at))));
+    const now = performance.now();
+    const k = a.at ? 1 - Math.exp(-(now - a.at) / 70) : 0.35;
+    a.at = now;
+    a.deg += (want - a.deg) * k;
+    g.setAttribute('transform', `rotate(${a.deg.toFixed(1)})`);
+  }, []);
+
+  /** After the breath: her head back to its proud pose. */
+  const settleHead = useCallback(() => {
+    const a = aim.current;
+    a.at = 0;
+    const step = () => {
+      a.deg *= 0.86;
+      if (Math.abs(a.deg) < 0.4) a.deg = 0;
+      head.current?.setAttribute('transform', `rotate(${a.deg.toFixed(1)})`);
+      if (a.deg) settle.current = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(settle.current);
+    settle.current = requestAnimationFrame(step);
+  }, []);
+
+  const finaleLater = () =>
+    // the last lanterns rise, the scene holds, then the sky fills
+    later(() => {
+      setFinale(true);
+      audio.golden();
+    }, reduced ? 300 : 3600);
+
+  /** The flame touches a lantern: it lights now (a flash, its glow blooms) and floats up. */
+  const touched = (b: Breath, i: number) => {
+    const n = b.from + i + 1;
+    setLit((v) => Math.max(v, n));
+    audio.chime((n - 1) % 7);
+    if (n >= LANTERNS.length) finaleLater();
+  };
+  const breathGone = () => {
+    busy.current = false;
+    setStream(null);
+    settleHead();
+  };
+
   const breathe = () => {
     audio.init();
+    if (busy.current) return; // one breath at a time
     if (all) {
       timers.current.forEach(clearTimeout);
       timers.current = [];
@@ -68,17 +161,19 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
       return;
     }
     const next = lit + lightCount(LANTERNS.length - lit);
+    audio.swell(1.4);
+    if (!reduced) {
+      // her head turns to the next unlit lantern(s), then the flame sweeps across them, lighting each as it touches
+      busy.current = true;
+      cancelAnimationFrame(settle.current);
+      setStream({ id: ++ids.current, from: lit, targets: Array.from({ length: next - lit }, (_, k) => lanternTarget(lit + k)) });
+      return;
+    }
+    // reduced motion: a still warm glow at her mouth, and they are lit at once
     setBreath((n) => n + 1);
     setLit(next);
-    audio.swell(1.4);
-    for (let i = lit; i < next; i++) later(() => audio.chime(i % 7), (reduced ? 0 : 700) + (i - lit) * 320);
-    if (next >= LANTERNS.length) {
-      // the last lanterns rise, the scene holds, then the sky fills
-      later(() => {
-        setFinale(true);
-        audio.golden();
-      }, reduced ? 300 : 4200);
-    }
+    for (let i = lit; i < next; i++) later(() => audio.chime(i % 7), (i - lit) * 320);
+    if (next >= LANTERNS.length) finaleLater();
   };
 
   return (
@@ -86,7 +181,7 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
       <p className="gx__lead serif">{T.lead(name)}</p>
 
       <div className={`gx__stage ln-stage ${reduced ? 'is-still' : ''} ${finale ? 'is-finale' : ''}`}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={T.stage(lit, LANTERNS.length, name, finale)}>
+        <svg ref={scene} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={T.stage(lit, LANTERNS.length, name, finale)}>
           <defs>
             <linearGradient id="ln-sky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#050c22" />
@@ -106,6 +201,18 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
             <radialGradient id="ln-halo">
               <stop offset="0" stopColor="#ffcf7a" stopOpacity="0.5" />
               <stop offset="1" stopColor="#ffcf7a" stopOpacity="0" />
+            </radialGradient>
+            {/* unlit: soft cream paper, a little shade at the edges */}
+            <radialGradient id="ln-paper-off" cx="0.45" cy="0.4" r="0.75">
+              <stop offset="0" stopColor="#fffaf0" />
+              <stop offset="0.6" stopColor="#f3e7cc" />
+              <stop offset="1" stopColor="#d9c39c" />
+            </radialGradient>
+            {/* the moment the flame touches: a white-gold flash */}
+            <radialGradient id="ln-flash">
+              <stop offset="0" stopColor="#fffbe8" />
+              <stop offset="0.4" stopColor="#ffe08a" stopOpacity="0.85" />
+              <stop offset="1" stopColor="#ffb347" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="ln-warm" cx="0.5" cy="0.7" r="0.7">
               <stop offset="0" stopColor="#ffb85a" stopOpacity="0.22" />
@@ -161,7 +268,7 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
             <Ripples at={[300, HORIZON + 14]} spread={0.8} />
             {/* reflections of the lit lanterns (mirrored about the shore line, stretched by the water) */}
             {LANTERNS.map((l, i) => {
-              const on = i < lit;
+              const on = RANK[i] < lit;
               const y = on ? mirror(l.y) : l.wy + 10;
               return (
                 <g key={i} className={`ln-refl ${on ? 'is-lit' : ''}`} style={{ ['--x' as string]: `${l.x}px`, transform: `translate(${on ? l.x : l.wx}px, ${y}px)` } as CSSProperties}>
@@ -178,17 +285,20 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
 
           {/* the 25 lanterns: resting on the water, then lit and floating up */}
           {LANTERNS.map((l, i) => {
-            const on = i < lit;
-            const k = Math.max(0, i - (lit - 3));
+            const on = RANK[i] < lit;
+            const k = Math.max(0, RANK[i] - (lit - 3));
+            // lit by her flame: it floats up just after the flash (reduced motion: one after another)
+            const d = reduced ? `${0.7 + k * 0.32}s` : '0.3s';
             return (
               <g
                 key={i}
                 className={`ln-lantern ${on ? 'is-lit' : ''}`}
-                style={{ transform: `translate(${on ? l.x : l.wx}px, ${on ? l.y : l.wy}px)`, opacity: on ? Math.round((0.5 + (l.y / HORIZON) * 0.5) * 100) / 100 : 1, ['--d' as string]: `${0.7 + k * 0.32}s`, ['--i' as string]: i } as CSSProperties}
+                style={{ transform: `translate(${on ? l.x : l.wx}px, ${on ? l.y : l.wy}px)`, opacity: on ? Math.round((0.5 + (l.y / HORIZON) * 0.5) * 100) / 100 : 1, ['--d' as string]: d, ['--i' as string]: i } as CSSProperties}
               >
                 <g className="ln-lantern__bob">
                   <g transform={`scale(${on ? l.s : l.s * 0.7})`}>
                     <circle className="ln-lantern__halo" r="30" fill="url(#ln-halo)" />
+                    <circle className="ln-lantern__flash" r="22" fill="url(#ln-flash)" />
                     <path d="M-10 -13 Q0 -18 10 -13 L13 9 Q0 14 -13 9 Z" className="ln-lantern__paper" />
                     <path d="M-10 -13 Q0 -18 10 -13 M-5 -15 L-6 11 M5 -15 L6 11" fill="none" stroke="#5a3b1c" strokeOpacity="0.4" strokeWidth="1" />
                     <rect x="-6" y="10" width="12" height="3" rx="1" fill="#5a3b1c" opacity="0.7" />
@@ -201,8 +311,8 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
 
           {/* her grown dragon, always in front of the lanterns (they rise behind it); no saddle – she is in her boat */}
           <g className="ln-dragon">
-            <GrownDragon look={dragon} pose="fly" proud saddle={false} live={!reduced} x={-14} y={96} width={230} height={142}>
-              {breath > 0 && !all && (
+            <GrownDragon look={dragon} pose="fly" proud saddle={false} live={!reduced} x={DRAGON.x} y={DRAGON.y} width={230} height={142} headRef={head} mouthRef={mouthG}>
+              {reduced && breath > 0 && !all && (
                 <g key={breath} transform={`translate(${MOUTH.flyProud[0]} ${MOUTH.flyProud[1]}) rotate(30)`}>
                   <g className="ln-flame">
                     <path d="M0 0 C24 -4 48 -18 92 -14 C76 -6 82 0 102 3 C78 11 58 18 34 10 C20 6 10 3 0 0 Z" fill="#f2843c" opacity="0.85" />
@@ -213,6 +323,20 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
               )}
             </GrownDragon>
           </g>
+
+          {/* her flame: from her mouth across the next lanterns (in front of her dragon, behind her boat) */}
+          {stream && (
+            <FlameStream
+              key={stream.id}
+              mouth={mouthNow}
+              targets={stream.targets}
+              size={11}
+              lead={AIM.leadMs}
+              onAim={aimAt}
+              onTouch={(i) => touched(stream, i)}
+              onDone={breathGone}
+            />
+          )}
 
           {/* her boat: her princess sits inside, her dragon perched on the bow */}
           <g className="ln-boat">

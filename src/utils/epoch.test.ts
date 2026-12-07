@@ -27,7 +27,7 @@ const WIPED = [
   'prism:dreams:v1', 'prism:journal:v1', 'prism:mixtape:v1', 'prism:capsule:v1',
 ];
 /** … and exactly what it keeps. */
-const KEPT = ['prism:sound', 'prism:reached25', 'prism:star-entrance:v1', 'prism:bouquet', 'prism:star-wish', 'prism:garden-secrets', 'prism:owner-key:v1', 'prism:epoch'];
+const KEPT = ['prism:sound', 'prism:reached25', 'prism:star-entrance:v1', 'prism:bouquet', 'prism:star-wish', 'prism:garden-secrets', 'prism:owner-key:v1', 'prism:chunk-reload', 'prism:resume', 'prism:epoch'];
 
 const everything = () => Object.fromEntries([...WIPED, ...KEPT.filter((k) => k !== EPOCH_KEY)].map((k) => [k, '"x"']));
 

@@ -23,6 +23,7 @@ import {
 } from '../../constellation/journey';
 import { DEFAULT_DRAGON_NAME, dragonStore, hatch } from '../../gifts/dragons/dragon';
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
+import { noteWhere, resumeTarget } from '../../utils/chunks';
 import { RoyalName } from '../RoyalName/RoyalName';
 import { GiftFrame } from './GiftFrame';
 import { RealmPage } from './RealmPage';
@@ -238,6 +239,32 @@ export default function Constellation({ onRelive }: { onRelive?: () => void }) {
     markVisited(id);
     push('gift');
   };
+
+  // Back from an automatic reload (a chunk from an older deploy): reopen where she was – only what is open to her.
+  useEffect(() => {
+    const t = resumeTarget();
+    if (!t) return;
+    const j = jRef.current;
+    const realm = REALMS.find((r) => r.id === t.realm);
+    if (realm && realm.id !== 'finale' && realmUnlocked(j, realm.id)) {
+      setRealmId(realm.id);
+      push('realm');
+      const g = t.gift ? giftById(t.gift) : undefined;
+      if (g && g.realm === realm.id && giftUnlocked(j, g.id)) {
+        setGiftId(g.id);
+        push('gift');
+      }
+    } else if (t.gift === FINALE_ID && realmUnlocked(j, 'finale')) {
+      setGiftId(FINALE_ID);
+      push('gift');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Where she is, in case a chunk from an older deploy makes the page reload itself.
+  useEffect(() => {
+    noteWhere({ stage: 'constellation', realm: realmId, gift: giftId });
+  }, [realmId, giftId]);
 
   /** Close every layer at once (one history step back per layer). */
   const closeAll = useCallback(() => {

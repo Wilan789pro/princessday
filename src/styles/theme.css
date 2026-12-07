@@ -415,3 +415,41 @@ img {
   /* small and quiet, but still AA (≈ 6:1 on the night navy) */
   color: #8ea3bf;
 }
+
+/* ------------------------------------------------------------ a part of the sky that could not load (utils/chunks.tsx) */
+.chunk-fallback {
+  min-height: 60vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-3, 12px);
+  padding: var(--sp-6, 32px) var(--page-x, 20px);
+  text-align: center;
+}
+
+.chunk-fallback--compact {
+  min-height: 260px;
+}
+
+.chunk-fallback__title {
+  margin: 0;
+  font-size: clamp(24px, 6.5vw, 32px);
+  color: #fff3c4;
+}
+
+.chunk-fallback__note {
+  margin: 0;
+  max-width: 30ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--c-ice, #cfe3ff);
+  opacity: 0.85;
+}
+
+.chunk-fallback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3, 12px);
+  margin-top: var(--sp-3, 12px);
+}

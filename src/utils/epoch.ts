@@ -19,7 +19,7 @@
 import { BIRTHDAY_MS } from './dates';
 
 /** Bump on every release before the birthday ('YYYY-MM-DD' + a letter). */
-export const JOURNEY_EPOCH = '2026-12-06a';
+export const JOURNEY_EPOCH = '2026-12-07a';
 
 /**
  * Set this to JOURNEY_EPOCH in the final 17 December release (null until then).
@@ -64,6 +64,8 @@ export const KEPT_KEYS = [
   'prism:star-wish',
   'prism:garden-secrets',
   'prism:owner-key:v1',
+  'prism:chunk-reload',
+  'prism:resume',
   EPOCH_KEY,
 ] as const;
 

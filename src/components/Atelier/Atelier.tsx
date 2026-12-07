@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Frame, RotateCcw, Shuffle, Undo2 } from 'lucide-react';
-import { Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import { Suspense, useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { EARRINGS } from '../../avatar/accessories/earrings';
 import { NECKLACES } from '../../avatar/accessories/necklaces';
 import {
@@ -53,6 +53,7 @@ import {
   SunglassesThumb,
 } from './Thumbs';
 import type { GiftBodyProps } from '../../gifts/registry';
+import { ChunkBoundary, lazy } from '../../utils/chunks';
 import './Atelier.css';
 
 /** "Save portrait": its own lazy chunk, loaded only when she opens it. */
@@ -489,15 +490,17 @@ export default function Atelier({ onMoment }: Partial<Pick<GiftBodyProps, 'onMom
         <p className="atl__kept">{T.kept}</p>
 
         {portrait ? (
-          <Suspense fallback={<p className="atl__kept">{T.loadingPortrait}</p>}>
-            <PortraitPanel
-              look={look}
-              onClose={() => {
-                setPortrait(false);
-                requestAnimationFrame(() => portraitBtn.current?.focus());
-              }}
-            />
-          </Suspense>
+          <ChunkBoundary compact>
+            <Suspense fallback={<p className="atl__kept">{T.loadingPortrait}</p>}>
+              <PortraitPanel
+                look={look}
+                onClose={() => {
+                  setPortrait(false);
+                  requestAnimationFrame(() => portraitBtn.current?.focus());
+                }}
+              />
+            </Suspense>
+          </ChunkBoundary>
         ) : (
           <div className="atl__portrait">
             <button ref={portraitBtn} type="button" className="btn btn--ghost atl__portrait-btn" onClick={() => setPortrait(true)}>

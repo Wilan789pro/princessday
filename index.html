@@ -17,6 +17,27 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // A page kept from before a deploy can point at files that no longer exist (the app
+      // cannot even start). Reload once to fetch the new page – guarded exactly like
+      // utils/chunks.tsx (prism:chunk-reload, at most once in 10 minutes), so it can never loop.
+      window.addEventListener(
+        'error',
+        function (e) {
+          if (window.__prismBooted) return; // the app is running: utils/chunks.tsx handles it (and keeps her place)
+          var t = e.target;
+          var url = t && (t.src || t.href);
+          if (!url || !/\/assets\//.test(url) || !/^(SCRIPT|LINK)$/.test(t.tagName)) return;
+          try {
+            var last = Number(sessionStorage.getItem('prism:chunk-reload'));
+            if (last && Date.now() - last < 600000) return;
+            sessionStorage.setItem('prism:chunk-reload', String(Date.now()));
+            location.reload();
+          } catch (_) {}
+        },
+        true,
+      );
+    </script>
     <noscript>This experience needs JavaScript enabled.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

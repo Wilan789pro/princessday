@@ -17,6 +17,8 @@ export const PRISM_KEY_PREFIX = 'prism:';
 /** Inventory of every persisted visitor key (kept in sync by a test that scans the source). */
 export const KNOWN_VISITOR_KEYS = {
   'prism:sound': 'sound on/off preference',
+  'prism:chunk-reload': 'when this tab last reloaded itself to fetch the parts of a newer release (at most once in 10 minutes; session only)',
+  'prism:resume': 'where she was in the stars just before that automatic reload (session only, read once)',
   'prism:epoch': 'the release marker this browser last saw (a newer release wipes post-birthday data before the birthday; see JOURNEY_EPOCH)',
   'prism:reached25': 'has reached THE 25th STAR (enables "Skip to THE 25th STAR")',
   'prism:bouquet': 'the bouquet she created in the Garden',

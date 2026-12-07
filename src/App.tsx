@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, type MotionProps } from 'framer-motion';
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { audio } from './audio/AudioEngine';
 import { useSound } from './audio/SoundContext';
 import { Arrival } from './components/Arrival/Arrival';
@@ -21,6 +21,7 @@ import { chooseEntrance } from './utils/cinematic';
 import { wantsReset } from './utils/experienceState';
 import { REACHED_KEY, currentLanding, markConstellationSeen } from './utils/landing';
 import { avatarPreviewRequested } from './utils/devPreview';
+import { ChunkBoundary, lazy, noteStage, setResumeTarget, takeResume } from './utils/chunks';
 
 /** THE CONSTELLATION OF 25: its own chunk, downloaded only from 18 December. */
 const Constellation = lazy(() => import('./components/Constellation/Constellation'));
@@ -40,6 +41,13 @@ type Stage = (typeof STAGES)[number];
  * `?stage=` is a development shortcut only, and can never open the Constellation early.
  */
 function initialStage(): Stage {
+  // Back from an automatic reload (a chunk from an older deploy): straight back to the stars –
+  // only if they are open to her, exactly as before.
+  const resume = takeResume();
+  if (resume && constellationOpen(now(), ownerKeyActive())) {
+    setResumeTarget(resume);
+    return 'constellation';
+  }
   if (TEST_CLOCK_ENABLED) {
     const s = new URLSearchParams(window.location.search).get('stage');
     if (s === 'constellation') return constellationOpen(now(), ownerKeyActive()) ? 'constellation' : 'intro';
@@ -107,6 +115,7 @@ export default function App() {
         /* ignore */
       }
     }
+    noteStage(stage === 'constellation');
     // Only the real birthday remembers the Constellation – never the owner key before it.
     if (stage === 'constellation' && constellationUnlocked(now())) markConstellationSeen();
   }, [stage]);
@@ -214,15 +223,17 @@ export default function App() {
               <Project25 onGold={setGold} entrance={starEntrance} onSettled={() => setStarsDimmed(false)} onOpened={enterConstellation} onOwnerKey={() => setOwner(true)} />
             )}
             {stage === 'constellation' && constellationOpen(now(), ownerKeyActive()) && (
-              <Suspense
-                fallback={
-                  <p className="scene-loading mono" role="status">
-                    The stars are gathering…
-                  </p>
-                }
-              >
-                <Constellation onRelive={relive} />
-              </Suspense>
+              <ChunkBoundary>
+                <Suspense
+                  fallback={
+                    <p className="scene-loading mono" role="status">
+                      The stars are gathering…
+                    </p>
+                  }
+                >
+                  <Constellation onRelive={relive} />
+                </Suspense>
+              </ChunkBoundary>
             )}
           </motion.div>
         </AnimatePresence>

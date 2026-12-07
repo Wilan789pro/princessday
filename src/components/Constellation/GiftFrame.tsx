@@ -5,6 +5,7 @@ import { giftCopy, type Gift, type Realm, type RealmId } from '../../content/gif
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
 import { GIFT_BODIES } from '../../gifts/registry';
 import { pauseSky } from '../../utils/skyPause';
+import { ChunkBoundary } from '../../utils/chunks';
 import { Glow } from '../Glow';
 
 
@@ -91,6 +92,7 @@ export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {}
   // Every built gift is its own lazy chunk (gifts/registry.ts).
   const Body = GIFT_BODIES[gift.id];
   const body = Body ? (
+    <ChunkBoundary compact>
     <Suspense
       fallback={
         <div className="gift__placeholder gift__placeholder--workshop">
@@ -100,6 +102,7 @@ export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {}
     >
       <Body gift={gift} realm={realm} reduced={reduced} onOpenGift={onOpenGift} onClose={onClose} onMoment={onMoment} />
     </Suspense>
+    </ChunkBoundary>
   ) : gift.needsPersonalContent ? (
     <div className="gift__placeholder gift__placeholder--personal">
       <Feather size={34} aria-hidden="true" className="gift__ph-icon" />

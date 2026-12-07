@@ -1,4 +1,5 @@
-import { Suspense, lazy, useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
+import { lazy } from '../../utils/chunks';
 import { CROWN_IDS, DEFAULT_AVATAR, EARRING_IDS, OUTFIT_IDS, GEM_IDS, GOWN_COLOUR_IDS, LINER_IDS, LIP_IDS, NECKLACE_IDS, SHADOW_IDS, loadAvatar, saveAvatar, type AvatarAnimation, type AvatarConfig, type CrownId, type GemId, type GownColourId, type OutfitId } from '../../avatar/config';
 import { GEMS, GOWN_COLOURS } from '../../avatar/palette';
 import { CROWNS } from '../../avatar/crowns';

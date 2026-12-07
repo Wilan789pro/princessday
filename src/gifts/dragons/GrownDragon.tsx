@@ -1,4 +1,4 @@
-import { useId, type ReactElement, type ReactNode } from 'react';
+import { useId, type ReactElement, type ReactNode, type Ref } from 'react';
 import { sparklePath } from '../../avatar/parts';
 import { contrast, paletteOf, type DragonPalette, type Tones } from './colour';
 import type { DragonLook, EyeId, HornId, PatternId } from './dragon';
@@ -319,11 +319,10 @@ function ClassicWing({ sk, p, far, gid }: { sk: Skeleton; p: DragonPalette; far:
   );
 }
 
-/** The wing's arm: a slim, tapering bone (shoulder → elbow → wrist) with a joint bump at the elbow. */
-function ArmBone({ sk, p, far }: { sk: Skeleton; p: DragonPalette; far: boolean }): ReactElement {
+/** The arm's two bones (shoulder → elbow → wrist), each with a gentle bow so it reads as an arm, not a plank. */
+function armSegs(sk: Skeleton): { segs: Seg[]; a1: Pt; a2: Pt } {
   const { e, w } = sk;
   const O: Pt = [0, 0];
-  // a gentle bow on each bone, so it reads as an arm, not a plank
   const bow = (a: Pt, b: Pt, k: number): [Pt, Pt] => {
     const n: Pt = [-(b[1] - a[1]) * k, (b[0] - a[0]) * k];
     const c1 = lerp(a, b, 0.33);
@@ -332,10 +331,21 @@ function ArmBone({ sk, p, far }: { sk: Skeleton; p: DragonPalette; far: boolean 
   };
   const [a1, a2] = bow(O, e, 0.06);
   const [b1, b2] = bow(e, w, -0.05);
-  const segs: Seg[] = [
-    [O, a1, a2, e],
-    [e, b1, b2, w],
-  ];
+  return {
+    segs: [
+      [O, a1, a2, e],
+      [e, b1, b2, w],
+    ],
+    a1,
+    a2,
+  };
+}
+
+/** The membrane wing's arm: a slim, tapering bone (shoulder → elbow → wrist) with a joint bump at the elbow. */
+function ArmBone({ sk, p, far }: { sk: Skeleton; p: DragonPalette; far: boolean }): ReactElement {
+  const { e, w } = sk;
+  const O: Pt = [0, 0];
+  const { segs, a1, a2 } = armSegs(sk);
   const width: Width = (t) => (t < 0.5 ? 10.5 - t * 2 * 3.5 : 7 - (t - 0.5) * 2 * 2.8);
   const bone = far ? p.body.deep : p.body.base;
   return (
@@ -381,7 +391,8 @@ function trailing(sk: Skeleton, k: number): [number, number] {
 function FeatheredWing({ sk, p, far }: { sk: Skeleton; p: DragonPalette; far: boolean }): ReactElement {
   const { e, w, tips } = sk;
   const m = p.membrane;
-  const line = m.shade;
+  // the far wing is one soft, darker silhouette: no outlines between its feathers (they would stack into rungs)
+  const line = far ? m.deep : m.shade;
   const along = (k: number): [number, number] => (k < 0.5 ? lerp([0, 0], e, k * 2) : lerp(e, w, (k - 0.5) * 2));
   // row 1 – five long primaries from the hand to the wingtip
   const primaries = Array.from({ length: 4 }, (_, i) => {
@@ -397,26 +408,29 @@ function FeatheredWing({ sk, p, far }: { sk: Skeleton; p: DragonPalette; far: bo
     const target = trailing(sk, k);
     return { at, a: angle(at, target), L: dist(at, target) + 8, w: 28 };
   });
-  // row 3 – one row of soft coverts that hides the arm bone
-  const coverts = Array.from({ length: 5 }, (_, i) => {
-    const k = (i + 0.5) / 5;
-    const at = along(1 - k * 0.94);
+  // row 3 – a row of soft, overlapping coverts all along the arm (it is feathered right to the shoulder)
+  const coverts = Array.from({ length: 7 }, (_, i) => {
+    const k = (i + 0.5) / 7;
+    const at = along(1 - k * 0.96);
     const target = trailing(sk, Math.min(1, k * 1.05));
-    return { at, a: angle(at, target), L: dist(at, target) * 0.36, w: 26 };
+    return { at, a: angle(at, target), L: Math.max(22, dist(at, target) * 0.4), w: 24 };
   });
   const fills = far ? [m.deep, m.deep, p.body.deep] : [m.deep, m.base, p.body.light];
+  // behind the far wing's feathers: a soft backing, so no sky shows through between them
+  const backing = far ? `M0 0 L${pt(e)} L${pt(w)} ${[tips[0], tips[1], tips[2], tips[3], sk.root].map((t) => `L${pt(lerp(w, t, 0.86))}`).join(' ')} Z` : null;
   return (
     <g>
+      {backing && <path d={backing} fill={m.deep} stroke={m.deep} strokeWidth="6" strokeLinejoin="round" />}
       {primaries.reverse().map((f, i) => (
         <Feather key={`p${i}`} {...f} fill={fills[0]} line={line} />
       ))}
       {secondaries.map((f, i) => (
         <Feather key={`s${i}`} {...f} fill={fills[1]} line={line} />
       ))}
-      <ArmBone sk={sk} p={p} far={far} />
-      {coverts.map((f, i) => (
-        <Feather key={`c${i}`} {...f} fill={fills[2]} line={line} />
-      ))}
+      {/* the far wing shows no coverts (behind the body they would stack into stripes) */}
+      {!far && coverts.map((f, i) => <Feather key={`c${i}`} {...f} fill={fills[2]} line={line} />)}
+      {/* the arm, fully feathered: one slim, smooth leading edge over the feather bases (no bone, no joints) */}
+      <path className="gd-wing-edge" d={tube(armSegs(sk).segs, (t) => 7.5 - t * 4.5)} fill={fills[2]} stroke={line} strokeWidth="1.4" strokeLinejoin="round" />
     </g>
   );
 }
@@ -638,9 +652,13 @@ export interface GrownDragonProps {
   height?: number | string;
   x?: number;
   y?: number;
+  /** A group round the head that turns about the top of the neck (a scene can aim her head with its transform). */
+  headRef?: Ref<SVGGElement>;
+  /** An empty group exactly at the mouth, its x axis along the snout (where a flame leaves, followed every frame). */
+  mouthRef?: Ref<SVGGElement>;
 }
 
-export function GrownDragon({ look, pose = 'stand', proud = false, wings, saddle, live = false, className, label, children, width, height, x, y }: GrownDragonProps) {
+export function GrownDragon({ look, pose = 'stand', proud = false, wings, saddle, live = false, className, label, children, width, height, x, y, headRef, mouthRef }: GrownDragonProps) {
   const uid = useUid();
   const p = paletteOf(look);
   const fly = pose === 'fly';
@@ -771,9 +789,14 @@ export function GrownDragon({ look, pose = 'stand', proud = false, wings, saddle
         <path d={neckBelly.plates} stroke={p.belly.shade} strokeWidth="1.2" opacity="0.5" strokeLinecap="round" />
 
         {/* her head */}
-        <g transform={`translate(${pt(head.at)}) rotate(${head.r}) scale(${head.k}) translate(-4 -10)`}>
-          <g className="gd-head">
-            <Head look={look} p={p} uid={uid} live={live} />
+        <g transform={`translate(${pt(head.at)})`}>
+          <g ref={headRef}>
+            <g transform={`rotate(${head.r}) scale(${head.k}) translate(-4 -10)`}>
+              <g className="gd-head">
+                <Head look={look} p={p} uid={uid} live={live} />
+                {mouthRef && <g ref={mouthRef} className="gd-mouth" transform={`translate(${MOUTH_LOCAL[0]} ${MOUTH_LOCAL[1]})`} />}
+              </g>
+            </g>
           </g>
         </g>
 

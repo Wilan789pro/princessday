@@ -4,6 +4,7 @@ import { audio } from '../../audio/AudioEngine';
 import { loadAvatar, type AvatarConfig } from '../../avatar/config';
 import { flightCopy as T } from '../../content/dragons';
 import type { GiftBodyProps } from '../registry';
+import { FlameStream, mouthOf, type MouthPose } from './FlameStream';
 import { GrownDragon, MOUTH, STAND_SEAT } from './GrownDragon';
 import { Rider } from './Rider';
 import { LANDMARKS } from './landmarks';
@@ -209,42 +210,12 @@ const sparkle = (x: number, y: number, r: number) => `M${x} ${y - r} L${x + r * 
 
 /* ------------------------------------------------------------ tap to breathe fire */
 
-type Flame = { id: number; d: string; len: number; to: [number, number] };
+type Flame = { id: number; to: [number, number] };
 /** At most one flame every this many ms. */
 export const FIRE_GAP_MS = 600;
+/** Half-width of her flame at its head (scene units). */
+export const FIRE_SIZE = 13;
 let fireHintShown = false;
-
-/** A playful arc from the mouth to the tapped point (bulging upwards). */
-export function flameArc(from: readonly [number, number], to: readonly [number, number]): { d: string; len: number } {
-  const c: [number, number] = [(from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 30 - Math.abs(to[0] - from[0]) * 0.12];
-  let len = 0;
-  let prev = from;
-  for (let i = 1; i <= 16; i++) {
-    const t = i / 16;
-    const u = 1 - t;
-    const q: [number, number] = [u * u * from[0] + 2 * u * t * c[0] + t * t * to[0], u * u * from[1] + 2 * u * t * c[1] + t * t * to[1]];
-    len += Math.hypot(q[0] - prev[0], q[1] - prev[1]);
-    prev = q;
-  }
-  const r = (v: number) => v.toFixed(1);
-  return { d: `M${r(from[0])} ${r(from[1])} Q${r(c[0])} ${r(c[1])} ${r(to[0])} ${r(to[1])}`, len: Math.round(len) };
-}
-
-function FireBreath({ f }: { f: Flame }): ReactElement {
-  const style = { ['--len' as string]: f.len } as CSSProperties;
-  return (
-    <g className="fl-fire" style={style} aria-hidden="true">
-      <path d={f.d} className="fl-fire__outer" pathLength={f.len} />
-      <path d={f.d} className="fl-fire__inner" pathLength={f.len} />
-      <g transform={`translate(${f.to[0].toFixed(1)} ${f.to[1].toFixed(1)})`} className="fl-fire__land">
-        <circle r="9" className="fl-fire__glow" />
-        {[0, 72, 144, 216, 288].map((a) => (
-          <path key={a} d={sparkle(0, 0, 4)} className="fl-fire__spark" style={{ ['--a' as string]: `${a}deg` }} />
-        ))}
-      </g>
-    </g>
-  );
-}
 
 /* ------------------------------------------------------------ the gift */
 
@@ -276,6 +247,7 @@ export default function Flight({ reduced, onMoment }: GiftBodyProps) {
   const stanceRef = useRef<Stance>('ground');
   const place = useRef<Place>(ON_HILL);
   const lastFire = useRef(0);
+  const mouthG = useRef<SVGGElement>(null);
   const ids = useRef(0);
   const timers = useRef<number[]>([]);
 
@@ -396,6 +368,14 @@ export default function Flight({ reduced, onMoment }: GiftBodyProps) {
   };
 
   /** Tap anywhere in the sky: a playful flame from her dragon's mouth to that point (never pausing the flight). */
+  /** Her mouth right now (it flies, bobs and nods), from the marker in her head; else from where the pair is. */
+  const mouthNow = useCallback((): MouthPose | null => {
+    const m = mouthOf(svg.current, mouthG.current);
+    if (m) return m;
+    const at = place.current;
+    return { at: [at.x + MOUTH.fly[0] * at.k, at.y + MOUTH.fly[1] * at.k], dir: [1, 0] };
+  }, []);
+
   const breathe = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (!running || stanceRef.current !== 'fly') return;
     const nowMs = performance.now();
@@ -405,16 +385,14 @@ export default function Flight({ reduced, onMoment }: GiftBodyProps) {
     if (!el || !m) return;
     lastFire.current = nowMs;
     const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    const at = place.current;
-    const mouth: [number, number] = [at.x + MOUTH.fly[0] * at.k, at.y + MOUTH.fly[1] * at.k];
+    const mouth = mouthNow()?.at ?? [0, 0];
     const to: [number, number] = [Math.max(mouth[0] + 24, q.x), q.y];
-    const { d, len } = flameArc(mouth, to);
     const id = ++ids.current;
-    setFlames((l) => [...l.slice(-3), { id, d, len, to }]);
+    setFlames((l) => [...l.slice(-3), { id, to }]);
     setHint(false);
     audio.chime(6);
-    window.setTimeout(() => setFlames((l) => l.filter((f) => f.id !== id)), 1300);
   };
+  const flameGone = useCallback((id: number) => setFlames((l) => l.filter((f) => f.id !== id)), []);
 
   if (reduced) return <Panorama look={look} rider={rider} name={name} onEnd={() => onMoment?.()} />;
 
@@ -474,7 +452,7 @@ export default function Flight({ reduced, onMoment }: GiftBodyProps) {
                   <Rider look={rider} at={STAND_SEAT} live={stance === 'flap'} wind={stance === 'flap'} />
                 </GrownDragon>
               ) : (
-                <GrownDragon look={look} pose="fly" live={running} width={420} height={260}>
+                <GrownDragon look={look} pose="fly" live={running} width={420} height={260} mouthRef={mouthG}>
                   <Rider look={rider} live={running} />
                 </GrownDragon>
               )}
@@ -484,7 +462,7 @@ export default function Flight({ reduced, onMoment }: GiftBodyProps) {
             <Puff key={p.id} x={p.x} y={p.y} k={p.k} />
           ))}
           {flames.map((f) => (
-            <FireBreath key={f.id} f={f} />
+            <FlameStream key={f.id} mouth={mouthNow} targets={[f.to]} size={FIRE_SIZE} onDone={() => flameGone(f.id)} />
           ))}
         </svg>
         <p className="fl-caption serif" aria-live="polite" key={cap}>
