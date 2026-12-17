@@ -10,6 +10,7 @@ import { CakeName, CakeSugar, CakeTopper } from './cakeDecor';
 import { createBlowDetector, listenToBreath, type MicSession } from './blow';
 import { Balloons, Confetti, Fireworks, SHOW_MS } from './Celebration';
 import { cakeStore } from './stores';
+import { createSong, type Song } from './song';
 import '../shared/shared.css';
 import './kingdom.css';
 
@@ -64,9 +65,8 @@ export default function RoyalCake({ reduced, onMoment }: GiftBodyProps) {
   const [breath, setBreath] = useState(0);
   const holdStart = useRef<number | null>(null);
   const raf = useRef(0);
-  const fadeRaf = useRef(0);
   const timers = useRef<number[]>([]);
-  const song = useRef<HTMLAudioElement | null>(null);
+  const song = useRef<Song | null>(null);
   const session = useRef<MicSession | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -82,100 +82,30 @@ export default function RoyalCake({ reduced, onMoment }: GiftBodyProps) {
     session.current = null;
   }, []);
 
-  // Preload her song only now that the cake is open; stop everything when it closes.
+  // Fetch her song only now that the cake is open; stop everything when it closes.
   useEffect(() => {
-    let a: HTMLAudioElement | null = null;
-    try {
-      a = new Audio();
-      a.preload = 'auto';
-      a.src = SONG_URL;
-      a.addEventListener('ended', () => audio.setAmbient(1, AMBIENT_BACK_S));
-      song.current = a;
-    } catch {
-      /* no audio element (tests): the cake works without its song */
-    }
+    const sng = createSong(SONG_URL, () => audio.setAmbient(1, AMBIENT_BACK_S));
+    song.current = sng;
+    sng.warm();
     return () => {
       clearTimers();
       cancelAnimationFrame(raf.current);
-      cancelAnimationFrame(fadeRaf.current);
       session.current?.stop();
-      if (a) {
-        a.pause();
-        a.removeAttribute('src');
-      }
+      sng.stop();
       song.current = null;
       audio.setAmbient(1, AMBIENT_BACK_S);
     };
   }, []);
 
-  // The mute toggle is respected throughout: her song (a media element, outside the synth) follows it too.
-  useEffect(() => {
-    if (song.current) song.current.muted = !enabled;
-  }, [enabled]);
-
-  /** Her song, started inside her tap (mobile browsers allow it only there). `force`: her tap was her yes. */
+  /** Her song, started inside her tap (after audio.init()). `force`: her tap was her yes. The sound toggle mutes it (the site's output). */
   const playSong = (force = false) => {
     if (soundAsk === 'no' || (!enabled && !force)) return;
-    let a = song.current;
-    // a media element that failed to load (a flaky connection, a stale cache) is replaced, still inside her tap
-    if (!a || a.error || a.networkState === 3 /* NETWORK_NO_SOURCE */) {
-      try {
-        a?.pause();
-        a = new Audio(SONG_URL);
-        a.preload = 'auto';
-        a.addEventListener('ended', () => audio.setAmbient(1, AMBIENT_BACK_S));
-        song.current = a;
-      } catch {
-        return;
-      }
-    }
-    cancelAnimationFrame(fadeRaf.current);
-    try {
-      a.currentTime = 0;
-      a.volume = 1;
-    } catch {
-      /* not loaded yet: play() starts from the top anyway */
-    }
-    a.muted = false;
     audio.setAmbient(0, AMBIENT_OUT_S);
-    const el = a;
-    void el.play().catch(() => {
-      // one retry from the top with a fresh load, then the ambience comes back
-      try {
-        el.load();
-        void el.play().catch(() => audio.setAmbient(1, AMBIENT_BACK_S));
-      } catch {
-        audio.setAmbient(1, AMBIENT_BACK_S);
-      }
-    });
+    song.current?.play();
   };
 
-  /** The song fades out over ~2 s (iOS ignores volume: there it stops at the end of the fade). */
-  const fadeSong = () => {
-    const a = song.current;
-    if (!a || a.paused) return;
-    const v0 = a.volume;
-    const t0 = performance.now();
-    const step = () => {
-      const k = (performance.now() - t0) / SONG_FADE_MS;
-      if (k >= 1) {
-        a.pause();
-        try {
-          a.volume = 1;
-        } catch {
-          /* ignore */
-        }
-        return;
-      }
-      try {
-        a.volume = Math.max(0, v0 * (1 - k));
-      } catch {
-        /* ignore */
-      }
-      fadeRaf.current = requestAnimationFrame(step);
-    };
-    fadeRaf.current = requestAnimationFrame(step);
-  };
+  /** The song fades out over ~2 s. */
+  const fadeSong = () => song.current?.fade(SONG_FADE_MS);
 
   const saveWish = (w: string) => {
     setWish(w);

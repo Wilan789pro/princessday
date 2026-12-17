@@ -140,7 +140,13 @@ describe('the Royal Birthday Cake', () => {
     expect(SONG_URL).toMatch(/audio\/happy-birthday-princess\.mp3$/);
     expect(SONG_URL.startsWith(import.meta.env.BASE_URL)).toBe(true);
     const cake = read('./RoyalCake.tsx');
-    expect(cake).toContain("a.preload = 'auto'");
+    expect(cake).toContain('const sng = createSong(SONG_URL,');
+    // played through the site's Web Audio output (like every chime), started inside her tap; a media element only as fallback
+    const song = read('./song.ts');
+    expect(song).toContain('const o = audio.output();');
+    expect(song).toContain('s.start();');
+    expect(song).toContain('g.connect(out);');
+    expect(song).toContain('return playElement();');
     expect(cake).toContain('import.meta.env.BASE_URL');
     // nowhere else in the app
     expect(read('../../App.tsx')).not.toContain('happy-birthday-princess');

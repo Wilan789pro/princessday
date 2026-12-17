@@ -297,6 +297,11 @@ class AudioEngine {
     });
     this.swell(4.5);
   }
+
+  /** The running context and the site's output (its gain follows the sound toggle), once init() has run. */
+  output(): { ctx: AudioContext; out: AudioNode } | null {
+    return this.ctx && this.master ? { ctx: this.ctx, out: this.master } : null;
+  }
 }
 
 export const audio = new AudioEngine();
