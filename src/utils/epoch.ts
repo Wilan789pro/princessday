@@ -19,13 +19,13 @@
 import { BIRTHDAY_MS } from './dates';
 
 /** Bump on every release before the birthday ('YYYY-MM-DD' + a letter). */
-export const JOURNEY_EPOCH = '2026-12-07a';
+export const JOURNEY_EPOCH = '2026-12-17a';
 
 /**
  * Set this to JOURNEY_EPOCH in the final 17 December release (null until then).
  * From the birthday on, the tests require JOURNEY_EPOCH === FROZEN_EPOCH.
  */
-export const FROZEN_EPOCH: string | null = null;
+export const FROZEN_EPOCH: string | null = '2026-12-17a';
 
 export const EPOCH_KEY = 'prism:epoch';
 

@@ -11,7 +11,6 @@ import { starPosition } from '../../constellation/layout';
 import { loadVisited } from '../../constellation/visited';
 import type { GiftBodyProps } from '../registry';
 import { PaperCard } from '../shared/PaperCard';
-import { usePoster } from '../shared/poster';
 import { dragonName, dragonStore, shownLook } from '../dragons/dragon';
 import { GrownDragon } from '../dragons/GrownDragon';
 import '../shared/shared.css';
@@ -39,7 +38,6 @@ const NAME_BASELINE = 134;
 export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
   const [look] = useState(loadAvatar);
   const [dragon] = useState(() => dragonStore.load());
-  const poster = usePoster();
   const visited = useMemo(() => new Set(loadVisited(undefined, GIFTS.map((g) => g.id))), []);
   const centre = toScene(starPosition('finale'));
   const outer = useMemo(
@@ -59,7 +57,7 @@ export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
     onMoment?.();
   }, [onMoment]);
 
-  const label = T.skyLabel(warm) + (dragon.hatched ? T.withDragon(dragonName(dragon)) : '') + T.lanterns + (poster ? T.poster : '');
+  const label = T.skyLabel(warm) + (dragon.hatched ? T.withDragon(dragonName(dragon)) : '') + T.lanterns;
   return (
     <div className={`gx fs ${reduced ? 'is-still' : ''}`}>
       <p className="gx__lead serif">{T.lead}</p>
@@ -86,11 +84,6 @@ export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
               <stop offset="0.5" stopColor="#fff3c4" />
               <stop offset="1" stopColor="#bfe3ff" />
             </linearGradient>
-            {poster && (
-              <clipPath id="fs-poster-clip">
-                <rect x="81" y="113" width="10" height="13" />
-              </clipPath>
-            )}
           </defs>
           <rect width="100" height="150" fill="url(#fs-sky)" />
           {Array.from({ length: 40 }, (_, i) => (
@@ -156,14 +149,6 @@ export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
           {/* the hill */}
           <path d="M0 150 V128 Q50 112 100 128 V150 Z" fill="#141a3a" />
           <path d="M0 150 V136 Q50 124 100 136 V150 Z" fill="#0c1230" />
-
-          {poster && (
-            <g className="fs-poster">
-              <path d="M83 128 L86 112 L89 128 M86 112 V129" stroke="#8a6a2a" strokeWidth="0.7" fill="none" />
-              <rect x="79.8" y="111.8" width="12.4" height="15.4" rx="0.4" fill="#c99556" />
-              <image href={poster} x="81" y="113" width="10" height="13" preserveAspectRatio="xMidYMid slice" clipPath="url(#fs-poster-clip)" />
-            </g>
-          )}
 
           <g className="fs-her">
             <g transform={dragon.hatched ? 'translate(22 88)' : 'translate(37 88)'}>

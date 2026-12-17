@@ -92,14 +92,23 @@ describe('Star II – Her Heart', () => {
     }
   });
 
-  it('Open When: ten envelopes in order, each its colour; her labels in the envelopes\' order, extras last', () => {
+  it('Open When: up to 25 letters exactly in her order; named ones keep their colour, the others take the palette in turn', () => {
     expect(OPEN_WHEN_ENVELOPES).toHaveLength(10);
     const ordered = orderLetters([
       { label: 'Something only we know', paragraphs: ['x'] },
       { label: 'You can’t sleep…', paragraphs: ['x'] },
       { label: 'you miss me', paragraphs: ['x'] },
+      { label: 'you feel lonely', paragraphs: ['x'] },
     ]);
-    expect(ordered.map((o) => o.tone.colour)).toEqual(['rose pink', 'midnight indigo with stars', 'gold']);
+    expect(ordered.map((o) => o.letter.label)).toEqual(['Something only we know', 'You can’t sleep…', 'you miss me', 'you feel lonely']);
+    expect(ordered.map((o) => o.tone.colour)).toEqual(['rose pink', 'midnight indigo with stars', 'rose pink', 'dusty powder blue']);
+    // 25 letters: all ten colours in turn, never one plain gold
+    const many = orderLetters(Array.from({ length: 25 }, (_, i) => ({ label: `letter ${i}`, paragraphs: ['x'] })));
+    expect(many).toHaveLength(25);
+    expect(many.some((o) => o.tone.colour === 'gold')).toBe(false);
+    expect(new Set(many.map((o) => o.tone.colour)).size).toBe(10);
+    const css = read('./heart.css');
+    expect(css).toMatch(/\.ow-grid \{[^}]*grid-template-columns: repeat\(auto-fill, minmax\(min\(140px, calc\(50% - 6px\)\), 1fr\)\);/);
     const html = renderToStaticMarkup(<OpenWhen {...props('open-when')} />);
     expect((html.match(/class="ow-env( is-opened)?"/g) ?? []).length).toBe(personal.openWhen.length);
     expect(html).toContain('aria-label="Open when you miss me"');

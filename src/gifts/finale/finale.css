@@ -101,7 +101,6 @@
 .is-still .fs-her,
 .is-still .fs-twinkle,
 .is-still .fs-lantern,
-.is-still .fs-poster,
 .is-still .fs-happy,
 .is-still .fs-card {
   animation: none;
@@ -120,7 +119,6 @@
   .fs-her,
   .fs-twinkle,
   .fs-lantern,
-  .fs-poster,
   .fs-happy,
   .fs-card {
       animation: none;
@@ -153,10 +151,6 @@
 .is-still .fs-lantern > g {
   animation: none;
   opacity: 0.9;
-}
-
-.fs-poster {
-  animation: fs-fade 1.2s ease both 3s;
 }
 
 .fs-name {

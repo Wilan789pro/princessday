@@ -8,16 +8,19 @@ import { openWhenStore } from './stores';
 import '../shared/shared.css';
 import './heart.css';
 
-/** Her letters in the envelopes' order (the ten first, any of her own after, as she wrote them). */
+/**
+ * Her letters exactly in the order she wrote them (up to 25). A label that is one of
+ * the ten named envelopes keeps its colour; any other takes the next colour of the
+ * palette in turn (no stars or diamond), so a long row is never one plain gold.
+ */
 export function orderLetters(letters: readonly OpenWhenLetter[]): { letter: OpenWhenLetter; tone: EnvelopeTone }[] {
-  const rank = (l: OpenWhenLetter) => {
-    const i = OPEN_WHEN_ENVELOPES.findIndex((e) => e.key === labelKey(l.label));
-    return i < 0 ? OPEN_WHEN_ENVELOPES.length : i;
-  };
-  return letters
-    .map((letter, i) => ({ letter, tone: toneFor(letter.label), r: rank(letter), i }))
-    .sort((a, b) => a.r - b.r || a.i - b.i)
-    .map(({ letter, tone }) => ({ letter, tone }));
+  let next = 0;
+  return letters.map((letter) => {
+    const named = OPEN_WHEN_ENVELOPES.find((e) => e.key === labelKey(letter.label));
+    if (named) return { letter, tone: named };
+    const t = OPEN_WHEN_ENVELOPES[next++ % OPEN_WHEN_ENVELOPES.length];
+    return { letter, tone: { ...toneFor(letter.label), colour: t.colour, paper: t.paper, deep: t.deep } };
+  });
 }
 
 /** #5 OPEN WHEN… (Star II) – a letter for every feeling, each in its own colour. No date locks. */

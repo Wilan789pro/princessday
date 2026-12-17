@@ -28,7 +28,7 @@ import {
   type Bracelet,
 } from './bracelet';
 import { BraceletArt, CharmIcon } from './BraceletArt';
-import ListeningLounge, { POSTER, ROOM, SCREEN } from './ListeningLounge';
+import ListeningLounge, { ROOM, SCREEN } from './ListeningLounge';
 import BraceletStudio from './BraceletStudio';
 
 function mem(init: Record<string, string> = {}): KeyStorage & { data: Record<string, string> } {
@@ -79,27 +79,28 @@ describe('Star 2 – The Lounge: the Listening Lounge', () => {
     expect(at(330).w).toBeGreaterThanOrEqual(200);
     const css = readFileSync(new URL('./lounge.css', import.meta.url), 'utf8');
     expect(css).toMatch(/\.ll-screen \{[^}]*min-height: 200px;[^}]*min-width: 200px;/);
-    // the painting hangs clear of the screen
-    expect(POSTER.y + POSTER.h + 8).toBeLessThan(SCREEN.y - 8);
   });
 
-  it('first state: no player until she taps, every record, her princess seated, the empty frame (no poster in tests)', () => {
+  it('first state: no player until she taps, every record, her princess seated, no painting on the wall', () => {
     for (const reduced of [false, true]) {
       const html = renderToStaticMarkup(<ListeningLounge {...props('listening-lounge', reduced)} />);
       expect(html).not.toContain('<iframe');
       expect((html.match(/class="ll-record"/g) ?? []).length).toBe(TRACKS.length);
       expect(html).toContain('data-pose="seated"');
       expect(html).not.toContain('pa-sway'); // still while nothing plays
-      expect(html).toContain('a masterpiece');
-      expect(html).toContain('an empty frame on the wall');
+      expect(html).not.toContain('a masterpiece');
+      expect(html).not.toMatch(/painting|frame on the wall|ll-poster/);
       expect(html).not.toMatch(/NaN|undefined/);
     }
   });
 
-  it('the poster is only ever a lazy URL import of the git-ignored generated file', () => {
-    const src = readFileSync(new URL('../shared/poster.ts', import.meta.url), 'utf8');
-    expect(src).toContain("import.meta.glob<string>('../../assets/generated/1D_poster.*', { query: '?url', import: 'default' })");
-    expect(src).not.toMatch(/eager:\s*true/);
+  it('the 1D poster is gone: no frame, no button, no easel, nothing builds or imports a poster', () => {
+    for (const p of ['./ListeningLounge.tsx', '../finale/The25thStar.tsx', '../../content/finale.ts', '../../content/lounge.ts']) {
+      const src = readFileSync(new URL(p, import.meta.url), 'utf8');
+      expect(src, p).not.toMatch(/poster|PosterLightbox/i);
+    }
+    expect(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')).not.toContain('poster.mjs');
+    expect(readFileSync(new URL('../../../.github/workflows/deploy.yml', import.meta.url), 'utf8')).not.toContain('poster.mjs');
     const ignore = readFileSync(new URL('../../../.gitignore', import.meta.url), 'utf8');
     expect(ignore).toMatch(/^private\/$/m);
     expect(ignore).toMatch(/^src\/assets\/generated\/$/m);

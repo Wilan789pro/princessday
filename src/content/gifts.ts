@@ -1,7 +1,7 @@
 /**
  * THE JOURNEY – the gift registry.
  *
- * Five stars, opened in order: Her Kingdom, Her Heart, Her Dragon, The Lounge,
+ * Five stars, opened in order: Her Kingdom, Her Heart, Her Dragon, Her Lounge,
  * then THE 25th STAR. Inside each star the gifts open in order too. A star's
  * name and its gifts' names stay hidden until it is reached (see
  * constellation/journey.ts). This file is only imported by the lazily loaded Constellation chunk.
@@ -58,7 +58,7 @@ export const REALMS: readonly Realm[] = [
   { id: 'kingdom', star: 1, name: 'Her Kingdom', line: 'A castle on the hill, its windows lit for her.', colour: '#f2c66d', soft: '#fff4dc' },
   { id: 'heart', star: 2, name: 'Her Heart', line: 'Something kept safe, just for her.', colour: '#f4a6c0', soft: '#fbe9dc' },
   { id: 'dragon', star: 3, name: 'Her Dragon', line: 'Something stirs beneath the mountain.', colour: '#ff8f57', soft: '#8a5cc9' },
-  { id: 'lounge', star: 4, name: 'The Lounge', line: 'Fairy lights, a soft sofa, and the night to herself.', colour: '#c9a8f4', soft: '#a8dfff' },
+  { id: 'lounge', star: 4, name: 'Her Lounge', line: 'Fairy lights, a soft sofa, and the night to herself.', colour: '#c9a8f4', soft: '#a8dfff' },
   { id: 'finale', star: 5, name: 'THE 25th STAR', line: 'The last star – and the brightest.', colour: '#fff3c4', soft: '#bfe3ff' },
 ];
 
@@ -94,7 +94,7 @@ export const GIFTS: readonly Gift[] = [
   // ⭐ I Her Kingdom
   g(1, 'royal-cake', 'kingdom', 'The Royal Birthday Cake', 'moment', 'M', 'Twenty-five candles, your song, and one big breath.'),
   g(2, 'royal-atelier', 'kingdom', 'The Royal Atelier', 'centrepiece', 'L', 'Her gown, her crown – and a portrait to keep.'),
-  g(3, 'royal-letter', 'kingdom', 'The Royal Love Letter', 'keepsake', 'S', 'A sealed letter, waiting for the royal seal to be broken.', true),
+  g(3, 'royal-letter', 'kingdom', 'The Royal Letter', 'keepsake', 'S', 'A sealed letter, waiting for the royal seal to be broken.', true),
   // ⭐ II Her Heart
   g(4, 'star-jar', 'heart', 'The Star Jar', 'keepsake', 'M', 'Twenty-five little stars, each holding one reason.', true, 'ready'),
   g(5, 'open-when', 'heart', 'Open When…', 'keepsake', 'M', 'Sealed letters for every kind of day.', true, 'ready'),
@@ -104,7 +104,7 @@ export const GIFTS: readonly Gift[] = [
   g(8, 'feed-grow', 'dragon', 'Feed & Grow', 'centrepiece', 'L', 'Treats, cuddles, and a dragon growing up before your eyes.', false, 'ready'),
   g(9, 'dragon-flight', 'dragon', 'The Flight', 'moment', 'L', 'Climb on. The whole world is waiting below.', false, 'ready'),
   g(10, 'dracarys', 'dragon', 'The 25 Lanterns', 'moment', 'M', 'Over still water, your dragon lights one lantern for every year.'),
-  // ⭐ IV The Lounge
+  // ⭐ IV Her Lounge
   { ...g(11, 'listening-lounge', 'lounge', 'The Lounge', 'centrepiece', 'L', 'Settle onto the sofa, choose a record, and let it play.'), openTitle: '1D Lounge', openTagline: 'A girl’s first love' },
   g(12, 'bracelet-studio', 'lounge', 'The Bracelet Studio', 'keepsake', 'M', 'Letter beads, charms and colours – thread a bracelet to keep.'),
   // ⭐ V THE 25th STAR

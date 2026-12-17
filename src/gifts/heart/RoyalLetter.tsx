@@ -10,7 +10,7 @@ import './heart.css';
 
 const BREAK_MS = 950;
 
-/** #3 THE ROYAL LOVE LETTER (Star I) – a cream envelope, a sapphire wax seal, and her words (never committed: content/personal.ts). */
+/** #3 THE ROYAL LETTER (Star I) – a cream envelope, a sapphire wax seal, and her words (never committed: content/personal.ts). */
 export default function RoyalLetter({ reduced, onMoment }: GiftBodyProps) {
   const [open, setOpen] = useState(() => letterStore.load().opened);
   const [breaking, setBreaking] = useState(false);

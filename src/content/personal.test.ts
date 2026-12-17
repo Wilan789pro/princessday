@@ -69,7 +69,10 @@ describe('personal words pipeline', () => {
   it('the script validates by field name and count and never prints the secret', () => {
     expect(personalProblems({ ...REAL, finale: { message: '' } })).toEqual(['finale.message must be a non-empty string', 'finale.signature must be a non-empty string']);
     expect(personalProblems({ ...REAL, reasons: REASONS.slice(1) })).toEqual(['reasons has 24 non-empty – it needs exactly 25']);
-    expect(personalProblems({ ...REAL, openWhen: [] })).toEqual(['openWhen must be an array of 1–10 letters']);
+    expect(personalProblems({ ...REAL, openWhen: [] })).toEqual(['openWhen must be an array of 1–25 letters']);
+    // the Royal Letter's signature is optional (an empty one is simply not shown)
+    expect(personalProblems({ ...REAL, royalLetter: { ...REAL.royalLetter, signature: '' } })).toEqual([]);
+    expect(personalProblems({ ...REAL, royalLetter: { title: 'T', paragraphs: ['P'] } })).toEqual([]);
     const before = existsSync(GENERATED) ? readFileSync(GENERATED, 'utf8') : null;
     try {
       const secret = JSON.stringify({ ...REAL, finale: { message: 'TOP-SECRET-WORDS', signature: 'S' } });
@@ -171,10 +174,13 @@ describe('personal words as plain text (private/messages.txt or PRISM_PERSONAL_T
     expect(reasonsOf('1. a\n 2) b \n\n• c\n* d\n-e')).toEqual(['a', 'b', 'c', 'd', '-e']);
   });
 
-  it('up to 10 envelopes; more is an error by count; a repeated label or a missing label is named by line', () => {
-    const many = Array.from({ length: 10 }, (_, i): [string, string] => [`OPEN WHEN: extra ${i}`, 'words']);
-    const r = parseMessages(messages('\n', [], many));
-    expect(r.problems).toEqual(['12 OPEN WHEN sections have words – at most 10']);
+  it('up to 25 envelopes; more is an error by count; a repeated label or a missing label is named by line', () => {
+    const extra = (n: number) => Array.from({ length: n }, (_, i): [string, string] => [`OPEN WHEN: extra ${i}`, 'words']);
+    const ok = parseMessages(messages('\n', [], extra(23)));
+    expect(ok.problems).toEqual([]);
+    expect(ok.data?.openWhen).toHaveLength(25);
+    const r = parseMessages(messages('\n', [], extra(24)));
+    expect(r.problems).toEqual(['26 OPEN WHEN sections have words – at most 25']);
     const dup = parseMessages(messages('\n', [], [['OPEN WHEN: You Miss Me', 'again']]));
     expect(dup.problems.join(' ')).toMatch(/line \d+: this OPEN WHEN label already appears on line \d+/);
     const bare = parseMessages(messages('\n', [], [['OPEN WHEN:', 'words']]));
@@ -238,8 +244,13 @@ describe('personal words as plain text (private/messages.txt or PRISM_PERSONAL_T
       expect(r.problems, s.heading).toEqual([`section "${s.heading}" is missing`]);
     }
     expect(SECTIONS.find((s) => s.heading === 'REASONS')?.required).toBe(false);
-    const empty = parseMessages(messages().replace('Always yours ❤️', '   '));
-    expect(empty.problems).toEqual(['section "LETTER SIGNATURE" is empty']);
+    // the Royal Letter may be unsigned: an empty LETTER SIGNATURE is fine (nothing is shown)
+    expect(SECTIONS.find((s) => s.heading === 'LETTER SIGNATURE')?.required).toBe(false);
+    const unsigned = parseMessages(messages().replace('Always yours ❤️', '   '));
+    expect(unsigned.problems).toEqual([]);
+    expect(unsigned.data?.royalLetter.signature).toBe('');
+    // the finale's signature is still required
+    expect(SECTIONS.find((s) => s.heading === 'FINALE SIGNATURE')?.required).toBe(true);
     const all = parseMessages('');
     expect(all.problems).toHaveLength(SECTIONS.filter((x) => x.required).length);
   });

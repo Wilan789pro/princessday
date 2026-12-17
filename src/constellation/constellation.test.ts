@@ -37,11 +37,11 @@ describe('the gift registry (the journey)', () => {
       [1, 'kingdom', 'Her Kingdom'],
       [2, 'heart', 'Her Heart'],
       [3, 'dragon', 'Her Dragon'],
-      [4, 'lounge', 'The Lounge'],
+      [4, 'lounge', 'Her Lounge'],
       [5, 'finale', 'THE 25th STAR'],
     ]);
     const titles = (r: RealmId) => giftsInRealm(r).map((g) => g.title);
-    expect(titles('kingdom')).toEqual(['The Royal Birthday Cake', 'The Royal Atelier', 'The Royal Love Letter']);
+    expect(titles('kingdom')).toEqual(['The Royal Birthday Cake', 'The Royal Atelier', 'The Royal Letter']);
     expect(titles('heart')).toEqual(['The Star Jar', 'Open When…']);
     expect(titles('dragon')).toEqual(['The Dragon Egg', 'Design & Name', 'Feed & Grow', 'The Flight', 'The 25 Lanterns']);
     expect(titles('lounge')).toEqual(['The Lounge', 'The Bracelet Studio']);
@@ -50,8 +50,8 @@ describe('the gift registry (the journey)', () => {
     for (const r of REALMS) expect(r.line.length, r.id).toBeLessThanOrEqual(80);
   });
 
-  it('The Lounge page stays "The Lounge"; the gift inside opens as "1D Lounge – A girl’s first love"', () => {
-    expect(realmById('lounge')).toMatchObject({ name: 'The Lounge', line: 'Fairy lights, a soft sofa, and the night to herself.' });
+  it('Her Lounge page is "Her Lounge"; the gift inside opens as "1D Lounge – A girl’s first love"', () => {
+    expect(realmById('lounge')).toMatchObject({ name: 'Her Lounge', line: 'Fairy lights, a soft sofa, and the night to herself.' });
     expect(giftById('listening-lounge')).toMatchObject({ title: 'The Lounge', openTitle: '1D Lounge', openTagline: 'A girl’s first love' });
   });
 

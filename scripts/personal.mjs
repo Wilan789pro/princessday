@@ -15,7 +15,7 @@
  *
  *   === LETTER TITLE ===   === LETTER ===   === LETTER SIGNATURE ===
  *   === REASONS ===                       exactly 25 lines, one reason per line
- *   === OPEN WHEN: you miss me ===        up to 10 of these; an empty one is skipped
+ *   === OPEN WHEN: you miss me ===        up to 25 of these; an empty one is skipped
  *   === FINALE ===         === FINALE SIGNATURE ===
  *
  * Each heading on its own line; the text below it, up to the next heading, is
@@ -39,7 +39,7 @@ const GENERATED = join(root, 'src/content/personal.generated.json');
 const MESSAGES = join(root, 'private/messages.txt');
 
 export const REASONS_COUNT = 25;
-export const OPEN_WHEN_MAX = 10;
+export const OPEN_WHEN_MAX = 25;
 /** Set on the generated file when the example's reasons / envelopes stand in for hers. */
 export const EXAMPLE_REASONS = '_exampleReasons';
 export const EXAMPLE_OPEN_WHEN = '_exampleOpenWhen';
@@ -55,7 +55,8 @@ export function personalProblems(data) {
   if (!l || typeof l !== 'object') problems.push('royalLetter is missing');
   else {
     str(l.title, 'royalLetter.title');
-    str(l.signature, 'royalLetter.signature');
+    // the letter's signature is optional (an empty one is not shown)
+    if (l.signature !== undefined && typeof l.signature !== 'string') problems.push('royalLetter.signature must be a string');
     if (!Array.isArray(l.paragraphs) || !l.paragraphs.length) problems.push('royalLetter.paragraphs must be a non-empty array');
     else l.paragraphs.forEach((p, i) => str(p, `royalLetter.paragraphs[${i}]`));
   }
@@ -87,7 +88,7 @@ export function personalProblems(data) {
 export const SECTIONS = [
   { heading: 'LETTER TITLE', required: true },
   { heading: 'LETTER', required: true },
-  { heading: 'LETTER SIGNATURE', required: true },
+  { heading: 'LETTER SIGNATURE', required: false },
   { heading: 'REASONS', required: false },
   { heading: 'FINALE', required: true },
   { heading: 'FINALE SIGNATURE', required: true },

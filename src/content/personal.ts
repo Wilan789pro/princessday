@@ -12,7 +12,7 @@
 import raw from './personal.generated.json';
 
 export const REASONS_COUNT = 25;
-export const OPEN_WHEN_MAX = 10;
+export const OPEN_WHEN_MAX = 25;
 
 export interface OpenWhenLetter {
   label: string;
@@ -23,7 +23,7 @@ export interface PersonalWords {
   royalLetter: { title: string; paragraphs: string[]; signature: string };
   /** Exactly 25. */
   reasons: string[];
-  /** 1–10 letters, in the order she wrote them. */
+  /** 1–25 letters, in the order she wrote them. */
   openWhen: OpenWhenLetter[];
   finale: { message: string; signature: string };
 }

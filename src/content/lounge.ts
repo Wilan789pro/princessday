@@ -1,11 +1,11 @@
 import { ROYAL_NAME } from './royal';
 
-/** STAR 4 – THE LOUNGE: the listening lounge and the bracelet studio. */
+/** STAR 4 – HER LOUNGE: the listening lounge and the bracelet studio. */
 
 export const loungeCopy = {
   lead: 'Lights low, a record on the turntable, and you on the sofa. Choose a song.',
-  roomLabel: (playing: string | null, dim: boolean, poster: boolean) =>
-    `A cosy lounge at night: ${ROYAL_NAME} on the sofa, fairy lights, a window full of stars, ${poster ? 'your painting framed on the wall' : 'an empty frame on the wall'}, a record player and a screen${playing ? `, playing ${playing}` : ''}${dim ? ', the lights dimmed' : ''}`,
+  roomLabel: (playing: string | null, dim: boolean) =>
+    `A cosy lounge at night: ${ROYAL_NAME} on the sofa, fairy lights, a window full of stars, a record player and a screen${playing ? `, playing ${playing}` : ''}${dim ? ', the lights dimmed' : ''}`,
   shelf: 'The record shelf',
   play: (t: string) => `Play ${t}`,
   playing: (t: string) => `Now playing: ${t}`,
@@ -19,10 +19,6 @@ export const loungeCopy = {
   player: (t: string) => `${t} – One Direction (YouTube player)`,
   source: 'From the official One Direction channel on YouTube.',
   kinds: { video: 'Official video', audio: 'Official audio', lyric: 'Lyric video' },
-  poster: 'Your painting',
-  posterOpen: 'Look closer at your painting',
-  posterEmpty: 'a masterpiece goes here',
-  posterClose: 'Close the painting',
 } as const;
 
 export const braceletCopy = {

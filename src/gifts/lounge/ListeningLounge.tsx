@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ExternalLink, Lamp, LampDesk, SkipBack, SkipForward, X } from 'lucide-react';
+import { ExternalLink, Lamp, LampDesk, SkipBack, SkipForward } from 'lucide-react';
 import { audio } from '../../audio/AudioEngine';
 import { loadAvatar } from '../../avatar/config';
 import { sparklePath } from '../../avatar/parts';
@@ -7,7 +7,6 @@ import { PrincessAvatar } from '../../components/Avatar/PrincessAvatar';
 import { TRACKS, embedUrl, watchUrl, type Track } from '../../content/music';
 import { loungeCopy as T } from '../../content/lounge';
 import type { GiftBodyProps } from '../registry';
-import { usePoster } from '../shared/poster';
 import '../shared/shared.css';
 import './lounge.css';
 import { GlowGradient } from '../../components/Glow';
@@ -25,8 +24,6 @@ export const SLEEVES: Record<string, { bg: string; ink: string }> = {
 /** The room is 360 × 560. The screen is tall enough that the YouTube player is ≥ 200 × 200 px even at 360 px wide (YouTube's minimum). */
 export const ROOM = { w: 360, h: 560 };
 export const SCREEN = { x: 30, y: 166, w: 300, h: 222 };
-/** Her painting's frame on the wall (the image area inside it). */
-export const POSTER = { x: 26, y: 34, w: 84, h: 108 };
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
 export function Sleeve({ track, i }: { track: Track; i: number }) {
@@ -49,15 +46,13 @@ export function Sleeve({ track, i }: { track: Track; i: number }) {
 const PLAYING = 1;
 const ENDED = 0;
 
-/** #3 THE LISTENING LOUNGE – her princess on the sofa, her painting on the wall, records on a shelf; nothing loads until she taps. */
+/** #3 THE LISTENING LOUNGE – her princess on the sofa, records on a shelf; nothing loads until she taps. */
 export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
   const [look] = useState(loadAvatar);
-  const poster = usePoster();
   const [at, setAt] = useState<number | null>(null);
   const [dim, setDim] = useState(false);
   /** The player's last reported state (null until it reports). */
   const [state, setState] = useState<number | null>(null);
-  const [zoom, setZoom] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const current = at === null ? null : TRACKS[at] ?? null;
   const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
@@ -111,15 +106,7 @@ export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
     <div className={`gx ll ${dim ? 'is-dim' : ''} ${reduced ? 'is-still' : ''}`}>
       <p className="gx__lead serif">{T.lead}</p>
       <div className={`gx__stage ll-stage ${playing ? 'is-playing' : ''}`}>
-        <Room look={look} playing={playing} reduced={reduced} poster={poster} label={T.roomLabel(current ? current.title : null, dim, !!poster)} />
-        <button
-          type="button"
-          className="ll-poster-btn"
-          style={{ left: pct(POSTER.x - 8, ROOM.w), top: pct(POSTER.y - 8, ROOM.h), width: pct(POSTER.w + 16, ROOM.w), height: pct(POSTER.h + 16, ROOM.h) }}
-          onClick={() => setZoom(true)}
-          aria-label={poster ? T.posterOpen : `${T.poster}: ${T.posterEmpty}`}
-          disabled={!poster}
-        />
+        <Room look={look} playing={playing} reduced={reduced} label={T.roomLabel(current ? current.title : null, dim)} />
         <div className="ll-screen" style={{ left: pct(SCREEN.x, ROOM.w), top: pct(SCREEN.y, ROOM.h), width: pct(SCREEN.w, ROOM.w), height: pct(SCREEN.h, ROOM.h) }}>
           {current ? (
             <iframe
@@ -182,48 +169,12 @@ export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
         <p className="gx__note">{T.source}</p>
       </section>
 
-      {zoom && poster && <PosterLightbox url={poster} onClose={() => setZoom(false)} />}
     </div>
   );
 }
 
-/** Her painting, larger, on a soft dark veil. Escape / tap / the button close it (and only it). */
-function PosterLightbox({ url, onClose }: { url: string; onClose: () => void }) {
-  const btn = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const back = document.activeElement as HTMLElement | null;
-    btn.current?.focus({ preventScroll: true });
-    // Capture phase on window: runs before the gift frame's Escape, so only the painting closes.
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        onClose();
-      } else if (e.key === 'Tab') {
-        e.preventDefault();
-        btn.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => {
-      window.removeEventListener('keydown', onKey, true);
-      back?.focus({ preventScroll: true });
-    };
-  }, [onClose]);
-  return (
-    <div className="ll-lightbox" role="dialog" aria-modal="true" aria-label={T.poster} onClick={onClose}>
-      <figure className="ll-lightbox__frame" onClick={(e) => e.stopPropagation()}>
-        <img src={url} alt={T.poster} />
-      </figure>
-      <button ref={btn} type="button" className="ll-lightbox__x" onClick={onClose} aria-label={T.posterClose}>
-        <X size={22} />
-      </button>
-    </div>
-  );
-}
-
-/** The lounge at night (viewBox 360 × 560): wall, painting, window, screen, sofa with her, record player, plant. */
-function Room({ look, playing, reduced, poster, label }: { look: ReturnType<typeof loadAvatar>; playing: boolean; reduced: boolean; poster: string | null; label: string }) {
+/** The lounge at night (viewBox 360 × 560): wall, window, screen, sofa with her, record player, plant. */
+function Room({ look, playing, reduced, label }: { look: ReturnType<typeof loadAvatar>; playing: boolean; reduced: boolean; label: string }) {
   const bulbs = Array.from({ length: 15 }, (_, i) => ({ x: 8 + i * 24.5, y: 12 + Math.sin((i / 14) * Math.PI) * 10 }));
   return (
     <svg viewBox={`0 0 ${ROOM.w} ${ROOM.h}`} role="img" aria-label={label}>
@@ -245,44 +196,13 @@ function Room({ look, playing, reduced, poster, label }: { look: ReturnType<type
           <stop offset="0" stopColor="#0c1a36" />
           <stop offset="1" stopColor="#1e2c5a" />
         </linearGradient>
-        <linearGradient id="ll-frame" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f6d68c" />
-          <stop offset="0.5" stopColor="#c99556" />
-          <stop offset="1" stopColor="#8a6a2a" />
-        </linearGradient>
-        <clipPath id="ll-poster-clip">
-          <rect x={POSTER.x} y={POSTER.y} width={POSTER.w} height={POSTER.h} />
-        </clipPath>
       </defs>
       <rect width={ROOM.w} height={ROOM.h} fill="url(#ll-wall)" />
       <rect width={ROOM.w} height={ROOM.h} fill="url(#ll-lamp)" />
       <path d={`M0 500 H${ROOM.w} V${ROOM.h} H0 Z`} fill="#2a1e30" />
       <ellipse cx="196" cy="538" rx="150" ry="18" fill="#5a3a5a" opacity="0.7" />
 
-      {/* her painting, framed */}
-      <g>
-        <rect x={POSTER.x - 8} y={POSTER.y - 8} width={POSTER.w + 16} height={POSTER.h + 16} rx="2" fill="url(#ll-frame)" />
-        <rect x={POSTER.x - 3} y={POSTER.y - 3} width={POSTER.w + 6} height={POSTER.h + 6} fill="#6a4a2a" />
-        {poster ? (
-          <image href={poster} x={POSTER.x} y={POSTER.y} width={POSTER.w} height={POSTER.h} preserveAspectRatio="xMidYMid slice" clipPath="url(#ll-poster-clip)" />
-        ) : (
-          <g>
-            <rect x={POSTER.x} y={POSTER.y} width={POSTER.w} height={POSTER.h} fill="#f3ead8" />
-            <rect x={POSTER.x + 6} y={POSTER.y + 6} width={POSTER.w - 12} height={POSTER.h - 12} fill="none" stroke="#c9b48a" strokeDasharray="3 3" />
-            <text x={POSTER.x + POSTER.w / 2} y={POSTER.y + POSTER.h / 2} textAnchor="middle" fontFamily="'Cormorant Garamond', Georgia, serif" fontStyle="italic" fontSize="8.5" fill="#7a6650">
-              <tspan x={POSTER.x + POSTER.w / 2} dy="-4">
-                a masterpiece
-              </tspan>
-              <tspan x={POSTER.x + POSTER.w / 2} dy="11">
-                goes here
-              </tspan>
-            </text>
-          </g>
-        )}
-        <path d={`M${POSTER.x + POSTER.w / 2 - 14} ${POSTER.y - 8} L${POSTER.x + POSTER.w / 2} ${POSTER.y - 22} L${POSTER.x + POSTER.w / 2 + 14} ${POSTER.y - 8}`} stroke="#c99556" strokeWidth="1" fill="none" />
-      </g>
-
-      {/* a wall sconce between painting and window */}
+      {/* a wall sconce */}
       <circle cx="184" cy="92" r="46" fill="url(#ll-sconce)" />
       <path d="M172 104 Q184 80 196 104 Z" fill="#f6d68c" />
       <rect x="181" y="104" width="6" height="12" rx="2" fill="#8a6a2a" />

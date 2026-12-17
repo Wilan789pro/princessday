@@ -436,10 +436,11 @@
 }
 
 /* ------------------------------------------------------------ #5 Open When */
+/* up to 25 envelopes: two columns on a phone (360 px and up), more on wider screens */
 .ow-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-  gap: 28px 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, calc(50% - 6px)), 1fr));
+  gap: 22px 12px;
   padding-top: 10px;
   margin: 0;
   padding: 0;
@@ -483,12 +484,13 @@
 /* the label: always dark ink on a cream tag – AA in normal and forced-dark modes */
 .ow-tag {
   display: block;
-  margin: -6px 8px 0;
-  padding: 7px 8px;
+  margin: -6px 6px 0;
+  padding: 7px 6px;
   border-radius: 4px;
   font-family: var(--f-serif);
   font-size: 16px;
   line-height: 1.25;
+  overflow-wrap: anywhere;
   color: #2f2418;
   background: #fbf3e2;
   box-shadow: 0 0 0 1px rgba(184, 137, 47, 0.45) inset;

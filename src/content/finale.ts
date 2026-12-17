@@ -10,5 +10,4 @@ export const finaleCopy = {
     `Four stars join the brightest one in the middle${n ? `; ${n} of them glow warmer for the realms you visited` : ''}. Beneath it stands ${ROYAL_NAME}`,
   withDragon: (name: string) => (name ? `, with ${name} the dragon beside her` : ', with her dragon beside her'),
   lanterns: ', and twenty-five lanterns rise softly into the night.',
-  poster: ' Your painting rests on a little easel.',
 } as const;
