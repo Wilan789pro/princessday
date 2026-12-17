@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ExternalLink, Lamp, LampDesk, SkipBack, SkipForward } from 'lucide-react';
+import { Lamp, LampDesk, SkipBack, SkipForward } from 'lucide-react';
 import { audio } from '../../audio/AudioEngine';
 import { loadAvatar } from '../../avatar/config';
 import { sparklePath } from '../../avatar/parts';
@@ -107,9 +107,7 @@ export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
       }
       const d = data as { event?: string; info?: { playerState?: number } | number };
       if (d?.event === 'onReady') {
-        // her tap asked for the song: start it now (phones ignore the embed's autoplay)
-        playerCommand(frame.current, 'unMute');
-        playerCommand(frame.current, 'playVideo');
+        // phones ignore autoplay and refuse a scripted start: her own tap on the screen plays it (the hint shows where)
         window.clearTimeout(hintTimer.current);
         hintTimer.current = window.setTimeout(() => setStalled(true), START_HINT_MS);
         return;
@@ -176,24 +174,21 @@ export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
           </p>
           {error !== null ? (
             <p className="ll-err" role="status">
-              {T.cantPlay}{' '}
-              <a className="ll-yt ll-yt--strong" href={watchUrl(current.id)} target="_blank" rel="noopener noreferrer">
-                <ExternalLink size={15} aria-hidden="true" /> {T.open}
-              </a>
+              {T.cantPlay}
             </p>
           ) : (
-            <>
-              {stalled && !playing && (
-                <p className="ll-hint serif" role="status">
-                  {T.tapToStart}
-                </p>
-              )}
-              <a className="ll-yt" href={watchUrl(current.id)} target="_blank" rel="noopener noreferrer">
-                <ExternalLink size={15} aria-hidden="true" /> {T.open}
-              </a>
-              <p className="gx__note ll-yt-note">{T.openNote}</p>
-            </>
+            stalled &&
+            !playing && (
+              <p className="ll-hint serif" role="status">
+                {T.tapToStart}
+              </p>
+            )
           )}
+          {/* always there: on a phone it opens the YouTube app */}
+          <a className={`btn btn--gold ll-ytbtn${error !== null ? ' is-needed' : ''}`} href={watchUrl(current.id)} target="_blank" rel="noopener noreferrer">
+            {T.playOnYouTube}
+          </a>
+          <p className="gx__note ll-yt-note">{T.openNote}</p>
         </div>
       )}
 

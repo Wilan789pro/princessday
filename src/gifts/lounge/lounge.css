@@ -455,3 +455,18 @@
 .ll-yt--strong {
   font-weight: 700;
 }
+
+/* the guaranteed way to hear the song: opens it on YouTube (the app, on a phone) */
+.ll-ytbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin: 10px auto 4px;
+  padding: 0 24px;
+  text-decoration: none;
+}
+
+.ll-ytbtn.is-needed {
+  box-shadow: 0 0 0 3px rgba(242, 198, 109, 0.45);
+}

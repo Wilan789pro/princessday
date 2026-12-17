@@ -946,3 +946,12 @@
     max-height: min(88dvh, 760px);
   }
 }
+
+/* phones: the panel covers the whole screen, so the blur behind it is never seen – and a
+   backdrop-filter above an embedded player (the Lounge's YouTube screen) can swallow her taps on Android */
+@media (max-width: 719px) {
+  .gift {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

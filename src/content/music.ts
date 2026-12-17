@@ -3,7 +3,7 @@
  * Every id was found on YouTube and verified through
  * https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=ID&format=json
  * (HTTP 200, author OneDirectionVEVO, matching title) on 4 December 2026 – see PROGRESS.md.
- * Nothing is downloaded: the player is a youtube-nocookie embed that loads only after a tap.
+ * Nothing is downloaded: the player is a YouTube embed (www.youtube.com: the nocookie one fails on some phones) that loads only after a tap.
  */
 export interface Track {
   id: string;
@@ -57,5 +57,5 @@ export const trackById = (id: string): Track | undefined => TRACKS.find((t) => t
  * extra script is loaded.
  */
 export const embedUrl = (id: string, origin?: string) =>
-  `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0&autoplay=1&enablejsapi=1${origin ? `&origin=${encodeURIComponent(origin)}` : ''}`;
+  `https://www.youtube.com/embed/${id}?playsinline=1&rel=0&autoplay=1&enablejsapi=1${origin ? `&origin=${encodeURIComponent(origin)}` : ''}`;
 export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;

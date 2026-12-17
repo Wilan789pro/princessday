@@ -63,10 +63,10 @@ describe('Star 2 – The Lounge: the Listening Lounge', () => {
     expect(new Set(TRACKS.map((t) => t.id)).size).toBe(TRACKS.length);
   });
 
-  it('the player is youtube-nocookie, starts after her tap, and may report its state to this page only', () => {
+  it('the player is the standard YouTube embed, starts after her tap, and may report its state to this page only', () => {
     const id = TRACKS[0].id;
-    expect(embedUrl(id)).toBe(`https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0&autoplay=1&enablejsapi=1`);
-    expect(embedUrl(id, 'https://example.github.io')).toBe(`https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0&autoplay=1&enablejsapi=1&origin=https%3A%2F%2Fexample.github.io`);
+    expect(embedUrl(id)).toBe(`https://www.youtube.com/embed/${id}?playsinline=1&rel=0&autoplay=1&enablejsapi=1`);
+    expect(embedUrl(id, 'https://example.github.io')).toBe(`https://www.youtube.com/embed/${id}?playsinline=1&rel=0&autoplay=1&enablejsapi=1&origin=https%3A%2F%2Fexample.github.io`);
     const src = readFileSync(new URL('./ListeningLounge.tsx', import.meta.url), 'utf8');
     // messages are trusted only from YouTube and only from our own player frame
     expect(src).toMatch(/youtube\(-nocookie\)\?\\\.com\$/);
@@ -195,12 +195,16 @@ describe('the Lounge plays on phones', () => {
     const src = readFileSync(new URL('./ListeningLounge.tsx', import.meta.url), 'utf8');
     expect(src).toContain("stage.current?.scrollIntoView?.({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });");
     expect(src).toContain("if (d?.event === 'onReady') {");
-    expect(src).toContain("playerCommand(frame.current, 'playVideo');");
+    expect(src).not.toContain("playerCommand(frame.current, 'playVideo');"); // phones refuse a scripted start: her tap on the screen plays it
+    expect(src).toContain('{T.playOnYouTube}');
+    expect(src).toContain('target="_blank" rel="noopener noreferrer"');
     expect(src).toContain("if (d?.event === 'onError') {");
     expect(src).toContain('{T.cantPlay}');
     expect(src).toContain('{T.tapToStart}');
     const { embedUrl } = await import('../../content/music');
     expect(embedUrl('x')).toContain('playsinline=1');
+    expect(embedUrl('x', 'https://wilan789pro.github.io').startsWith('https://www.youtube.com/embed/x?')).toBe(true);
+    expect(embedUrl('x', 'https://wilan789pro.github.io')).toContain('origin=https%3A%2F%2Fwilan789pro.github.io');
     expect(embedUrl('x')).toContain('enablejsapi=1');
   });
 });
