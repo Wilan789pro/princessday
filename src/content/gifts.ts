@@ -113,6 +113,11 @@ export const GIFTS: readonly Gift[] = [
 
 export const FINALE_ID = 'the-25th-star';
 
+/** Gifts whose "Continue" waits for their moment (no tap or timer shortcut): her dragon must be fully grown. */
+export const CONTINUE_ONLY_AFTER_MOMENT: readonly string[] = ['feed-grow'];
+/** Gifts that need her dragon raised to full size in Feed & Grow first (never a grown default). */
+export const NEEDS_GROWN_DRAGON: readonly string[] = ['dragon-flight', 'dracarys'];
+
 /**
  * Gifts that existed before. Their ids may still sit in `prism:visited:v1`;
  * each maps to the gift that took over its role, or to null (removed).

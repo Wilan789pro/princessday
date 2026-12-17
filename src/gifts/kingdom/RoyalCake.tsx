@@ -113,9 +113,22 @@ export default function RoyalCake({ reduced, onMoment }: GiftBodyProps) {
     if (song.current) song.current.muted = !enabled;
   }, [enabled]);
 
-  const playSong = () => {
-    const a = song.current;
-    if (!a || !enabled || soundAsk === 'no') return;
+  /** Her song, started inside her tap (mobile browsers allow it only there). `force`: her tap was her yes. */
+  const playSong = (force = false) => {
+    if (soundAsk === 'no' || (!enabled && !force)) return;
+    let a = song.current;
+    // a media element that failed to load (a flaky connection, a stale cache) is replaced, still inside her tap
+    if (!a || a.error || a.networkState === 3 /* NETWORK_NO_SOURCE */) {
+      try {
+        a?.pause();
+        a = new Audio(SONG_URL);
+        a.preload = 'auto';
+        a.addEventListener('ended', () => audio.setAmbient(1, AMBIENT_BACK_S));
+        song.current = a;
+      } catch {
+        return;
+      }
+    }
     cancelAnimationFrame(fadeRaf.current);
     try {
       a.currentTime = 0;
@@ -125,7 +138,16 @@ export default function RoyalCake({ reduced, onMoment }: GiftBodyProps) {
     }
     a.muted = false;
     audio.setAmbient(0, AMBIENT_OUT_S);
-    void a.play().catch(() => audio.setAmbient(1, AMBIENT_BACK_S));
+    const el = a;
+    void el.play().catch(() => {
+      // one retry from the top with a fresh load, then the ambience comes back
+      try {
+        el.load();
+        void el.play().catch(() => audio.setAmbient(1, AMBIENT_BACK_S));
+      } catch {
+        audio.setAmbient(1, AMBIENT_BACK_S);
+      }
+    });
   };
 
   /** The song fades out over ~2 s (iOS ignores volume: there it stops at the end of the fade). */
@@ -168,7 +190,10 @@ export default function RoyalCake({ reduced, onMoment }: GiftBodyProps) {
     setCelebrate(false);
     setLit(0);
     setState('lighting');
-    playSong();
+    // the site is muted and she has not answered the sound question: lighting the candles is her yes
+    const unasked = !enabled && soundAsk === 'ask';
+    if (unasked) soundOn();
+    playSong(unasked);
     CANDLES.forEach((_, i) =>
       later(() => {
         setLit(i + 1);

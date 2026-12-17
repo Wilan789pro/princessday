@@ -188,3 +188,19 @@ describe('Star 2 – The Lounge: the Bracelet Studio', () => {
     expect((studio.match(/br-thumb--preset/g) ?? []).length).toBe(PRESETS.length);
   });
 });
+
+describe('the Lounge plays on phones', () => {
+  it('her tap brings the screen into view; once the player is ready it is told to play; errors offer YouTube instead of silence', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('./ListeningLounge.tsx', import.meta.url), 'utf8');
+    expect(src).toContain("stage.current?.scrollIntoView?.({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });");
+    expect(src).toContain("if (d?.event === 'onReady') {");
+    expect(src).toContain("playerCommand(frame.current, 'playVideo');");
+    expect(src).toContain("if (d?.event === 'onError') {");
+    expect(src).toContain('{T.cantPlay}');
+    expect(src).toContain('{T.tapToStart}');
+    const { embedUrl } = await import('../../content/music');
+    expect(embedUrl('x')).toContain('playsinline=1');
+    expect(embedUrl('x')).toContain('enablejsapi=1');
+  });
+});

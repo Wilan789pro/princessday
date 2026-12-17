@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Crown, Feather, Flame, Heart, Music, Sparkles, X } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { giftCopy, type Gift, type Realm, type RealmId } from '../../content/gifts';
+import { CONTINUE_ONLY_AFTER_MOMENT, giftCopy, type Gift, type Realm, type RealmId } from '../../content/gifts';
 import { TEST_CLOCK_ENABLED } from '../../utils/clock';
 import { GIFT_BODIES } from '../../gifts/registry';
 import { pauseSky } from '../../utils/skyPause';
@@ -52,7 +52,9 @@ export function GiftFrame({ gift, realm, reduced, onClose, onOpenGift = () => {}
     const t = window.setTimeout(() => setWaited(true), CONTINUE_AFTER_MS);
     return () => window.clearTimeout(t);
   }, []);
-  const canContinue = !!onContinue && (done || touched || waited);
+  // Feed & Grow: "Continue" only once her dragon is fully grown (its moment) – never on a tap or the timer.
+  const strict = CONTINUE_ONLY_AFTER_MOMENT.includes(gift.id);
+  const canContinue = !!onContinue && (done || (!strict && (touched || waited)));
 
   useEffect(() => {
     (closeBtn.current ?? panel.current?.querySelector<HTMLElement>('.gift__back'))?.focus({ preventScroll: true });

@@ -5,6 +5,7 @@ import { personal, type OpenWhenLetter } from '../../content/personal';
 import type { GiftBodyProps } from '../registry';
 import { PaperCard } from '../shared/PaperCard';
 import { openWhenStore } from './stores';
+import { NameText } from '../../components/RoyalName/NameText';
 import '../shared/shared.css';
 import './heart.css';
 
@@ -63,9 +64,11 @@ export default function OpenWhen({ reduced, onMoment }: GiftBodyProps) {
 
       {current ? (
         <div className={`ow-read${reduced ? '' : ' ow-read--rise'}`} style={{ ['--ow-paper' as string]: current.tone.paper, ['--ow-deep' as string]: current.tone.deep }}>
-          <PaperCard title={`${T.prefix} ${shownLabel(current.letter.label)}…`} labelledBy="ow-title" scroll className="ow-paper">
+          <PaperCard title={<NameText text={`${T.prefix} ${shownLabel(current.letter.label)}…`} />} labelledBy="ow-title" className="ow-paper">
             {current.letter.paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
+              <p key={i}>
+                <NameText text={p} />
+              </p>
             ))}
           </PaperCard>
           <div className="gx__actions">
@@ -92,7 +95,7 @@ export default function OpenWhen({ reduced, onMoment }: GiftBodyProps) {
                   <button type="button" className={`ow-env${done ? ' is-opened' : ''}`} data-key={key} onClick={() => open(key)} aria-label={T.label(shownLabel(letter.label), done)}>
                     <EnvelopeArt tone={tone} opened={done} />
                     <span className="ow-tag" aria-hidden="true">
-                      <span className="ow-tag__pre">{T.prefix}</span> {shownLabel(letter.label)}…
+                      <span className="ow-tag__pre">{T.prefix}</span> <NameText text={`${shownLabel(letter.label)}…`} />
                     </span>
                   </button>
                 </li>

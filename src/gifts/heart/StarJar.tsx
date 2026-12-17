@@ -4,6 +4,7 @@ import { jarCopy as T } from '../../content/heart';
 import { REASONS_COUNT, personal } from '../../content/personal';
 import type { GiftBodyProps } from '../registry';
 import { jarStore } from './stores';
+import { NameText } from '../../components/RoyalName/NameText';
 import '../shared/shared.css';
 import './heart.css';
 
@@ -188,7 +189,9 @@ export function ReasonOverlay({ index, fromJar, reduced, onClose }: { index: num
         <article className="paper sj-paper sj-pop__paper">
           <h3 className="paper__title serif sj-pop__title">{T.reasonOf(index + 1, REASONS_COUNT)}</h3>
           <div className="paper__body sj-pop__text" tabIndex={0}>
-            <p>{personal.reasons[index]}</p>
+            <p>
+              <NameText text={personal.reasons[index]} />
+            </p>
           </div>
           <button ref={btn} type="button" className="btn btn--ghost sj-pop__fold" onClick={onClose} aria-label={T.foldLabel}>
             {T.fold}

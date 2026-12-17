@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { GIFTS, REALMS, giftById, giftCopy, giftsInRealm, realmById, type RealmId } from '../content/gifts';
+import { CONTINUE_ONLY_AFTER_MOMENT, GIFTS, NEEDS_GROWN_DRAGON, REALMS, giftById, giftCopy, giftsInRealm, realmById, type RealmId } from '../content/gifts';
 import { KNOWN_VISITOR_KEYS } from '../utils/experienceState';
 import { Sky } from '../components/Constellation/Constellation';
 import { RealmPage } from '../components/Constellation/RealmPage';
@@ -192,7 +192,21 @@ describe('"Continue ✨" – generous, never a trap', () => {
     expect(CONTINUE_AFTER_MS).toBe(20_000);
     const src = readFileSync(new URL('../components/Constellation/GiftFrame.tsx', import.meta.url), 'utf8');
     expect(src).toContain('onPointerDownCapture={() => setTouched(true)}');
-    expect(src).toContain('const canContinue = !!onContinue && (done || touched || waited);');
+    expect(src).toContain('const canContinue = !!onContinue && (done || (!strict && (touched || waited)));');
+  });
+
+  it('Feed & Grow: "Continue" only once her dragon is fully grown; the Flight and the Lanterns wait for it', () => {
+    expect(CONTINUE_ONLY_AFTER_MOMENT).toEqual(['feed-grow']);
+    expect(NEEDS_GROWN_DRAGON).toEqual(['dragon-flight', 'dracarys']);
+    const src = readFileSync(new URL('../components/Constellation/GiftFrame.tsx', import.meta.url), 'utf8');
+    expect(src).toContain('const strict = CONTINUE_ONLY_AFTER_MOMENT.includes(gift.id);');
+    // the journey: even with The Flight marked done (an old save), the Lanterns wait for Feed & Grow's moment
+    const j = { done: ['royal-cake', 'royal-atelier', 'royal-letter', 'star-jar', 'open-when', 'dragon-egg', 'design-dragon', 'dragon-flight'], seen: ['kingdom'] as RealmId[], all: false };
+    expect(giftUnlocked(j, 'dragon-flight')).toBe(false);
+    expect(giftUnlocked(j, 'dracarys')).toBe(false);
+    const grown = { ...j, done: [...j.done, 'feed-grow'] };
+    expect(giftUnlocked(grown, 'dragon-flight')).toBe(true);
+    expect(giftUnlocked(grown, 'dracarys')).toBe(true);
   });
 
   it('its place is kept before it appears, so nothing moves under her first tap (360 px: it wraps to a second row)', () => {

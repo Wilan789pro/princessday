@@ -212,7 +212,7 @@ describe('Star 3 – Her Dragon', () => {
     expect(lightCount(1, () => 0.99)).toBe(1); // never more than are left
     expect(SKY_LANTERNS.length).toBeGreaterThanOrEqual(100);
     const html = withDragon({ egg: 'ember', warmth: 5, hatched: true, name: 'Pip', treats: 14, stage: 2 }, () => renderToStaticMarkup(<Lanterns {...props('dracarys')} />));
-    expect(html).toContain('aria-label="Dracarys – a soft flame to light the next lanterns"');
+    expect(html).toContain('aria-label="Dracarys – one breath of fire lights all 25 lanterns, one after another"');
     expect(html).toContain('DRACARYS!');
     expect(html).toMatch(/class="ln-count serif"[^>]*>0 of 25 <span/);
     expect(html.match(/class="ln-lantern "/g)).toHaveLength(25);
@@ -226,10 +226,18 @@ describe('Star 3 – Her Dragon', () => {
     expect(readFileSync(new URL('./Lanterns.tsx', import.meta.url), 'utf8')).toContain('if (all) onMoment?.();');
   });
 
-  it('#10 without a hatched dragon, a friendly default stands in and invites her to design one', () => {
-    const html = renderToStaticMarkup(<Lanterns {...props('dracarys')} />);
-    expect(html).toContain('Design your own dragon');
-    expect(html).toContain(DEFAULT_DRAGON_NAME);
+  it('#9 #10 before her dragon is fully grown: never a grown default – the way back to Feed & Grow', () => {
+    for (const html of [renderToStaticMarkup(<Lanterns {...props('dracarys')} />), renderToStaticMarkup(<Flight {...props('dragon-flight')} />)]) {
+      expect(html).toContain('data-raise-first');
+      expect(html).toContain('still too little to fly');
+      expect(html).toContain(DEFAULT_DRAGON_NAME);
+      expect(html).not.toContain('gd gd--');
+      expect(html).not.toContain('DRACARYS!');
+      expect(html).not.toContain('Take off');
+    }
+    const young = withDragon({ egg: 'ember', warmth: 5, hatched: true, name: 'Pip', treats: 9, stage: 1 }, () => renderToStaticMarkup(<Lanterns {...props('dracarys')} />));
+    expect(young).toContain('Pip is still too little to fly');
+    expect(young).toContain('9 of 14 treats so far.');
   });
 
   it('#8 Feed & Grow: six treats, three stages of about seven treats, a favourite, no failing', () => {
@@ -320,7 +328,7 @@ describe('Star 3 – Her Dragon', () => {
     expect(html).toContain('Take off');
     expect(html).toContain('Pip');
     expect(html).toContain('data-pose="seated"');
-    const still = renderToStaticMarkup(<Flight {...props('dragon-flight', true)} />);
+    const still = withDragon({ egg: 'ember', warmth: 5, hatched: true, name: 'Pip', treats: 14, stage: 2 }, () => renderToStaticMarkup(<Flight {...props('dragon-flight', true)} />));
     expect(still).toContain('class="fl-pano"');
     for (const l of LANDMARKS) expect(still).toContain(l.caption);
     const src = readFileSync(new URL('./Flight.tsx', import.meta.url), 'utf8');

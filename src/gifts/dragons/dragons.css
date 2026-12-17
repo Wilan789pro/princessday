@@ -511,6 +511,24 @@
   outline-offset: 3px;
 }
 
+/* while one press runs the whole sweep: lit from inside, and not pressable again */
+.dc-btn.is-burning,
+.dc-btn:disabled {
+  cursor: default;
+  color: #fff6e0;
+  background: radial-gradient(120% 140% at 50% 100%, #fff3c4 0%, #ff9424 38%, #ea4a1c 72%, #8a2410 100%);
+  animation: dc-burn 0.9s ease-in-out infinite;
+}
+
+.dc-btn.is-burning:active {
+  transform: none;
+}
+
+@keyframes dc-burn {
+  0%, 100% { box-shadow: inset 0 0 18px rgba(255, 243, 196, 0.55), 0 0 0 1px rgba(255, 148, 36, 0.9), 0 0 40px 4px rgba(234, 74, 28, 0.75); }
+  50% { box-shadow: inset 0 0 26px rgba(255, 243, 196, 0.8), 0 0 0 1px rgba(255, 191, 92, 1), 0 0 64px 10px rgba(255, 120, 40, 0.95); }
+}
+
 @keyframes dc-glow {
   0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(255, 191, 92, 0.6), 0 10px 44px -6px rgba(255, 143, 87, 0.9); }
   50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(255, 191, 92, 0.9), 0 10px 64px 0 rgba(255, 143, 87, 1); }
@@ -1111,4 +1129,16 @@
 .dd-any:focus-within {
   outline: 2px solid var(--c-ice);
   outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ not grown yet (Flight / Lanterns) */
+.rf-stage {
+  display: grid;
+  place-items: center;
+  padding: 18px 0;
+}
+
+.rf-stage > svg {
+  width: min(220px, 60%);
+  height: auto;
 }

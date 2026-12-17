@@ -170,11 +170,9 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  max-height: min(460px, 60svh);
+  /* the whole shelf is in the page: the gift panel is the only scroll (no nested trap) */
   margin: 0;
   padding: 10px 8px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   list-style: none;
   border-radius: 16px;
   background: linear-gradient(#3a2a2a, #2a1e1e);
@@ -440,3 +438,20 @@
   margin: 0;
 }
 
+
+/* the player is ready but waiting for her tap (phones), or a song that can't play here */
+.ll-hint {
+  margin: 6px 0 4px;
+  font-size: 18px;
+  color: #f2c66d;
+}
+
+.ll-err {
+  margin: 8px 0;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.ll-yt--strong {
+  font-weight: 700;
+}

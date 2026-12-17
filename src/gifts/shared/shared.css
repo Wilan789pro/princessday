@@ -178,10 +178,10 @@
   pointer-events: none;
 }
 
+/* no scroll box inside the card: a long letter grows, and the gift panel scrolls (one scroll, no trap) */
 .paper--scroll {
-  max-height: min(62dvh, 560px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  max-height: none;
+  overflow: visible;
 }
 
 .paper__title {

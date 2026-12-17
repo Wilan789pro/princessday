@@ -911,3 +911,38 @@
     display: none;
   }
 }
+
+/* ------------------------------------------------------------ one scroll per layer, nothing cut off
+   The gift panel is the only scroll: its rows never shrink (a flex column would squeeze
+   anything with overflow:hidden), its track is bounded by the screen (100dvh, not 100vh),
+   and the last button clears the home indicator. */
+.gift {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gift__panel {
+  min-height: 0;
+  max-height: 100vh;
+  max-height: 100dvh;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--safe-bottom) + 40px);
+}
+
+.gift__panel > * {
+  flex-shrink: 0;
+}
+
+.gift__body {
+  min-width: 0;
+}
+
+.realm {
+  padding-bottom: calc(var(--safe-bottom) + 24px);
+}
+
+@media (min-width: 720px) {
+  .gift__panel {
+    max-height: min(88dvh, 760px);
+  }
+}

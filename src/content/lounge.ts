@@ -16,6 +16,8 @@ export const loungeCopy = {
   brighten: 'Brighten the lights',
   open: 'Open on YouTube',
   openNote: 'If the screen stays dark, open the song on YouTube.',
+  tapToStart: 'Tap the screen to start the song ▶',
+  cantPlay: 'This song won’t play here –',
   player: (t: string) => `${t} – One Direction (YouTube player)`,
   source: 'From the official One Direction channel on YouTube.',
   kinds: { video: 'Official video', audio: 'Official audio', lyric: 'Lyric video' },

@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { ROYAL_NAME, ROYAL_NAME_PARTS } from '../../content/royal';
+import { useFitLine } from './fitLine';
 import './RoyalName.css';
 
 interface Props {
@@ -12,8 +13,8 @@ interface Props {
  * ❤️💎 Princess Prism 💎❤️™
  * - The colour emoji and ™ stay OUTSIDE any gradient text (background-clip:text
  *   would hide or flatten them).
- * - Each emoji group is bound to its neighbouring word, so narrow screens break
- *   it symmetrically as "❤️💎 Princess / Prism 💎❤️™", never leaving emoji alone.
+ * - The whole name is one unit: it never breaks across lines; on a narrow line
+ *   its font scales down to fit instead (fitLine.ts).
  * - Screen readers get the exact name once, from the shared constant.
  */
 export function RoyalName({ textClass = '', className = '' }: Props) {
@@ -22,8 +23,9 @@ export function RoyalName({ textClass = '', className = '' }: Props) {
   const first = words[0];
   const last = words.length > 1 ? words[words.length - 1] : '';
   const middle = words.slice(1, -1).join(' ');
+  const ref = useFitLine<HTMLSpanElement>();
   return (
-    <span className={`royal-name ${className}`}>
+    <span ref={ref} className={`royal-name ${className}`}>
       <span className="sr-only">{ROYAL_NAME}</span>
       <span aria-hidden="true">
         <span className="royal-name__group">

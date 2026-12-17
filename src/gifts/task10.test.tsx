@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FLAME, FLAME_LAYERS, FlameStream, flameAt, flameBody, flameCurve, flameTimeline } from './dragons/FlameStream';
 import { FIRE_SIZE } from './dragons/Flight';
 import { GrownDragon } from './dragons/GrownDragon';
-import Lanterns, { AIM, LANTERNS, LIGHT_ORDER, RANK, lanternTarget } from './dragons/Lanterns';
+import Lanterns, { AIM, BREATH_GAP_MS, LANTERNS, LIGHT_ORDER, PER_BREATH, RANK, REDUCED_STEP_MS, lanternTarget } from './dragons/Lanterns';
 import { DEFAULT_LOOK } from './dragons/dragon';
 import { giftById, realmById } from '../content/gifts';
 
@@ -16,6 +16,17 @@ import { giftById, realmById } from '../content/gifts';
  */
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
+/** Render with her dragon raised to full size (the Lanterns show only the dragon she raised). */
+function grownDragon(fn: () => string): string {
+  const data: Record<string, string> = { 'prism:dragon:v1': JSON.stringify({ egg: 'ember', warmth: 5, hatched: true, name: 'Pip', treats: 14, stage: 2 }) };
+  const storage = { getItem: (k: string) => data[k] ?? null, setItem: (k: string, v: string) => void (data[k] = v), removeItem: (k: string) => void delete data[k] };
+  vi.stubGlobal('window', { localStorage: storage, sessionStorage: storage, location: { search: '' } });
+  try {
+    return fn();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
 const nums = (d: string) => (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
 const pairs = (d: string) => {
   const n = nums(d);
@@ -117,12 +128,21 @@ describe('fire in the Lanterns', () => {
     const src = read('./dragons/Lanterns.tsx');
     expect(src).toContain('onAim={aimAt}');
     expect(src).toContain('onTouch={(i) => touched(stream, i)}');
-    expect(src).toContain('targets: Array.from({ length: next - lit }, (_, k) => lanternTarget(lit + k))');
-    // not lit at the press: only in touched() (reduced motion lights them at once, with the still glow)
+    expect(src).toContain('targets: Array.from({ length: next - from }, (_, k) => lanternTarget(from + k))');
+    // not lit at the press: only in touched() (reduced motion lights them one after another, with the still glow)
     const press = src.slice(src.indexOf('const breathe = () => {'), src.indexOf('// reduced motion: a still warm glow'));
-    expect(press).not.toContain('setLit(next)');
+    expect(press).not.toMatch(/setLit\((?!0\))/); // only the reset after all 25 (setLit(0))
     expect(src).toContain('setLit((v) => Math.max(v, n));');
-    expect(src).toContain('if (busy.current) return; // one breath at a time');
+    // one press runs every breath until all 25 are lit; it cannot be pressed again mid-run
+    expect(src).toContain('if (run.current || busy.current) return; // one press runs them all; no second press mid-run');
+    expect(src).toContain('later(() => run.current && startBreath(litRef.current), BREATH_GAP_MS);');
+    expect(src).toContain('disabled={running}');
+    // a natural pace: about 0.4–0.7 s a lantern
+    const perLantern = (FLAME.reach + (PER_BREATH - 1) * FLAME.sweep + FLAME.hold + FLAME.fade + BREATH_GAP_MS) / PER_BREATH;
+    expect(perLantern).toBeGreaterThanOrEqual(400);
+    expect(perLantern).toBeLessThanOrEqual(700);
+    expect(REDUCED_STEP_MS).toBeGreaterThanOrEqual(400);
+    expect(REDUCED_STEP_MS).toBeLessThanOrEqual(700);
     // lit across the lake from left to right, so a sweep moves between neighbours
     expect([...LIGHT_ORDER].sort((a, b) => a - b)).toEqual(LANTERNS.map((_, i) => i));
     for (let n = 1; n < LANTERNS.length; n++) expect(LANTERNS[LIGHT_ORDER[n]].wx).toBeGreaterThanOrEqual(LANTERNS[LIGHT_ORDER[n - 1]].wx);
@@ -134,7 +154,7 @@ describe('fire in the Lanterns', () => {
   });
 
   it('unlit lanterns are soft cream paper; touched ones flash and their glow blooms', () => {
-    const html = renderToStaticMarkup(<Lanterns gift={giftById('dracarys')!} realm={realmById(giftById('dracarys')!.realm)} reduced={false} onOpenGift={() => {}} />);
+    const html = grownDragon(() => renderToStaticMarkup(<Lanterns gift={giftById('dracarys')!} realm={realmById(giftById('dracarys')!.realm)} reduced={false} onOpenGift={() => {}} />));
     expect(html).toContain('id="ln-paper-off"');
     expect(html).toContain('stop-color="#fffaf0"');
     expect(html.match(/class="ln-lantern__flash"/g)).toHaveLength(25);

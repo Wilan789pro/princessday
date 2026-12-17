@@ -45,6 +45,18 @@ export function Sleeve({ track, i }: { track: Track; i: number }) {
 /** YouTube player states sent over postMessage (enablejsapi=1). */
 const PLAYING = 1;
 const ENDED = 0;
+const BUFFERING = 3;
+/** If the song has not started this long after the player is ready, she is shown how to start it. */
+export const START_HINT_MS = 2500;
+
+/** Sends one command to the embedded player (the iframe API's postMessage form). */
+export function playerCommand(frame: HTMLIFrameElement | null, func: 'playVideo' | 'pauseVideo' | 'unMute', args: unknown[] = []): void {
+  try {
+    frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+  } catch {
+    /* no player: nothing to do */
+  }
+}
 
 /** #3 THE LISTENING LOUNGE – her princess on the sofa, records on a shelf; nothing loads until she taps. */
 export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
@@ -53,7 +65,14 @@ export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
   const [dim, setDim] = useState(false);
   /** The player's last reported state (null until it reports). */
   const [state, setState] = useState<number | null>(null);
+  /** The player's error code (2, 5, 100, 101, 150 …): the song is offered on YouTube instead of silence. */
+  const [error, setError] = useState<number | null>(null);
+  /** The player is ready but the song has not started (phones ignore autoplay): show her where to tap. */
+  const [stalled, setStalled] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const hintTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(hintTimer.current), []);
   const current = at === null ? null : TRACKS[at] ?? null;
   const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
 
@@ -61,11 +80,16 @@ export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
     (i: number) => {
       setAt(i);
       setState(null);
+      setError(null);
+      setStalled(false);
+      window.clearTimeout(hintTimer.current);
+      // the screen (the player) comes into view – the records are below it on a phone
+      stage.current?.scrollIntoView?.({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
       audio.init();
       audio.tick(0);
       onMoment?.(); // its moment: a song started
     },
-    [onMoment],
+    [onMoment, reduced],
   );
   const step = useCallback((by: 1 | -1) => play(((at ?? -1) + by + TRACKS.length) % TRACKS.length), [at, play]);
 
@@ -82,9 +106,26 @@ export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
         }
       }
       const d = data as { event?: string; info?: { playerState?: number } | number };
+      if (d?.event === 'onReady') {
+        // her tap asked for the song: start it now (phones ignore the embed's autoplay)
+        playerCommand(frame.current, 'unMute');
+        playerCommand(frame.current, 'playVideo');
+        window.clearTimeout(hintTimer.current);
+        hintTimer.current = window.setTimeout(() => setStalled(true), START_HINT_MS);
+        return;
+      }
+      if (d?.event === 'onError') {
+        setError(typeof d.info === 'number' ? d.info : -1);
+        window.clearTimeout(hintTimer.current);
+        return;
+      }
       const s = d?.event === 'onStateChange' && typeof d.info === 'number' ? d.info : d?.event === 'infoDelivery' && typeof d.info === 'object' ? d.info?.playerState : undefined;
       if (typeof s !== 'number') return;
       setState(s);
+      if (s === PLAYING || s === BUFFERING) {
+        window.clearTimeout(hintTimer.current);
+        setStalled(false);
+      }
       if (s === ENDED) step(1);
     };
     window.addEventListener('message', onMsg);
@@ -105,7 +146,7 @@ export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
   return (
     <div className={`gx ll ${dim ? 'is-dim' : ''} ${reduced ? 'is-still' : ''}`}>
       <p className="gx__lead serif">{T.lead}</p>
-      <div className={`gx__stage ll-stage ${playing ? 'is-playing' : ''}`}>
+      <div ref={stage} className={`gx__stage ll-stage ${playing ? 'is-playing' : ''}`}>
         <Room look={look} playing={playing} reduced={reduced} label={T.roomLabel(current ? current.title : null, dim)} />
         <div className="ll-screen" style={{ left: pct(SCREEN.x, ROOM.w), top: pct(SCREEN.y, ROOM.h), width: pct(SCREEN.w, ROOM.w), height: pct(SCREEN.h, ROOM.h) }}>
           {current ? (
@@ -114,7 +155,7 @@ export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
               key={current.id}
               src={embedUrl(current.id, origin)}
               title={T.player(current.title)}
-              allow="autoplay; encrypted-media; picture-in-picture"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
               onLoad={listen}
@@ -133,10 +174,26 @@ export default function ListeningLounge({ reduced, onMoment }: GiftBodyProps) {
           <p className="gx__note">
             {current.album} · {T.kinds[current.kind]}
           </p>
-          <a className="ll-yt" href={watchUrl(current.id)} target="_blank" rel="noopener noreferrer">
-            <ExternalLink size={15} aria-hidden="true" /> {T.open}
-          </a>
-          <p className="gx__note ll-yt-note">{T.openNote}</p>
+          {error !== null ? (
+            <p className="ll-err" role="status">
+              {T.cantPlay}{' '}
+              <a className="ll-yt ll-yt--strong" href={watchUrl(current.id)} target="_blank" rel="noopener noreferrer">
+                <ExternalLink size={15} aria-hidden="true" /> {T.open}
+              </a>
+            </p>
+          ) : (
+            <>
+              {stalled && !playing && (
+                <p className="ll-hint serif" role="status">
+                  {T.tapToStart}
+                </p>
+              )}
+              <a className="ll-yt" href={watchUrl(current.id)} target="_blank" rel="noopener noreferrer">
+                <ExternalLink size={15} aria-hidden="true" /> {T.open}
+              </a>
+              <p className="gx__note ll-yt-note">{T.openNote}</p>
+            </>
+          )}
         </div>
       )}
 

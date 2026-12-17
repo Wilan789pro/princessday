@@ -8,6 +8,7 @@ import type { GiftBodyProps } from '../registry';
 import { dragonName, dragonStore, shownLook } from './dragon';
 import { FlameStream, mouthOf, type MouthPose, type Pt } from './FlameStream';
 import { GrownDragon, MOUTH } from './GrownDragon';
+import { RaisedFirst } from './RaisedFirst';
 import { Ripples } from './Ripples';
 import '../shared/shared.css';
 import './dragons.css';
@@ -61,9 +62,23 @@ const deg = (a: Pt, b: Pt) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Mat
 const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
 
 type Breath = { id: number; from: number; targets: Pt[] };
+/** One DRACARYS run: three lanterns per sweep (reach 200 + 2 × 280 + hold 260 + fade ≈ 1.2 s), a short gap – about 0.5 s a lantern. */
+export const PER_BREATH = 3;
+export const BREATH_GAP_MS = 260;
+/** Reduced motion: one lantern every half second. */
+export const REDUCED_STEP_MS = 500;
 
 /** #10 THE 25 LANTERNS – she sits in a rowing boat bearing her dragon's name; her grown dragon circles above and each soft flame lights one to three lanterns that float up. Its moment: all 25 lit. */
-export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProps) {
+/** Only the dragon she raised lights them: until it is fully grown, the way back to Feed & Grow. */
+export default function Lanterns(props: GiftBodyProps) {
+  return (
+    <RaisedFirst onOpenGift={props.onOpenGift}>
+      <LanternsScene {...props} />
+    </RaisedFirst>
+  );
+}
+
+function LanternsScene({ reduced, onOpenGift, onMoment }: GiftBodyProps) {
   const [d] = useState(() => dragonStore.load());
   const [look] = useState(loadAvatar);
   const dragon = shownLook(d);
@@ -72,6 +87,11 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
   const [breath, setBreath] = useState(0);
   const [finale, setFinale] = useState(false);
   const [stream, setStream] = useState<Breath | null>(null);
+  /** One press of DRACARYS: she keeps breathing, lantern after lantern, until all 25 are lit. */
+  const [running, setRunning] = useState(false);
+  const run = useRef(false);
+  /** Lanterns lit so far, kept in step at once (the run reads it between breaths). */
+  const litRef = useRef(0);
   const timers = useRef<number[]>([]);
   const busy = useRef(false);
   const ids = useRef(0);
@@ -140,40 +160,63 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
   /** The flame touches a lantern: it lights now (a flash, its glow blooms) and floats up. */
   const touched = (b: Breath, i: number) => {
     const n = b.from + i + 1;
+    litRef.current = Math.max(litRef.current, n);
     setLit((v) => Math.max(v, n));
     audio.chime((n - 1) % 7);
     if (n >= LANTERNS.length) finaleLater();
   };
+  /** One breath of the run: her flame sweeps across the next few lanterns, left to right. */
+  const startBreath = (from: number) => {
+    const next = Math.min(LANTERNS.length, from + PER_BREATH);
+    if (next <= from) return;
+    busy.current = true;
+    cancelAnimationFrame(settle.current);
+    audio.swell(1.4);
+    setStream({ id: ++ids.current, from, targets: Array.from({ length: next - from }, (_, k) => lanternTarget(from + k)) });
+  };
   const breathGone = () => {
     busy.current = false;
     setStream(null);
+    if (run.current && litRef.current < LANTERNS.length) {
+      // a short breath in, then the next sweep
+      later(() => run.current && startBreath(litRef.current), BREATH_GAP_MS);
+      return;
+    }
+    run.current = false;
+    setRunning(false);
     settleHead();
   };
 
   const breathe = () => {
     audio.init();
-    if (busy.current) return; // one breath at a time
+    if (run.current || busy.current) return; // one press runs them all; no second press mid-run
     if (all) {
       timers.current.forEach(clearTimeout);
       timers.current = [];
+      litRef.current = 0;
       setLit(0);
       setFinale(false);
       return;
     }
-    const next = lit + lightCount(LANTERNS.length - lit);
-    audio.swell(1.4);
+    run.current = true;
+    setRunning(true);
     if (!reduced) {
-      // her head turns to the next unlit lantern(s), then the flame sweeps across them, lighting each as it touches
-      busy.current = true;
-      cancelAnimationFrame(settle.current);
-      setStream({ id: ++ids.current, from: lit, targets: Array.from({ length: next - lit }, (_, k) => lanternTarget(lit + k)) });
+      startBreath(lit);
       return;
     }
-    // reduced motion: a still warm glow at her mouth, and they are lit at once
+    // reduced motion: a still warm glow at her mouth, and the lanterns light one after another
     setBreath((n) => n + 1);
-    setLit(next);
-    for (let i = lit; i < next; i++) later(() => audio.chime(i % 7), (i - lit) * 320);
-    if (next >= LANTERNS.length) finaleLater();
+    for (let i = lit; i < LANTERNS.length; i++)
+      later(() => {
+        litRef.current = Math.max(litRef.current, i + 1);
+        setLit(i + 1);
+        audio.chime(i % 7);
+        if (i + 1 >= LANTERNS.length) {
+          run.current = false;
+          setRunning(false);
+          finaleLater();
+        }
+      }, (i - lit + 1) * REDUCED_STEP_MS);
   };
 
   return (
@@ -374,8 +417,8 @@ export default function Lanterns({ reduced, onOpenGift, onMoment }: GiftBodyProp
             <RotateCcw size={18} aria-hidden="true" /> {T.again}
           </button>
         ) : (
-          <button type="button" className="dc-btn" onClick={breathe} aria-label={T.buttonLabel}>
-            <Flame size={22} aria-hidden="true" /> {T.button}
+          <button type="button" className={`dc-btn${running ? ' is-burning' : ''}`} onClick={breathe} disabled={running} aria-label={running ? T.burningLabel : T.buttonLabel}>
+            <Flame size={22} aria-hidden="true" /> {running ? T.burning : T.button}
           </button>
         )}
       </div>

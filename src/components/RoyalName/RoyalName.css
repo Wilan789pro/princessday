@@ -18,3 +18,19 @@
   color: initial;
   background: none;
 }
+
+/* ---- her name is one unit: never split across lines (fitLine.ts shrinks it to fit instead) */
+.royal-name,
+.name-unit {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  text-indent: 0;
+  vertical-align: baseline;
+}
+
+.name-unit--line {
+  display: block;
+  width: max-content;
+  margin-inline: auto;
+}

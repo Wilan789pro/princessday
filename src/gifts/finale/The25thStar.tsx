@@ -17,6 +17,7 @@ import '../shared/shared.css';
 import './finale.css';
 import { Glow, GlowGradient } from '../../components/Glow';
 import { ROYAL_NAME } from '../../content/royal';
+import { NameText } from '../../components/RoyalName/NameText';
 
 /** The five-star sky (100 × 120, constellation/layout) drawn small at the top of the 100 × 150 scene. */
 const SKY = { dx: 20, dy: 3, k: 0.6 };
@@ -174,9 +175,11 @@ export default function The25thStar({ reduced, onMoment }: GiftBodyProps) {
       </div>
 
       <div className="fs-card">
-        <PaperCard signature={personal.finale.signature || undefined}>
+        <PaperCard signature={personal.finale.signature ? <NameText text={personal.finale.signature} /> : undefined}>
           {personal.finale.message.split(/\n{2,}/).map((p, i) => (
-            <p key={i}>{p}</p>
+            <p key={i}>
+              <NameText text={p} />
+            </p>
           ))}
         </PaperCard>
       </div>

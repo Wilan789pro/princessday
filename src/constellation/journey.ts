@@ -13,7 +13,7 @@
  * or any interaction (GiftFrame), so nothing can lock her out. A missing,
  * corrupt or tampered value means "the journey starts at the beginning".
  */
-import { GIFTS, REALMS, giftsInRealm, type RealmId } from '../content/gifts';
+import { GIFTS, NEEDS_GROWN_DRAGON, REALMS, giftsInRealm, type RealmId } from '../content/gifts';
 import { createStore, isObj, type KeyStorage } from '../gifts/shared/store';
 
 export const JOURNEY_KEY = 'prism:journey:v1';
@@ -56,6 +56,8 @@ export function giftUnlocked(j: Journey, id: string): boolean {
   const i = ORDER.indexOf(id);
   if (i < 0) return false;
   if (j.all || i === 0) return true;
+  // the Flight and the Lanterns wait for her dragon to be raised (Feed & Grow's moment)
+  if (NEEDS_GROWN_DRAGON.includes(id) && !j.done.includes('feed-grow')) return false;
   return j.done.includes(ORDER[i - 1]) || j.done.includes(id);
 }
 

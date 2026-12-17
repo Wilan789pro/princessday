@@ -91,10 +91,19 @@ export const designCopy = {
   nameTag: (name: string) => `Your dragon, ${name}`,
 } as const;
 
+/** The Flight and the Lanterns, before her dragon is fully grown. */
+export const raiseFirstCopy = {
+  lead: (name: string) => `${name} is still too little to fly. Feed ${name} to full size first.`,
+  note: (treats: number, of: number) => `${Math.min(treats, of)} of ${of} treats so far.`,
+  button: (name: string) => `Back to feed ${name}`,
+} as const;
+
 export const lanternCopy = {
   lead: (name: string) => `A still lake at night. ${name} circles above, ready to light the lanterns.`,
   button: 'DRACARYS!',
-  buttonLabel: 'Dracarys – a soft flame to light the next lanterns',
+  buttonLabel: 'Dracarys – one breath of fire lights all 25 lanterns, one after another',
+  burning: 'Burning…',
+  burningLabel: 'Dracarys is lighting the lanterns, one after another',
   lit: (n: number, of: number) => `${n} of ${of}`,
   litWord: 'lanterns lit',
   finale: 'Every lantern is lit, and the whole sky is wishing you a happy birthday.',

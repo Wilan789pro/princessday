@@ -6,6 +6,7 @@ import { flightCopy as T } from '../../content/dragons';
 import type { GiftBodyProps } from '../registry';
 import { FlameStream, mouthOf, type MouthPose } from './FlameStream';
 import { GrownDragon, MOUTH, STAND_SEAT } from './GrownDragon';
+import { RaisedFirst } from './RaisedFirst';
 import { Rider } from './Rider';
 import { LANDMARKS } from './landmarks';
 import { Ripples } from './Ripples';
@@ -220,7 +221,16 @@ let fireHintShown = false;
 /* ------------------------------------------------------------ the gift */
 
 /** #9 THE FLIGHT (Star III) – from a grassy hill at dusk she rides her grown dragon over the world, and they land by a moonlit lake. */
-export default function Flight({ reduced, onMoment }: GiftBodyProps) {
+/** Only the dragon she raised flies: until it is fully grown, the way back to Feed & Grow. */
+export default function Flight(props: GiftBodyProps) {
+  return (
+    <RaisedFirst onOpenGift={props.onOpenGift}>
+      <FlightScene {...props} />
+    </RaisedFirst>
+  );
+}
+
+function FlightScene({ reduced, onMoment }: GiftBodyProps) {
   const [d] = useState(() => dragonStore.load());
   const [rider] = useState(loadAvatar);
   const look = shownLook(d);

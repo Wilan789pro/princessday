@@ -5,6 +5,7 @@ import { personal } from '../../content/personal';
 import type { GiftBodyProps } from '../registry';
 import { PaperCard } from '../shared/PaperCard';
 import { letterStore } from './stores';
+import { NameText } from '../../components/RoyalName/NameText';
 import '../shared/shared.css';
 import './heart.css';
 
@@ -79,9 +80,11 @@ export default function RoyalLetter({ reduced, onMoment }: GiftBodyProps) {
       {open ? (
         <>
           <div className={`rl-letter${reduced ? '' : ' rl-letter--rise'}`}>
-            <PaperCard title={title} signature={signature || undefined} scroll labelledBy="rl-title">
+            <PaperCard title={<NameText text={title} nameOnOwnLine />} signature={signature ? <NameText text={signature} /> : undefined} labelledBy="rl-title">
               {paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
+                <p key={i}>
+                  <NameText text={p} />
+                </p>
               ))}
             </PaperCard>
           </div>
